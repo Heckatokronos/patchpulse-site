@@ -1,33 +1,53 @@
 # PatchPulse Site (Next.js 16 SSR · Material UI v9 · FSD · Docker)
 
-Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** на **Next.js latest (16)** + **Material UI (MUI v9)** с поддержкой **RU / EN локалей** (автоопределение по `Accept-Language` и переключатель в шапке), **динамической темы Android Material You** (`prefers-color-scheme` + CSS `AccentColor` + генератор тональной палитры + ручные пресеты), живым read-only предпросмотром реальных данных бота и клиентскими песочницами `/clash_lfg` и TTS.
+**English** | [Русский](README.ru.md)
 
-## Архитектура (Feature-Sliced Design)
+Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, built with **Next.js `latest` (16)**, **React 19**, **Material UI (MUI v9)**, and **Feature-Sliced Design (FSD)**.
+
+- **Live Site:** [slatejournal.xyz](https://slatejournal.xyz)
+- **Bot Repository:** [Heckatokronos/patchpulse-bot](https://github.com/Heckatokronos/patchpulse-bot)
+- **Invite Bot:** [Add PatchPulse to Discord](https://discord.com/oauth2/authorize?client_id=1280789390100005015)
+
+---
+
+## Features
+- **Live Read-Only Bot Preview:** streams real-time LoL / Deadlock / CS2 patch notes, League of Legends server status, free champion rotations, Clash schedules, and bot uptime from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with graceful demo fallback.
+- **Interactive Sandboxes:** try `/clash_lfg` role claiming and the TTS text-normalization / auto-language voice lab right in the browser.
+- **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`), localized Discord previews, and localized Riot API data.
+- **Android Material You Dynamic Theming:** tracks `prefers-color-scheme` and browser/OS CSS `AccentColor` (Android 12+ Chrome Material You wallpaper colors), builds Material Design 3 tonal palettes on the fly, syncs MUI theme + `--pp-*` tokens + `<meta name="theme-color">`, and offers manual `Auto / Dark / Light` + presets + custom seed picker in the header.
+
+---
+
+## Architecture (Feature-Sliced Design)
 ```text
 src/
-├── app/                     # Next.js App Router (layout, page, globals.css, /api/live)
-├── views/home/              # Композиция главной страницы
-├── widgets/                 # Самостоятельные секции (header, opening, discord-preview, features-showcase, tts-section, commands-section, changelog, install-section, footer)
-├── features/                # Интеракции (clash-lfg, tts-playground, commands-filter, invite-copy, legal-modal)
-├── entities/                # Доменные сущности (bot: types/format/server API; news: SafeMarkdown/meta)
-└── shared/                  # Общие примитивы (config, model, sanitize, rate-limit, Modal, DiscordIcon)
+├── app/                     # Next.js App Router (layout, page, globals.css, providers, /api/live)
+├── views/home/              # Home page composition
+├── widgets/                 # Self-contained sections (header, opening, discord-preview, features-showcase, tts-section, commands-section, changelog, install-section, footer)
+├── features/                # Interactive flows (clash-lfg, tts-playground, commands-filter, invite-copy, legal-modal, locale-switcher, theme-switcher)
+├── entities/                # Domain models (bot: types/format/server API; news: SafeMarkdown/meta)
+└── shared/                  # Shared primitives (config, sanitize, rate-limit, i18n, theme, Modal, DiscordIcon)
 ```
 
-## Безопасность и изоляция ресурсов
-- **Изоляция API бота:** Rust-бот слушает строго `127.0.0.1:8766`, принимает только `GET` и проверяет `X-Internal-Token` в постоянном времени.
-- **Изоляция Docker-контейнера:**
-  - `output: "standalone"` + `images: { unoptimized: true }` (без `sharp` и разрастания `.next/cache/images`);
-  - слушает строго `127.0.0.1:3000/tcp` за Nginx (443/TCP), не трогая `443/UDP` и внешние интерфейсы;
-  - жёсткие лимиты: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "0.50"`, `pids_limit: 128`;
-  - non-root (`nextjs:1001`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, ротация логов (`10m × 3`).
-- **Ноль XSS / инъекций:** `SafeMarkdown` рендерит текст патчноутов строго через React-узлы без `dangerouslySetInnerHTML`, ссылки проверяются на `http:`/`https:`, обложки ограничены белым списком CDN Riot и Steam.
-- **Защита от спама:** серверный кэш 30 сек + дедупликация запросов + per-IP rate-limit на `/api/live` + строгие заголовки (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
+---
 
-## Первичная установка на VPS (Docker + Nginx)
+## Security & Resource Isolation
+- **Loopback Bot API Isolation:** the Rust bot binds strictly to `127.0.0.1:8766`, accepts `GET` only, and validates `X-Internal-Token` in constant time.
+- **Hardened Docker Container:**
+  - `output: "standalone"` + `images: { unoptimized: true }` (no `sharp` CPU spikes or `.next/cache/images` growth);
+  - listens strictly on `127.0.0.1:3000/tcp` behind Nginx (`443/TCP`), leaving `443/UDP` and public interfaces untouched;
+  - strict resource caps: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "0.50"`, `pids_limit: 128`;
+  - non-root (`nextjs:1001`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`).
+- **Zero XSS / Injections:** `SafeMarkdown` renders patch notes strictly as React nodes without `dangerouslySetInnerHTML`; URLs are validated for `http:`/`https:`; remote cover images are restricted to Riot and Steam CDN allowlists.
+- **Abuse Protection:** per-locale 30s server cache + in-flight request deduplication + per-IP rate limiting on `/api/live` + strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
 
-Сборка образа происходит в **GitHub Actions** (`.github/workflows/deploy.yml`) и публикуется в `ghcr.io/heckatokronos/patchpulse-site:latest` — на VPS не нужен Node.js и не расходуется CPU на сборку.
+---
 
-### 1. Включить локальный API в Rust-боте
+## VPS Deployment (Docker + Nginx)
+
+Docker images are built automatically in **GitHub Actions** (`.github/workflows/deploy.yml`) and published to `ghcr.io/heckatokronos/patchpulse-site:latest` — no Node.js installation or build CPU is needed on the VPS.
+
+### 1. Enable the local read-only API in the Rust bot
 ```bash
 TOKEN=$(openssl rand -hex 32)
 echo "WEB_API_BIND=127.0.0.1:8766" >> /opt/patchpulse-bot/.env
@@ -36,7 +56,7 @@ chmod 600 /opt/patchpulse-bot/.env
 systemctl restart patchpulse
 ```
 
-### 2. Настроить `/opt/patchpulse-site` на VPS
+### 2. Configure `/opt/patchpulse-site` on the VPS
 ```bash
 mkdir -p /opt/patchpulse-site
 
@@ -55,17 +75,17 @@ curl -fsSL https://raw.githubusercontent.com/Heckatokronos/patchpulse-site/main/
 chmod +x /opt/patchpulse-site/update.sh
 ```
 
-*(Если репозиторий или пакет в GHCR приватный, предварительно выполните один раз `docker login ghcr.io`.)*
+*(If the GHCR package is private, run `docker login ghcr.io` once beforehand.)*
 
-### 3. Запустить сайт и подключить Nginx
+### 3. Start the site and connect Nginx
 ```bash
 /opt/patchpulse-site/update.sh
 ```
 
-Затем обновите конфиг сайта в `/etc/nginx/sites-available/` по примеру `deploy/nginx-slatejournal.conf` (проксирует `443/TCP` на `http://127.0.0.1:3000`, не затрагивая `443/UDP`), проверьте `nginx -t` и выполните `systemctl reload nginx`.
+Configure Nginx using [`deploy/nginx-slatejournal.conf`](deploy/nginx-slatejournal.conf) (proxies `443/TCP` to `http://127.0.0.1:3000` without touching `443/UDP`), verify with `nginx -t`, and run `systemctl reload nginx`.
 
-### Дальнейшие обновления на VPS (как у бота!)
-После любого `git push` в `main` и зелёной сборки GitHub Actions просто выполните:
+### Subsequent Updates
+After pushing to `main` and waiting for the green GitHub Actions build:
 ```bash
 /opt/patchpulse-site/update.sh
 ```
