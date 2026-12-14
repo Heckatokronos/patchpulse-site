@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import type { Locale } from "./types";
 
@@ -25,7 +26,7 @@ function detectFromAcceptLanguage(headerVal: string | null): Locale {
   return parts.length > 0 ? "en" : "ru";
 }
 
-export async function detectServerLocale(): Promise<Locale> {
+export const detectServerLocale = cache(async (): Promise<Locale> => {
   try {
     const cookieStore = await cookies();
     const saved = cookieStore.get("pp-locale")?.value;
@@ -36,4 +37,4 @@ export async function detectServerLocale(): Promise<Locale> {
   } catch {
     return "ru";
   }
-}
+});

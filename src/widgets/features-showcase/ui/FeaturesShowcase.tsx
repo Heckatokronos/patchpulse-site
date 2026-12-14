@@ -63,7 +63,12 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
             </div>
 
             <div className="spotlight-media">
-              <img src="/assets/patch-cover.svg" alt={t.features.spotlightImgAlt} />
+              <img
+                src="/assets/patch-cover.svg"
+                alt={t.features.spotlightImgAlt}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="spotlight-caption">
                 <span>
                   LoL · {overview.news.lol.length} {t.features.cachedWord}

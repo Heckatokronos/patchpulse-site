@@ -10,8 +10,8 @@ import type {
   PublicStatusAlert,
 } from "../model/types";
 
-const DEFAULT_CACHE_TTL_SECS = 30;
-const FETCH_TIMEOUT_MS = 2500;
+const DEFAULT_CACHE_TTL_SECS = 60;
+const FETCH_TIMEOUT_MS = 1200;
 const MAX_RESPONSE_BYTES = 256 * 1024;
 
 interface CacheEntry {
@@ -340,24 +340,7 @@ async function fetchFromLocalBot(locale: Locale): Promise<PublicOverview> {
   }
 }
 
-export async function getPublicOverview(
-  locale: Locale = "en",
-  forceRefresh = false,
-): Promise<PublicOverview> {
-  const ttlSecs = Math.max(
-    5,
-    Math.min(
-      300,
-      Number.parseInt(process.env.BOT_CACHE_TTL_SECS ?? "", 10) || DEFAULT_CACHE_TTL_SECS,
-    ),
-  );
-  const nowMs = Date.now();
-  const cached = cachedByLocale.get(locale);
-
-  if (!forceRefresh && cached && cached.expiresAtMs > nowMs) {
-    return cached.data;
-  }
-
+function startRefresh(locale: Locale, ttlSecs: number): Promise<PublicOverview> {
   const existing = inFlightByLocale.get(locale);
   if (existing) return existing;
 
@@ -372,4 +355,30 @@ export async function getPublicOverview(
 
   inFlightByLocale.set(locale, promise);
   return promise;
+}
+
+export async function getPublicOverview(
+  locale: Locale = "en",
+  forceRefresh = false,
+): Promise<PublicOverview> {
+  const ttlSecs = Math.max(
+    5,
+    Math.min(
+      300,
+      Number.parseInt(process.env.BOT_CACHE_TTL_SECS ?? "", 10) || DEFAULT_CACHE_TTL_SECS,
+    ),
+  );
+  const nowMs = Date.now();
+  const cached = cachedByLocale.get(locale);
+
+  if (!forceRefresh && cached) {
+    if (cached.expiresAtMs > nowMs) {
+      return cached.data;
+    }
+    // Stale-While-Revalidate: return cached data in 0ms and refresh asynchronously
+    void startRefresh(locale, ttlSecs);
+    return cached.data;
+  }
+
+  return startRefresh(locale, ttlSecs);
 }

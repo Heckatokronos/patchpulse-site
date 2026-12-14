@@ -244,6 +244,13 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                 <img
                   src={safeArticleImg ?? "/assets/patch-cover.svg"}
                   alt={activeArticle?.title ?? t.preview.coverAltFallback}
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith("/assets/patch-cover.svg")) {
+                      e.currentTarget.src = "/assets/patch-cover.svg";
+                    }
+                  }}
                 />
               </div>
 

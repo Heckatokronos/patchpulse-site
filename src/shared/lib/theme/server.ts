@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import {
   DEFAULT_THEME_PREFS,
@@ -29,7 +30,7 @@ export interface ServerThemeContext {
   platformSurface: ResolvedThemeSurface;
 }
 
-export async function readServerThemePrefs(): Promise<ServerThemeContext> {
+export const readServerThemePrefs = cache(async (): Promise<ServerThemeContext> => {
   try {
     const [store, hdrs] = await Promise.all([cookies(), headers()]);
     const rawMode = store.get("pp-theme-mode")?.value as ThemeModePref | undefined;
@@ -62,4 +63,4 @@ export async function readServerThemePrefs(): Promise<ServerThemeContext> {
       platformSurface: "material",
     };
   }
-}
+});

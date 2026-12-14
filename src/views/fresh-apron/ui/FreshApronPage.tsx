@@ -806,9 +806,15 @@ export function FreshApronPage({ initialOverview }: FreshApronPageProps) {
                   <span className={styles.cloudBadge}>{card.badge}</span>
                   <div className={styles.cloudVisual}>
                     {card.cover ? (
-                      <img src={card.cover} alt={card.title} />
+                      <img
+                        src={card.cover}
+                        alt={card.title}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                      />
                     ) : (
-                      <img src="/assets/banner.svg" alt={card.title} />
+                      <img src="/assets/banner.svg" alt={card.title} loading="lazy" decoding="async" />
                     )}
                   </div>
                   <h3 className={styles.cloudCardTitle}>{card.title}</h3>

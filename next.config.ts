@@ -17,13 +17,23 @@ const cspHeader = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  compress: true,
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
     unoptimized: true,
   },
+  experimental: {
+    optimizePackageImports: ["@mui/material"],
+  },
   async headers() {
     return [
+      {
+        source: "/assets/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
       {
         source: "/(.*)",
         headers: [

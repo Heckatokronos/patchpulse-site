@@ -679,7 +679,13 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           {lolCover && (
             <div className={styles.sharpMedia}>
-              <img src={lolCover} alt={lolArticle?.title ?? "League of Legends"} />
+              <img
+                src={lolCover}
+                alt={lolArticle?.title ?? "League of Legends"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             </div>
           )}
 
@@ -727,7 +733,13 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           {deadlockCover && (
             <div className={styles.sharpMedia}>
-              <img src={deadlockCover} alt={deadlockArticle?.title ?? "Deadlock"} />
+              <img
+                src={deadlockCover}
+                alt={deadlockArticle?.title ?? "Deadlock"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             </div>
           )}
 
@@ -775,7 +787,13 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           {cs2Cover && (
             <div className={styles.sharpMedia}>
-              <img src={cs2Cover} alt={cs2Article?.title ?? "Counter-Strike 2"} />
+              <img
+                src={cs2Cover}
+                alt={cs2Article?.title ?? "Counter-Strike 2"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
             </div>
           )}
 
@@ -866,7 +884,13 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
                     <span className={styles.collageTag}>{item.tag}</span>
                     {thumb && (
                       <div className={styles.collageThumb}>
-                        <img src={thumb} alt={item.article.title} />
+                        <img
+                          src={thumb}
+                          alt={item.article.title}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                        />
                       </div>
                     )}
                     <h3 className={styles.collageHeadline}>{item.article.title}</h3>

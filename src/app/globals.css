@@ -666,6 +666,8 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 section.band {
   padding: 76px 0;
   border-bottom: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .band-head {
