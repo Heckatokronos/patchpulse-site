@@ -269,8 +269,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       factSourcesDemo: "12 команд",
       factCyclesPrefix: "Проверок обновлений:",
       factCommandsDemoCap: "Команды и озвучка из ЛС",
-      factNoLogsTitle: "Приватный голос",
-      factNoLogsCap: "Сообщения не сохраняются",
+      factNoLogsTitle: "Без истории",
+      factNoLogsCap: "Тексты озвучки не сохраняются",
     },
     preview: {
       ariaLabel: "Живое превью карточек PatchPulse",
@@ -588,8 +588,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       factSourcesDemo: "12 commands",
       factCyclesPrefix: "Update checks:",
       factCommandsDemoCap: "Slash commands & DM voice",
-      factNoLogsTitle: "Private TTS",
-      factNoLogsCap: "Messages never stored",
+      factNoLogsTitle: "No history",
+      factNoLogsCap: "Voice messages aren't stored",
     },
     preview: {
       ariaLabel: "Live preview of PatchPulse Discord cards",
