@@ -3,33 +3,42 @@
 import React, { useState } from "react";
 import Button from "@mui/material/Button";
 import { DISCORD_INVITE_URL } from "@/shared";
+import { useLocale } from "@/shared/lib/i18n";
 
 export function CopyInviteButton() {
-  const [label, setLabel] = useState("Скопировать ссылку");
+  const { t } = useLocale();
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(DISCORD_INVITE_URL);
-      setLabel("Скопировано ✓");
-      setTimeout(() => setLabel("Скопировать ссылку"), 1800);
+      setStatus("copied");
+      setTimeout(() => setStatus("idle"), 1800);
     } catch {
-      setLabel("Не удалось скопировать");
+      setStatus("error");
     }
   }
+
+  const label =
+    status === "copied"
+      ? t.install.copiedBtn
+      : status === "error"
+        ? t.install.copyErrBtn
+        : t.install.copyBtn;
 
   return (
     <Button
       variant="outlined"
       onClick={handleCopy}
       sx={{
-        borderColor: "var(--pp-line-hi)",
-        color: "text.primary",
+        borderColor: "rgba(255,255,255,0.16)",
+        color: "#edf0f5",
         px: 2,
         py: 1,
         fontSize: "0.86rem",
         "&:hover": {
-          borderColor: "#3d4760",
-          bgcolor: "var(--pp-panel)",
+          borderColor: "rgba(255,255,255,0.34)",
+          bgcolor: "rgba(255,255,255,0.06)",
         },
       }}
     >

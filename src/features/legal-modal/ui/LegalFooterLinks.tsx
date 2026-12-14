@@ -4,8 +4,10 @@ import React, { useState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { DISCORD_INVITE_URL, Modal } from "@/shared";
+import { useLocale } from "@/shared/lib/i18n";
 
 export function LegalFooterLinks() {
+  const { t } = useLocale();
   const [modal, setModal] = useState<"terms" | "privacy" | null>(null);
 
   const linkSx = {
@@ -26,68 +28,27 @@ export function LegalFooterLinks() {
           rel="noopener noreferrer"
           sx={linkSx}
         >
-          Добавить в Discord
+          {t.footer.addDiscord}
         </Button>
         <Button variant="text" onClick={() => setModal("terms")} sx={linkSx}>
-          Условия использования
+          {t.footer.terms}
         </Button>
         <Button variant="text" onClick={() => setModal("privacy")} sx={linkSx}>
-          Конфиденциальность
+          {t.footer.privacy}
         </Button>
       </Stack>
 
       {modal && (
         <Modal
-          title={
-            modal === "terms"
-              ? "Условия использования (Terms of Service)"
-              : "Политика конфиденциальности (Privacy Policy)"
-          }
+          title={modal === "terms" ? t.footer.termsTitle : t.footer.privacyTitle}
           onClose={() => setModal(null)}
         >
-          {modal === "terms" ? (
-            <>
-              <p>
-                <strong>Дата обновления:</strong> 14 декабря 2026 г.
+          {(modal === "terms" ? t.footer.termsParagraphs : t.footer.privacyParagraphs).map(
+            (item, idx) => (
+              <p key={idx}>
+                <strong>{item.strong}</strong> {item.text}
               </p>
-              <p>
-                <strong>1. Общие положения.</strong> Используя Discord-бота PatchPulse Bot, вы
-                соглашаетесь с настоящими условиями.
-              </p>
-              <p>
-                <strong>2. Назначение Бота.</strong> Бот предоставляет уведомления об обновлениях
-                League of Legends, Counter-Strike 2 и Deadlock, расписании турниров Clash, статусе
-                игровых серверов, а также голосовую озвучку текста (TTS).
-              </p>
-              <p>
-                <strong>3. Ограничения.</strong> Запрещается использовать Бота для спама, обхода
-                ограничений Discord или нарушения правил серверов.
-              </p>
-              <p>
-                <strong>4. Отказ от гарантий.</strong> Бот предоставляется «как есть» (AS IS).
-                Разработчик не гарантирует бесперебойную работу сторонних сервисов (Discord, Riot
-                Games, Steam, синтез речи).
-              </p>
-            </>
-          ) : (
-            <>
-              <p>
-                <strong>Дата обновления:</strong> 14 декабря 2026 г.
-              </p>
-              <p>
-                <strong>Идентификаторы Discord:</strong> ID серверов, каналов, ролей и пользователей
-                используются исключительно для доставки уведомлений, проверки доступа к голосовым
-                функциям и сохранения выбранного голоса.
-              </p>
-              <p>
-                <strong>Сообщения TTS:</strong> обрабатываются в реальном времени и не сохраняются
-                на диск и в журналы.
-              </p>
-              <p>
-                <strong>Удаление данных:</strong> настройки сервера автоматически удаляются при
-                окончательном удалении Бота с сервера.
-              </p>
-            </>
+            ),
           )}
         </Modal>
       )}

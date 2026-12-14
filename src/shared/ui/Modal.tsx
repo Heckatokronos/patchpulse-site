@@ -5,6 +5,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
+import { useLocale } from "@/shared/lib/i18n";
 
 interface ModalProps {
   title: string;
@@ -13,6 +14,8 @@ interface ModalProps {
 }
 
 export function Modal({ title, onClose, children }: ModalProps) {
+  const { t } = useLocale();
+
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle
@@ -30,10 +33,10 @@ export function Modal({ title, onClose, children }: ModalProps) {
         <IconButton
           onClick={onClose}
           size="small"
-          aria-label="Закрыть"
+          aria-label={t.common.close}
           sx={{
             color: "text.secondary",
-            border: "1px solid #2d3548",
+            border: "1px solid var(--pp-line-hi)",
             borderRadius: "7px",
             width: 30,
             height: 30,
@@ -46,7 +49,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
       <DialogContent
         dividers
         sx={{
-          borderColor: "#1f2533",
+          borderColor: "var(--pp-line)",
           color: "text.secondary",
           fontSize: "0.88rem",
           display: "flex",

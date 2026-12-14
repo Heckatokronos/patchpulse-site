@@ -10,7 +10,12 @@
   --pp-ink-soft: #96a0b3;
   --pp-ink-faint: #6c768b;
   --pp-teal: #18c2b4;
+  --pp-teal-soft: rgba(24, 194, 180, 0.12);
   --pp-gold: #e7ad44;
+  --pp-header-bg: rgba(13, 16, 22, 0.88);
+  --pp-cta-bg: #eef1f6;
+  --pp-cta-fg: #0d1016;
+  --pp-cta-hover: #ffffff;
   --pp-lol: #c89b3c;
   --pp-deadlock: #e05a2b;
   --pp-cs2: #de9b35;
@@ -247,6 +252,28 @@ a {
   display: flex;
   flex-direction: column;
   min-height: 632px;
+}
+
+html[data-theme="light"] .chat-window,
+html[data-theme="light"] .invite-card {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="light"] .dc-inline-link {
+  color: var(--pp-teal);
+}
+
+html[data-theme="light"] .chat-window .dc-inline-link {
+  color: #7cc4fa;
+}
+
+html[data-theme="light"] .MuiDialog-paper .dc-text {
+  color: var(--pp-ink-soft);
+}
+
+html[data-theme="light"] .MuiDialog-paper .dc-section-heading,
+html[data-theme="light"] .MuiDialog-paper .dc-group {
+  color: var(--pp-ink);
 }
 
 .chat-bar {
@@ -1581,5 +1608,14 @@ footer {
 
   .ver-label {
     display: none;
+  }
+
+  .brand {
+    font-size: 0.9rem;
+    gap: 7px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
   }
 }

@@ -18,24 +18,18 @@ import {
   type PublicOverview,
 } from "@/entities/bot";
 import { formatCategoryBadge, GAME_META, SafeMarkdown } from "@/entities/news";
-import { useLfgRoles } from "@/features/clash-lfg";
+import { SELF_MARKER, useLfgRoles } from "@/features/clash-lfg";
 import { Modal, safeHttpUrl, safeImageUrl } from "@/shared";
+import { useLocale } from "@/shared/lib/i18n";
 
 type PreviewTab = "news" | "lfg" | "status" | "rotation" | "clash";
-
-const SLASH_META: Record<PreviewTab, { cmd: string | null; hint: string }> = {
-  news: { cmd: null, hint: "автопубликация" },
-  lfg: { cmd: "/clash_lfg", hint: "/clash_lfg" },
-  status: { cmd: "/status", hint: "/status" },
-  rotation: { cmd: "/rotation", hint: "/rotation" },
-  clash: { cmd: "/clash", hint: "/clash" },
-};
 
 const dcCardSx = (accentBorder: string) => ({
   bgcolor: "var(--pp-chat-card)",
   border: "1px solid rgba(255, 255, 255, 0.06)",
   borderLeft: `3px solid ${accentBorder}`,
   borderRadius: "8px",
+  color: "#dbdee1",
 });
 
 const dcBtnSx = {
@@ -55,6 +49,7 @@ interface DiscordPreviewProps {
 }
 
 export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
+  const { locale, t } = useLocale();
   const [overview, setOverview] = useState<PublicOverview>(initialOverview);
   const [tab, setTab] = useState<PreviewTab>("news");
   const [game, setGame] = useState<GameKey>(() => {
@@ -84,26 +79,37 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
     try {
       const res = await fetch("/api/live", { method: "GET", cache: "no-store" });
       if (res.status === 429) {
-        setRefreshNote("Слишком частые запросы - попробуйте через минуту");
+        setRefreshNote(t.preview.statusRateLimited);
         return;
       }
       if (!res.ok) {
-        setRefreshNote("Не удалось обновить данные");
+        setRefreshNote(t.preview.statusFetchError);
         return;
       }
       const next = (await res.json()) as PublicOverview;
       if (next && next.bot) setOverview(next);
     } catch {
-      setRefreshNote("Нет связи с сервером");
+      setRefreshNote(t.preview.statusNetworkError);
     } finally {
       setRefreshing(false);
     }
   }
 
-  const slashMeta = SLASH_META[tab];
+  const slashCmd =
+    tab === "news"
+      ? null
+      : tab === "lfg"
+        ? "/clash_lfg"
+        : tab === "status"
+          ? "/status"
+          : tab === "rotation"
+            ? "/rotation"
+            : "/clash";
+  const slashHint = slashCmd ?? t.preview.hintAutoPost;
+
   const activeArticle: PublicArticle | null = overview.news[game][0] ?? null;
   const gameInfo = GAME_META[game];
-  const nextCupTitle = overview.clash[0]?.cup_title ?? "Clash: Bandle City Cup (День 1)";
+  const nextCupTitle = overview.clash[0]?.cup_title ?? t.preview.lfgDefaultCup;
   const safeArticleHref = activeArticle ? safeHttpUrl(activeArticle.url) : null;
   const safeArticleImg = activeArticle ? safeImageUrl(activeArticle.image_url) : null;
   const modalArticleHref = modalArticle ? safeHttpUrl(modalArticle.url) : null;
@@ -114,12 +120,13 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   return (
     <>
       <Paper
-        aria-label="Живое превью карточек PatchPulse"
+        aria-label={t.preview.ariaLabel}
         className="chat-window"
         sx={{
           bgcolor: "var(--pp-chat-bg)",
           border: "1px solid var(--pp-line-hi)",
           borderRadius: "12px",
+          color: "#edf0f5",
         }}
       >
         <Box className="chat-bar">
@@ -137,7 +144,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   overview.source === "live"
                     ? "rgba(74, 222, 128, 0.14)"
                     : "rgba(255, 255, 255, 0.06)",
-                color: overview.source === "live" ? "var(--pp-ok)" : "#8c95a8",
+                color: overview.source === "live" ? "#4ade80" : "#8c95a8",
                 "& .MuiChip-label": { px: 0.75 },
               }}
             />
@@ -148,10 +155,19 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
             onChange={(_, next) => setTab(next as PreviewTab)}
             variant="scrollable"
             scrollButtons={false}
-            aria-label="Вкладки предпросмотра команд"
-            sx={{ "& .MuiTabs-flexContainer": { gap: 0.5 } }}
+            aria-label={t.preview.tabsAriaLabel}
+            sx={{
+              "& .MuiTabs-flexContainer": { gap: 0.5 },
+              "& .MuiTab-root": {
+                color: "#8c95a8",
+                "&.Mui-selected": {
+                  bgcolor: "#2b303c",
+                  color: "#ffffff",
+                },
+              },
+            }}
           >
-            <Tab value="news" label="Патчноут" />
+            <Tab value="news" label={t.preview.tabNews} />
             <Tab value="lfg" label="/clash_lfg" />
             <Tab value="status" label="/status" />
             <Tab value="rotation" label="/rotation" />
@@ -160,10 +176,10 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
         </Box>
 
         <Box className="chat-body">
-          {slashMeta.cmd && (
+          {slashCmd && (
             <div className="slash-ctx">
-              <span>↳ Игрок использует</span>
-              <span className="slash-pill">{slashMeta.cmd}</span>
+              <span>{t.preview.slashUsedBy}</span>
+              <span className="slash-pill">{slashCmd}</span>
             </div>
           )}
 
@@ -172,11 +188,11 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
               <img src="/assets/logo.svg" alt="PatchPulse" />
             </div>
             <span className="msg-author">Patch Pulse</span>
-            <span className="bot-badge">БОТ</span>
+            <span className="bot-badge">{t.common.botBadge}</span>
             <span className="msg-time">
               {overview.source === "live"
-                ? `Данные бота · ${formatRelativeSeconds(overview.fetched_at_unix)}`
-                : "Демо-режим"}
+                ? `${t.preview.botDataPrefix} ${formatRelativeSeconds(overview.fetched_at_unix, locale)}`
+                : t.preview.demoMode}
             </span>
           </div>
 
@@ -206,7 +222,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
               <div className="dc-cover">
                 <img
                   src={safeArticleImg ?? "/assets/patch-cover.svg"}
-                  alt={activeArticle?.title ?? "Обложка обновления"}
+                  alt={activeArticle?.title ?? t.preview.coverAltFallback}
                 />
               </div>
 
@@ -214,7 +230,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                 <>
                   <div>
                     <div className="dc-sub">
-                      {gameInfo.badge} • {formatCategoryBadge(activeArticle.category)}
+                      {gameInfo.badge} • {formatCategoryBadge(activeArticle.category, locale)}
                     </div>
                     <div className="dc-title">{activeArticle.title}</div>
                   </div>
@@ -222,11 +238,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   <div className="dc-scroll-preview">
                     <SafeMarkdown text={activeArticle.description} maxLines={14} />
                   </div>
-                  {hasMoreDetails && (
-                    <div className="dc-sub">
-                      Показана часть списка изменений - нажмите «Подробнее»
-                    </div>
-                  )}
+                  {hasMoreDetails && <div className="dc-sub">{t.preview.truncatedHint}</div>}
                   <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
                   <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                     {hasMoreDetails && (
@@ -235,7 +247,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                         onClick={() => setModalArticle(activeArticle)}
                         sx={dcBtnSx}
                       >
-                        📖 Подробнее
+                        {t.preview.readMore}
                       </Button>
                     )}
                     {safeArticleHref && (
@@ -246,15 +258,14 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                         rel="noopener noreferrer"
                         sx={dcBtnSx}
                       >
-                        Открыть оригинал ↗
+                        {t.preview.openOriginal}
                       </Button>
                     )}
                   </Stack>
                 </>
               ) : (
                 <Typography className="dc-text">
-                  Свежих публикаций по {gameInfo.label} пока нет в кэше бота - обновление подтянется
-                  в ближайшем цикле опроса.
+                  {t.preview.emptyNewsPrefix} {gameInfo.label} {t.preview.emptyNewsSuffix}
                 </Typography>
               )}
             </Paper>
@@ -263,33 +274,37 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
           {tab === "lfg" && (
             <Paper
               className="dc-card"
-              sx={dcCardSx(filledCount === 5 ? "var(--pp-ok)" : "var(--pp-teal)")}
+              sx={dcCardSx(filledCount === 5 ? "#4ade80" : "var(--pp-teal)")}
             >
               <div>
-                <div className="dc-sub">PatchPulse LFG • Собрано {filledCount}/5</div>
+                <div className="dc-sub">
+                  {t.preview.lfgSubPrefix} {filledCount}/5
+                </div>
                 <div className="dc-title">⚔️ {nextCupTitle}</div>
                 <div className="dc-text" style={{ marginTop: 4 }}>
                   {filledCount === 5 ? (
-                    <strong>✅ Состав укомплектован (5/5)! Удачи в сетке!</strong>
+                    <strong>{t.preview.lfgFullMsg}</strong>
                   ) : (
                     <>
-                      Нажмите <strong>Занять</strong> справа от роли, чтобы примерить карточку
-                      (локальная песочница).
+                      {t.preview.lfgHintBefore}
+                      <strong>{t.preview.lfgHintStrong}</strong>
+                      {t.preview.lfgHintAfter}
                     </>
                   )}
                 </div>
               </div>
               <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {roles.map((r) => {
-                const isMine = r.user === "@Ты";
+                const isMine = r.user === SELF_MARKER;
+                const displayUser = isMine ? t.common.youMention : r.user;
                 return (
                   <div className="dc-row-split" key={r.code}>
                     <div className="dc-text">
                       <strong>{r.label}</strong> ·{" "}
-                      {r.user ? (
-                        <span className="dc-mention">{r.user}</span>
+                      {displayUser ? (
+                        <span className="dc-mention">{displayUser}</span>
                       ) : (
-                        <em style={{ color: "#949ba4" }}>свободно</em>
+                        <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
                       )}
                     </div>
                     <Button
@@ -299,11 +314,17 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       onClick={() => toggleRole(r.code)}
                       sx={
                         r.user
-                          ? { px: 1.35, py: 0.4, fontSize: "0.75rem", minWidth: 78, borderRadius: "5px" }
+                          ? {
+                              px: 1.35,
+                              py: 0.4,
+                              fontSize: "0.75rem",
+                              minWidth: 78,
+                              borderRadius: "5px",
+                            }
                           : dcBtnSx
                       }
                     >
-                      {r.user ? (isMine ? "Освободить" : "Занято") : "Занять"}
+                      {r.user ? (isMine ? t.common.release : t.common.taken) : t.common.claim}
                     </Button>
                   </div>
                 );
@@ -315,9 +336,9 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   variant="contained"
                   color="error"
                   onClick={leaveRoster}
-                  sx={{ px: 1.5, py: 0.5, fontSize: "0.76rem" }}
+                  sx={{ px: 1.5, py: 0.5, fontSize: "0.76rem", borderRadius: "5px" }}
                 >
-                  Покинуть состав
+                  {t.preview.lfgLeave}
                 </Button>
               </Stack>
             </Paper>
@@ -326,29 +347,29 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
           {tab === "status" && (
             <Paper
               className="dc-card"
-              sx={dcCardSx(overview.status.alerts.length > 0 ? "var(--pp-err)" : "var(--pp-ok)")}
+              sx={dcCardSx(overview.status.alerts.length > 0 ? "#f05252" : "#4ade80")}
             >
               <div className="dc-row-split">
                 <div>
                   <div className="dc-sub">
-                    League of Legends • Регион {overview.status.platform.toUpperCase()}
+                    {t.preview.statusRegionPrefix} {overview.status.platform.toUpperCase()}
                   </div>
                   <div className="dc-title">
                     {overview.status.alerts.length > 0
-                      ? `🔴 Активных уведомлений: ${overview.status.alerts.length}`
-                      : "✅ Серверы работают штатно"}
+                      ? `${t.preview.statusAlertsPrefix} ${overview.status.alerts.length}`
+                      : t.preview.statusAllOk}
                   </div>
                 </div>
                 <Button
                   size="small"
                   href={`https://status.riotgames.com/lol?region=${encodeURIComponent(
                     overview.status.platform,
-                  )}&locale=ru_RU`}
+                  )}&locale=${locale === "en" ? "en_US" : "ru_RU"}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   sx={dcBtnSx}
                 >
-                  Статус Riot ↗
+                  {t.preview.statusRiotLink}
                 </Button>
               </div>
               <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
@@ -364,14 +385,14 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   ))}
                 </Stack>
               ) : (
-                <div className="dc-text">Активных инцидентов и технических работ сейчас нет.</div>
+                <div className="dc-text">{t.preview.statusNoIncidents}</div>
               )}
               <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               <div className="dc-row-split">
                 <div className="dc-sub">
-                  Обновлено{" "}
+                  {t.preview.statusUpdated}{" "}
                   <span className="dc-ts">
-                    {formatRelativeSeconds(overview.status.updated_at_unix)}
+                    {formatRelativeSeconds(overview.status.updated_at_unix, locale)}
                   </span>
                   {refreshNote ? ` · ${refreshNote}` : ""}
                 </div>
@@ -381,7 +402,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   disabled={refreshing}
                   sx={dcBtnSx}
                 >
-                  {refreshing ? "Обновляю…" : "🔄 Обновить"}
+                  {refreshing ? t.preview.statusRefreshing : t.preview.statusRefresh}
                 </Button>
               </div>
             </Paper>
@@ -391,13 +412,15 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
             <Paper className="dc-card" sx={dcCardSx("var(--pp-lol)")}>
               <div>
                 <div className="dc-sub">League of Legends • Data Dragon</div>
-                <div className="dc-title">🔄 Бесплатная ротация чемпионов</div>
+                <div className="dc-title">{t.preview.rotationTitle}</div>
               </div>
               <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {overview.rotation ? (
                 <>
                   <div className="dc-text">
-                    <strong>Основной пул ({overview.rotation.free_champions.length}):</strong>
+                    <strong>
+                      {t.preview.rotationMainPool} ({overview.rotation.free_champions.length}):
+                    </strong>
                     <div>{overview.rotation.free_champions.join(", ")}</div>
                   </div>
                   {overview.rotation.new_player_champions.length > 0 && (
@@ -405,9 +428,10 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
                       <div className="dc-text">
                         <strong>
-                          Для новичков ({overview.rotation.new_player_champions.length}
+                          {t.preview.rotationNewPlayers} (
+                          {overview.rotation.new_player_champions.length}
                           {overview.rotation.max_new_player_level
-                            ? `, до ${overview.rotation.max_new_player_level} ур.`
+                            ? `${t.preview.rotationUpToLvlPrefix}${overview.rotation.max_new_player_level}${t.preview.rotationUpToLvlSuffix}`
                             : ""}
                           ):
                         </strong>
@@ -417,9 +441,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   )}
                 </>
               ) : (
-                <div className="dc-text">
-                  Ротация ещё не загружена в кэш - появится после первого цикла опроса Riot API.
-                </div>
+                <div className="dc-text">{t.preview.rotationEmpty}</div>
               )}
             </Paper>
           )}
@@ -427,8 +449,8 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
           {tab === "clash" && (
             <Paper className="dc-card" sx={dcCardSx("var(--pp-teal)")}>
               <div>
-                <div className="dc-sub">League of Legends • Турниры Clash</div>
-                <div className="dc-title">🏆 Ближайшее расписание Clash</div>
+                <div className="dc-sub">{t.preview.clashSub}</div>
+                <div className="dc-title">{t.preview.clashTitle}</div>
               </div>
               <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {overview.clash.length > 0 ? (
@@ -437,25 +459,22 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                     <div key={i}>
                       <strong>{ev.cup_title}</strong>
                       <div className="dc-sub">
-                        Регистрация: {formatDateTimeRu(ev.registration_unix)} · Старт:{" "}
-                        {formatDateTimeRu(ev.start_unix)}
+                        {t.preview.clashReg} {formatDateTimeRu(ev.registration_unix, locale)} ·{" "}
+                        {t.preview.clashStart} {formatDateTimeRu(ev.start_unix, locale)}
                       </div>
                     </div>
                   ))}
                 </Stack>
               ) : (
-                <div className="dc-text">
-                  Сейчас в расписании Riot нет предстоящих турниров Clash. Как только появится новая
-                  фаза, бот сам создаст событие и пришлёт анонс.
-                </div>
+                <div className="dc-text">{t.preview.clashEmpty}</div>
               )}
             </Paper>
           )}
         </Box>
 
         <div className="chat-composer" aria-hidden="true">
-          <span>Написать в #patchpulse</span>
-          <span className="chat-composer-hint">{slashMeta.hint}</span>
+          <span>{t.preview.composerPlaceholder}</span>
+          <span className="chat-composer-hint">{slashHint}</span>
         </div>
       </Paper>
 
@@ -472,7 +491,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                 rel="noopener noreferrer"
                 sx={{ borderColor: "var(--pp-line-hi)", color: "text.primary" }}
               >
-                Открыть оригинал ↗
+                {t.preview.openOriginal}
               </Button>
             </Box>
           )}

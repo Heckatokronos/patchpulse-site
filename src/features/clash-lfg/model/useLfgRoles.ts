@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+export const SELF_MARKER = "__SELF__";
+
 export interface LfgRole {
   code: string;
   label: string;
@@ -23,13 +25,13 @@ export function useLfgRoles() {
     setRoles((prev) => {
       const target = prev.find((r) => r.code === code);
       if (!target) return prev;
-      if (target.user === "@Ты") {
+      if (target.user === SELF_MARKER) {
         return prev.map((r) => (r.code === code ? { ...r, user: null } : r));
       }
       if (target.user === null) {
         return prev.map((r) => {
-          if (r.code === code) return { ...r, user: "@Ты" };
-          if (r.user === "@Ты") return { ...r, user: null };
+          if (r.code === code) return { ...r, user: SELF_MARKER };
+          if (r.user === SELF_MARKER) return { ...r, user: null };
           return r;
         });
       }
@@ -38,7 +40,7 @@ export function useLfgRoles() {
   }
 
   function leaveRoster() {
-    setRoles((prev) => prev.map((r) => (r.user === "@Ты" ? { ...r, user: null } : r)));
+    setRoles((prev) => prev.map((r) => (r.user === SELF_MARKER ? { ...r, user: null } : r)));
   }
 
   const filledCount = roles.filter((r) => r.user !== null).length;

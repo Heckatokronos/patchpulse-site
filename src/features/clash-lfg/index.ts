@@ -1,3 +1,2 @@
-export { useLfgRoles } from "./model/useLfgRoles";
-export type { LfgRole } from "./model/useLfgRoles";
 export { MiniClashPreview } from "./ui/MiniClashPreview";
+export { SELF_MARKER, useLfgRoles, type LfgRole } from "./model/useLfgRoles";

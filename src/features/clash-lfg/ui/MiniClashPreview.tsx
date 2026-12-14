@@ -8,8 +8,10 @@ import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useLocale } from "@/shared/lib/i18n";
 
 export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
+  const { t } = useLocale();
   const [midTaken, setMidTaken] = useState(false);
 
   function jumpToLfg() {
@@ -19,10 +21,10 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
 
   return (
     <Paper
-      aria-label="Мини-превью карточки Clash в Discord"
+      aria-label={t.features.miniClashAria}
       sx={{
         bgcolor: "var(--pp-chat-bg)",
-        border: "1px solid var(--pp-line-hi)",
+        border: "1px solid rgba(255,255,255,0.08)",
         borderLeft: "3px solid var(--pp-teal)",
         borderRadius: "8px",
         p: "13px 14px",
@@ -42,7 +44,7 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
         </Typography>
         <Chip
           size="small"
-          label="🔊 Clash-Voice · Автособытие"
+          label={t.features.miniClashChip}
           sx={{
             height: 22,
             fontFamily: "var(--pp-font-mono), monospace",
@@ -74,10 +76,11 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
               py: 0.25,
               px: 1.2,
               fontSize: "0.74rem",
+              borderRadius: "5px",
               "&.Mui-disabled": { bgcolor: "#248046", color: "#f2f3f5", opacity: 0.92 },
             }}
           >
-            Занято
+            {t.common.taken}
           </Button>
         </Stack>
 
@@ -89,9 +92,9 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
           <Typography sx={{ fontSize: "0.8rem", color: "#dbdee1" }}>
             <strong>⚡ Mid</strong> ·{" "}
             {midTaken ? (
-              <span className="dc-mention">@Ты</span>
+              <span className="dc-mention">{t.common.youMention}</span>
             ) : (
-              <em style={{ color: "#949ba4" }}>свободно</em>
+              <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
             )}
           </Typography>
           <Button
@@ -104,6 +107,7 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
               py: 0.25,
               px: 1.2,
               fontSize: "0.74rem",
+              borderRadius: "5px",
               ...(midTaken
                 ? {}
                 : {
@@ -113,7 +117,7 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
                   }),
             }}
           >
-            {midTaken ? "Освободить" : "Занять"}
+            {midTaken ? t.common.release : t.common.claim}
           </Button>
         </Stack>
 
@@ -135,10 +139,11 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
               py: 0.25,
               px: 1.2,
               fontSize: "0.74rem",
+              borderRadius: "5px",
               "&.Mui-disabled": { bgcolor: "#248046", color: "#f2f3f5", opacity: 0.92 },
             }}
           >
-            Занято
+            {t.common.taken}
           </Button>
         </Stack>
       </Stack>
@@ -155,7 +160,8 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
         }}
       >
         <Typography sx={{ fontSize: "0.74rem", color: "#949ba4" }}>
-          Собрано {midTaken ? 4 : 3}/5 · Напоминание перед стартом
+          {t.features.miniClashCountPrefix} {midTaken ? 4 : 3}
+          {t.features.miniClashCountSuffix}
         </Typography>
         <Button
           size="small"
@@ -163,7 +169,7 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
           onClick={jumpToLfg}
           sx={{ p: 0, minWidth: "auto", fontSize: "0.74rem", color: "primary.main" }}
         >
-          Открыть полную карточку ↑
+          {t.features.miniClashOpenFull}
         </Button>
       </Box>
     </Paper>

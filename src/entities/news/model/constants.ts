@@ -1,4 +1,5 @@
 import type { GameKey, NewsCategory } from "@/shared";
+import type { Locale } from "@/shared/lib/i18n";
 
 export const GAME_META: Record<
   GameKey,
@@ -14,7 +15,7 @@ export const GAME_META: Record<
     label: "LoL",
     badge: "League of Legends • Riot",
     borderVar: "var(--pp-lol)",
-    defaultUrl: "https://www.leagueoflegends.com/ru-ru/news/",
+    defaultUrl: "https://www.leagueoflegends.com/en-us/news/",
   },
   cs2: {
     label: "CS2",
@@ -24,7 +25,12 @@ export const GAME_META: Record<
   },
 };
 
-export function formatCategoryBadge(cat: NewsCategory): string {
+export function formatCategoryBadge(cat: NewsCategory, locale: Locale = "ru"): string {
+  if (locale === "en") {
+    if (cat === "patch_notes") return "📌 Patch Notes";
+    if (cat === "dev_blog") return "🛠️ Dev Blog";
+    return "📰 News";
+  }
   if (cat === "patch_notes") return "📌 Патчноут";
   if (cat === "dev_blog") return "🛠️ Разработка";
   return "📰 Новости";

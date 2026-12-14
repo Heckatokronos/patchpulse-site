@@ -6,9 +6,11 @@ import Chip from "@mui/material/Chip";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import { BOT_COMMANDS, COMMAND_FILTERS, type CommandCategory } from "../model/commands";
+import { useLocale } from "@/shared/lib/i18n";
+import { BOT_COMMANDS, COMMAND_FILTER_KEYS, type CommandCategory } from "../model/commands";
 
 export function CommandsDirectory() {
+  const { t } = useLocale();
   const [cat, setCat] = useState<CommandCategory>("all");
   const visible = cat === "all" ? BOT_COMMANDS : BOT_COMMANDS.filter((c) => c.cat === cat);
 
@@ -25,10 +27,10 @@ export function CommandsDirectory() {
               mb: 0.75,
             }}
           >
-            Команды
+            {t.commands.heading}
           </Typography>
           <Typography sx={{ fontSize: "0.94rem", color: "text.secondary", maxWidth: 540 }}>
-            11 slash-команд в меню Discord и прямая озвучка через личные сообщения.
+            {t.commands.sub}
           </Typography>
         </Box>
 
@@ -37,7 +39,7 @@ export function CommandsDirectory() {
           onChange={(_, next) => setCat(next as CommandCategory)}
           variant="scrollable"
           scrollButtons={false}
-          aria-label="Фильтр команд по категориям"
+          aria-label={t.commands.filterAria}
           sx={{
             "& .MuiTabs-flexContainer": { gap: 0.75 },
             "& .MuiTab-root": {
@@ -53,8 +55,8 @@ export function CommandsDirectory() {
             },
           }}
         >
-          {COMMAND_FILTERS.map((f) => (
-            <Tab key={f.key} value={f.key} label={f.label} />
+          {COMMAND_FILTER_KEYS.map((key) => (
+            <Tab key={key} value={key} label={t.commands.filters[key]} />
           ))}
         </Tabs>
       </Box>
@@ -65,18 +67,18 @@ export function CommandsDirectory() {
             <span className="cmd-name">{c.name}</span>
             <Chip
               size="small"
-              label={c.role}
+              label={t.commands.roles[c.roleKey]}
               variant="outlined"
               sx={{
                 height: 22,
                 width: "fit-content",
                 fontSize: "0.72rem",
                 borderColor:
-                  c.role === "Админ" ? "rgba(240, 82, 82, 0.35)" : "var(--pp-line-hi)",
-                color: c.role === "Админ" ? "#e58e8e" : "text.disabled",
+                  c.roleKey === "admin" ? "rgba(240, 82, 82, 0.42)" : "var(--pp-line-hi)",
+                color: c.roleKey === "admin" ? "var(--pp-err)" : "text.disabled",
               }}
             />
-            <span className="cmd-desc">{c.desc}</span>
+            <span className="cmd-desc">{t.commands.descriptions[c.name] ?? ""}</span>
           </Box>
         ))}
       </Box>

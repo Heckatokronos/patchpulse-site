@@ -1,0 +1,789 @@
+import type { Locale } from "./types";
+
+export interface ChangelogArchiveEntry {
+  date: string;
+  cat: string;
+  title: string;
+  summary: string;
+  details: string;
+}
+
+export interface Dictionary {
+  meta: {
+    title: string;
+    description: string;
+  };
+  common: {
+    close: string;
+    botBadge: string;
+    youMention: string;
+    freeSlot: string;
+    taken: string;
+    claim: string;
+    release: string;
+  };
+  nav: {
+    ariaLabel: string;
+    features: string;
+    tts: string;
+    commands: string;
+    blog: string;
+    install: string;
+    addBot: string;
+  };
+  theme: {
+    buttonAria: string;
+    title: string;
+    modeLabel: string;
+    modeAuto: string;
+    modeDark: string;
+    modeLight: string;
+    paletteLabel: string;
+    systemMaterialYou: string;
+    systemDetected: string;
+    systemFallback: string;
+    customColor: string;
+  };
+  opening: {
+    tagLivePrefix: string;
+    tagDemo: string;
+    h1: string;
+    copy: string;
+    addDiscord: string;
+    commandsBtn: string;
+    factUptimeDemo: string;
+    factUptimeLiveCap: string;
+    factUptimeDemoCap: string;
+    factGuildsDemo: string;
+    factGuildsLiveCap: string;
+    factGuildsDemoCap: string;
+    factSourcesOk: string;
+    factSourcesFail: string;
+    factSourcesDemo: string;
+    factCyclesPrefix: string;
+    factCommandsDemoCap: string;
+    factNoLogsTitle: string;
+    factNoLogsCap: string;
+  };
+  preview: {
+    ariaLabel: string;
+    tabsAriaLabel: string;
+    tabNews: string;
+    hintAutoPost: string;
+    slashUsedBy: string;
+    botDataPrefix: string;
+    demoMode: string;
+    truncatedHint: string;
+    readMore: string;
+    openOriginal: string;
+    emptyNewsPrefix: string;
+    emptyNewsSuffix: string;
+    coverAltFallback: string;
+    lfgSubPrefix: string;
+    lfgDefaultCup: string;
+    lfgFullMsg: string;
+    lfgHintBefore: string;
+    lfgHintStrong: string;
+    lfgHintAfter: string;
+    lfgLeave: string;
+    statusRegionPrefix: string;
+    statusAlertsPrefix: string;
+    statusAllOk: string;
+    statusRiotLink: string;
+    statusNoIncidents: string;
+    statusUpdated: string;
+    statusRefreshing: string;
+    statusRefresh: string;
+    statusRateLimited: string;
+    statusFetchError: string;
+    statusNetworkError: string;
+    rotationTitle: string;
+    rotationMainPool: string;
+    rotationNewPlayers: string;
+    rotationUpToLvlPrefix: string;
+    rotationUpToLvlSuffix: string;
+    rotationEmpty: string;
+    clashSub: string;
+    clashTitle: string;
+    clashReg: string;
+    clashStart: string;
+    clashEmpty: string;
+    composerPlaceholder: string;
+  };
+  features: {
+    heading: string;
+    sub: string;
+    spotlightTitle: string;
+    spotlightCopy: string;
+    spotlightMuted: string;
+    spotlightImgAlt: string;
+    cachedWord: string;
+    clashTitle: string;
+    clashCopy: string;
+    miniClashAria: string;
+    miniClashChip: string;
+    miniClashCountPrefix: string;
+    miniClashCountSuffix: string;
+    miniClashOpenFull: string;
+    defaultMiniCup: string;
+    voiceTitle: string;
+    voiceCopy: string;
+    privacyTitle: string;
+    privacyCopy: string;
+  };
+  tts: {
+    heading: string;
+    sub: string;
+    steps: readonly { title: string; body: string }[];
+    waveAlt: string;
+    baseVoiceLabel: string;
+    inputLabel: string;
+    defaultPhrase: string;
+    resultVoiceLabel: string;
+    resultTextLabel: string;
+    emptyResult: string;
+    linkReplacement: string;
+    voiceAutoEnFemale: string;
+    voiceAutoEnMale: string;
+    voiceAutoRuFemale: string;
+    voiceAutoRuMale: string;
+    voiceSelectedSuffix: string;
+  };
+  commands: {
+    heading: string;
+    sub: string;
+    filterAria: string;
+    filters: Record<"all" | "games" | "clash" | "tts" | "admin", string>;
+    roles: Record<"admin" | "all" | "server", string>;
+    descriptions: Record<string, string>;
+  };
+  changelog: {
+    heading: string;
+    sub: string;
+    latestDate: string;
+    latestTag: string;
+    latestTitle: string;
+    latestP1: string;
+    latestP2: string;
+    detailsBtn: string;
+    archive: readonly ChangelogArchiveEntry[];
+  };
+  install: {
+    heading: string;
+    sub: string;
+    step1: string;
+    step2Before: string;
+    step2After: string;
+    step3: string;
+    authSub: string;
+    perm1: string;
+    perm2: string;
+    perm3: string;
+    addBtn: string;
+    copyBtn: string;
+    copiedBtn: string;
+    copyErrBtn: string;
+  };
+  footer: {
+    addDiscord: string;
+    terms: string;
+    privacy: string;
+    termsTitle: string;
+    privacyTitle: string;
+    termsParagraphs: readonly { strong: string; text: string }[];
+    privacyParagraphs: readonly { strong: string; text: string }[];
+  };
+}
+
+export const DICTIONARIES: Record<Locale, Dictionary> = {
+  ru: {
+    meta: {
+      title: "PatchPulse - Патчноуты, Clash и голос для Discord",
+      description:
+        "PatchPulse - Discord-бот для патчноутов League of Legends, Deadlock и Counter-Strike 2, сбора команд на Clash и быстрой голосовой озвучки.",
+    },
+    common: {
+      close: "Закрыть",
+      botBadge: "БОТ",
+      youMention: "@Ты",
+      freeSlot: "свободно",
+      taken: "Занято",
+      claim: "Занять",
+      release: "Освободить",
+    },
+    nav: {
+      ariaLabel: "Навигация",
+      features: "Функции",
+      tts: "Озвучка",
+      commands: "Команды",
+      blog: "Обновления",
+      install: "Установка",
+      addBot: "Добавить бота",
+    },
+    theme: {
+      buttonAria: "Настройки темы и цветов Material You",
+      title: "Тема и Material You",
+      modeLabel: "Режим",
+      modeAuto: "Авто",
+      modeDark: "Тёмная",
+      modeLight: "Светлая",
+      paletteLabel: "Палитра (Android Material You)",
+      systemMaterialYou: "Системный акцент (Android / ОС)",
+      systemDetected: "Определён системный цвет:",
+      systemFallback: "Браузер не передал акцент - используется PatchPulse Teal",
+      customColor: "Свой цвет",
+    },
+    opening: {
+      tagLivePrefix: "Бот онлайн · аптайм",
+      tagDemo: "Бот для Discord · LoL / Deadlock / CS2",
+      h1: "Патчноуты, Clash и голос без лишнего шума",
+      copy: "Следит за официальными обновлениями, собирает пятёрку на Clash и читает твои сообщения в войсе, если микрофон выключен. Без рекламы и сложной настройки.",
+      addDiscord: "Добавить в Discord",
+      commandsBtn: "Команды",
+      factUptimeDemo: "~1.2 сек",
+      factUptimeLiveCap: "Текущий аптайм бота",
+      factUptimeDemoCap: "Отклик голосовой озвучки",
+      factGuildsDemo: "3 игры",
+      factGuildsLiveCap: "Активных серверов",
+      factGuildsDemoCap: "Официальные ленты",
+      factSourcesOk: "В штате",
+      factSourcesFail: "Есть сбой",
+      factSourcesDemo: "11 команд",
+      factCyclesPrefix: "Циклов опроса:",
+      factCommandsDemoCap: "Слэш-меню и ЛС",
+      factNoLogsTitle: "Без логов TTS",
+      factNoLogsCap: "Фразы не хранятся",
+    },
+    preview: {
+      ariaLabel: "Живое превью карточек PatchPulse",
+      tabsAriaLabel: "Вкладки предпросмотра команд",
+      tabNews: "Патчноут",
+      hintAutoPost: "автопубликация",
+      slashUsedBy: "↳ Игрок использует",
+      botDataPrefix: "Данные бота ·",
+      demoMode: "Демо-режим",
+      truncatedHint: "Показана часть списка изменений - нажмите «Подробнее»",
+      readMore: "📖 Подробнее",
+      openOriginal: "Открыть оригинал ↗",
+      emptyNewsPrefix: "Свежих публикаций по",
+      emptyNewsSuffix: "пока нет в кэше бота - обновление подтянется в ближайшем цикле опроса.",
+      coverAltFallback: "Обложка обновления",
+      lfgSubPrefix: "PatchPulse LFG • Собрано",
+      lfgDefaultCup: "Clash: Bandle City Cup (День 1)",
+      lfgFullMsg: "✅ Состав укомплектован (5/5)! Удачи в сетке!",
+      lfgHintBefore: "Нажмите ",
+      lfgHintStrong: "Занять",
+      lfgHintAfter: " справа от роли, чтобы примерить карточку (локальная песочница).",
+      lfgLeave: "Покинуть состав",
+      statusRegionPrefix: "League of Legends • Регион",
+      statusAlertsPrefix: "🔴 Активных уведомлений:",
+      statusAllOk: "✅ Серверы работают штатно",
+      statusRiotLink: "Статус Riot ↗",
+      statusNoIncidents: "Активных инцидентов и технических работ сейчас нет.",
+      statusUpdated: "Обновлено",
+      statusRefreshing: "Обновляю…",
+      statusRefresh: "🔄 Обновить",
+      statusRateLimited: "Слишком частые запросы - попробуйте через минуту",
+      statusFetchError: "Не удалось обновить данные",
+      statusNetworkError: "Нет связи с сервером",
+      rotationTitle: "🔄 Бесплатная ротация чемпионов",
+      rotationMainPool: "Основной пул",
+      rotationNewPlayers: "Для новичков",
+      rotationUpToLvlPrefix: ", до ",
+      rotationUpToLvlSuffix: " ур.",
+      rotationEmpty:
+        "Ротация ещё не загружена в кэш - появится после первого цикла опроса Riot API.",
+      clashSub: "League of Legends • Турниры Clash",
+      clashTitle: "🏆 Ближайшее расписание Clash",
+      clashReg: "Регистрация:",
+      clashStart: "Старт:",
+      clashEmpty:
+        "Сейчас в расписании Riot нет предстоящих турниров Clash. Как только появится новая фаза, бот сам создаст событие и пришлёт анонс.",
+      composerPlaceholder: "Написать в #patchpulse",
+    },
+    features: {
+      heading: "Как это помогает серверу",
+      sub: "Делали под реальный вечерний онлайн: когда вышел фикс, скоро Clash, а у тиммейта сел микрофон.",
+      spotlightTitle: "Патчноуты, которые реально хочется читать",
+      spotlightCopy:
+        "Вместо полотна сырого текста из Steam бот разбивает патч на разделы и группирует подряд идущие правки одного героя под общим заголовком. Длинные апдейты не забивают экран - остаток открывается по кнопке «Подробнее».",
+      spotlightMuted:
+        "Для LoL можно оставить только патчи и dev-блоги, включить авто-ветки и упоминание роли.",
+      spotlightImgAlt: "Структура карточки патча",
+      cachedWord: "в кэше",
+      clashTitle: "Турниры Clash и сбор состава",
+      clashCopy:
+        "Бот сам заводит события Discord на ближайшие кубки, двигает время при переносах и напоминает перед локом. Чтобы не считать роли в чате, есть интерактивная карточка /clash_lfg - нажал кнопку справа от линии, и слот твой.",
+      miniClashAria: "Мини-превью карточки Clash в Discord",
+      miniClashChip: "🔊 Clash-Voice · Автособытие",
+      miniClashCountPrefix: "Собрано",
+      miniClashCountSuffix: "/5 · Напоминание перед стартом",
+      miniClashOpenFull: "Открыть полную карточку ↑",
+      defaultMiniCup: "Bandle City Cup · День 1",
+      voiceTitle: "Голос без задержек",
+      voiceCopy:
+        "Пишешь в ЛС боту - он заходит в твой войс и читает фразу за секунду. Английские слова сам переключает на английский голос того же пола.",
+      privacyTitle: "Статус, ротация и приватность",
+      privacyCopy:
+        "Живой /status с кнопкой обновления и свежая /rotation. Тексты голосовых сообщений нигде не записываются.",
+    },
+    tts: {
+      heading: "Как работает озвучка",
+      sub: "Никакого спама в текстовых каналах - переписка с ботом идёт в личке.",
+      steps: [
+        {
+          title: "1. Напиши в ЛС или вызови /say",
+          body: "Главное - уже сидеть в голосовом канале на сервере, где добавлен бот.",
+        },
+        {
+          title: "2. Текст чистится сам",
+          body: "Длинные ссылки заменяются коротким «ссылка», теги упоминаний исчезают, а названия кастомных эмодзи читаются вслух.",
+        },
+        {
+          title: "3. Автоподбор языка",
+          body: "Стоит Светлана, а ты написал «push mid»? Фразу прочитает Jenny, а русскую реплику снова озвучит Светлана.",
+        },
+        {
+          title: "4. Очередь и тишина",
+          body: "Несколько сообщений подряд не перебивают друг друга. Команда /stop обрывает речь мгновенно, а из пустой комнаты бот выходит сам.",
+        },
+      ],
+      waveAlt: "Звуковая волна",
+      baseVoiceLabel: "Базовый голос (/voice)",
+      inputLabel: "Проверь свою фразу",
+      defaultPhrase: "Good game <@123456> <:pepe_happy:99> https://example.com",
+      resultVoiceLabel: "Голос:",
+      resultTextLabel: "Озвучит:",
+      emptyResult: "(пусто)",
+      linkReplacement: "ссылка",
+      voiceAutoEnFemale: "Jenny (авто EN · женский)",
+      voiceAutoEnMale: "Christopher (авто EN · мужской)",
+      voiceAutoRuFemale: "Светлана (авто RU · женский)",
+      voiceAutoRuMale: "Дмитрий (авто RU · мужской)",
+      voiceSelectedSuffix: "(выбранный)",
+    },
+    commands: {
+      heading: "Команды",
+      sub: "11 slash-команд в меню Discord и прямая озвучка через личные сообщения.",
+      filterAria: "Фильтр команд по категориям",
+      filters: {
+        all: "Все",
+        games: "Игры",
+        clash: "Clash",
+        tts: "Голос",
+        admin: "Админ",
+      },
+      roles: {
+        admin: "Админ",
+        all: "Всем",
+        server: "Сервер",
+      },
+      descriptions: {
+        "/setup": "Привязка каналов LoL, Deadlock и CS2, войса Clash, ролей и фильтра новостей.",
+        "/news": "Ручная проверка или перевыгрузка последних новостей по выбранной игре.",
+        "/health": "Аптайм, доступность источников и кнопка обновления в приватном ответе.",
+        "/status": "Статус серверов League of Legends со ссылкой на Riot Status.",
+        "/rotation": "Бесплатные чемпионы недели в LoL - основной пул и пул для новичков.",
+        "/clash": "Ближайшие турниры Clash с автоматическим переводом времени в твой часовой пояс.",
+        "/clash_lfg": "Карточка сбора пятёрки по ролям Top, Jungle, Mid, Bot и Support.",
+        "/say": "Зачитать фразу в твоём текущем голосовом канале.",
+        "/voice": "Выбор персонального голоса: Дмитрий, Светлана, Christopher или Jenny.",
+        "/stop": "Сразу прервать текущую озвучку и очистить очередь.",
+        "/leave": "Отключить бота от голосового канала.",
+      },
+    },
+    changelog: {
+      heading: "Журнал обновлений",
+      sub: "Что поменялось в последних релизах.",
+      latestDate: "13 дек 2026",
+      latestTag: "Последнее · Патчноуты",
+      latestTitle: "Группировка изменений по героям в новостях Steam",
+      latestP1:
+        "Раньше мелкие патчи Deadlock и CS2 приходили плотной стеной строчек с точками. Теперь разделы выделяются заголовками, а если подряд идёт 2 и больше правки одного героя или карты - они собираются в один аккуратный блок.",
+      latestP2:
+        "При обрезке длинного списка висячие заголовки больше не остаются внизу, а вместо голого многоточия появляется короткая подсказка про кнопку «Подробнее».",
+      detailsBtn: "Детали →",
+      archive: [
+        {
+          date: "13 дек 2026",
+          cat: "Интерфейс",
+          title: "Интерактивные карточки и сохранность /clash_lfg",
+          summary:
+            "Перешли на модульный формат карточек Discord: у каждой роли в Clash своя кнопка прямо в строке, а составы переживают перезапуск бота.",
+          details:
+            "В /status и /health добавили кнопку «Обновить», чтобы не плодить новые сообщения при повторной проверке.",
+        },
+        {
+          date: "12 дек 2026",
+          cat: "Голос · TTS",
+          title: "Старт речи за ~1.2 секунды вместо 10+",
+          summary:
+            "Убрали долгую сетевую паузу перед началом озвучки и случайную смену голоса в середине длинных фраз.",
+          details:
+            "Перевели вывод в чистый моно-режим с высоким битрейтом речи - реплики в очереди больше не обрываются.",
+        },
+        {
+          date: "12 дек 2026",
+          cat: "Релиз 0.6.0",
+          title: "Новая схема ротации LoL и раздельный сброс новостей",
+          summary:
+            "Починили отображение бесплатных чемпионов после смены формата Riot (основной пул + пул для новичков).",
+          details:
+            "Добавили защиту от дублей и возможность перевыгрузить ленту одной конкретной игры, не трогая остальные каналы.",
+        },
+      ],
+    },
+    install: {
+      heading: "Добавить на свой сервер",
+      sub: "Веб-панель не нужна - вся настройка занимает минуту прямо в Discord.",
+      step1: "Открой ссылку справа и выбери нужный сервер.",
+      step2Before: "Укажи каналы для игр и Clash одной командой ",
+      step2After: ".",
+      step3: "Зайди в голосовой канал и напиши боту в ЛС - озвучка заработает сразу.",
+      authSub: "Официальная авторизация Discord",
+      perm1: "Отправка карточек новостей и веток обсуждения",
+      perm2: "Создание и обновление событий Clash",
+      perm3: "Вход и воспроизведение речи в голосовых каналах",
+      addBtn: "Добавить на сервер ↗",
+      copyBtn: "Скопировать ссылку",
+      copiedBtn: "Скопировано ✓",
+      copyErrBtn: "Не удалось скопировать",
+    },
+    footer: {
+      addDiscord: "Добавить в Discord",
+      terms: "Условия использования",
+      privacy: "Конфиденциальность",
+      termsTitle: "Условия использования (Terms of Service)",
+      privacyTitle: "Политика конфиденциальности (Privacy Policy)",
+      termsParagraphs: [
+        { strong: "Дата обновления:", text: "14 декабря 2026 г." },
+        {
+          strong: "1. Общие положения.",
+          text: "Используя Discord-бота PatchPulse Bot, вы соглашаетесь с настоящими условиями.",
+        },
+        {
+          strong: "2. Назначение Бота.",
+          text: "Бот предоставляет уведомления об обновлениях League of Legends, Counter-Strike 2 и Deadlock, расписании турниров Clash, статусе игровых серверов, а также голосовую озвучку текста (TTS).",
+        },
+        {
+          strong: "3. Ограничения.",
+          text: "Запрещается использовать Бота для спама, обхода ограничений Discord или нарушения правил серверов.",
+        },
+        {
+          strong: "4. Отказ от гарантий.",
+          text: "Бот предоставляется «как есть» (AS IS). Разработчик не гарантирует бесперебойную работу сторонних сервисов (Discord, Riot Games, Steam, синтез речи).",
+        },
+      ],
+      privacyParagraphs: [
+        { strong: "Дата обновления:", text: "14 декабря 2026 г." },
+        {
+          strong: "Идентификаторы Discord:",
+          text: "ID серверов, каналов, ролей и пользователей используются исключительно для доставки уведомлений, проверки доступа к голосовым функциям и сохранения выбранного голоса.",
+        },
+        {
+          strong: "Сообщения TTS:",
+          text: "обрабатываются в реальном времени и не сохраняются на диск и в журналы.",
+        },
+        {
+          strong: "Удаление данных:",
+          text: "настройки сервера автоматически удаляются при окончательном удалении Бота с сервера.",
+        },
+      ],
+    },
+  },
+
+  en: {
+    meta: {
+      title: "PatchPulse - Patch notes, Clash & voice TTS for Discord",
+      description:
+        "PatchPulse is a Discord bot for League of Legends, Deadlock, and Counter-Strike 2 patch notes, interactive Clash LFG cards, and instant voice TTS.",
+    },
+    common: {
+      close: "Close",
+      botBadge: "BOT",
+      youMention: "@You",
+      freeSlot: "open",
+      taken: "Taken",
+      claim: "Claim",
+      release: "Leave slot",
+    },
+    nav: {
+      ariaLabel: "Primary navigation",
+      features: "Features",
+      tts: "Voice TTS",
+      commands: "Commands",
+      blog: "Changelog",
+      install: "Install",
+      addBot: "Add Bot",
+    },
+    theme: {
+      buttonAria: "Theme and Material You color settings",
+      title: "Theme & Material You",
+      modeLabel: "Mode",
+      modeAuto: "Auto",
+      modeDark: "Dark",
+      modeLight: "Light",
+      paletteLabel: "Palette (Android Material You)",
+      systemMaterialYou: "System dynamic accent (Android / OS)",
+      systemDetected: "Detected OS accent:",
+      systemFallback: "Browser didn't expose an OS accent - using PatchPulse Teal",
+      customColor: "Custom color",
+    },
+    opening: {
+      tagLivePrefix: "Bot online · uptime",
+      tagDemo: "Discord Bot · LoL / Deadlock / CS2",
+      h1: "Patch notes, Clash & voice without the noise",
+      copy: "Tracks official game updates, fills your 5-stack for Clash, and speaks your messages in voice when your mic is off. No ads, no bloated dashboards.",
+      addDiscord: "Add to Discord",
+      commandsBtn: "Commands",
+      factUptimeDemo: "~1.2s",
+      factUptimeLiveCap: "Current bot uptime",
+      factUptimeDemoCap: "TTS voice latency",
+      factGuildsDemo: "3 games",
+      factGuildsLiveCap: "Active servers",
+      factGuildsDemoCap: "Official feeds",
+      factSourcesOk: "Healthy",
+      factSourcesFail: "Degraded",
+      factSourcesDemo: "11 commands",
+      factCyclesPrefix: "Poll cycles:",
+      factCommandsDemoCap: "Slash menu & DMs",
+      factNoLogsTitle: "Zero TTS logs",
+      factNoLogsCap: "Messages never stored",
+    },
+    preview: {
+      ariaLabel: "Live preview of PatchPulse Discord cards",
+      tabsAriaLabel: "Command preview tabs",
+      tabNews: "Patch Notes",
+      hintAutoPost: "auto-posted",
+      slashUsedBy: "↳ Player used",
+      botDataPrefix: "Live bot data ·",
+      demoMode: "Demo mode",
+      truncatedHint: "Showing part of the changelog - click «Read more»",
+      readMore: "📖 Read more",
+      openOriginal: "Open source ↗",
+      emptyNewsPrefix: "No cached posts for",
+      emptyNewsSuffix: "yet - the next polling cycle will fetch fresh updates.",
+      coverAltFallback: "Patch cover art",
+      lfgSubPrefix: "PatchPulse LFG • Filled",
+      lfgDefaultCup: "Clash: Bandle City Cup (Day 1)",
+      lfgFullMsg: "✅ Roster locked (5/5)! Good luck in the bracket!",
+      lfgHintBefore: "Click ",
+      lfgHintStrong: "Claim",
+      lfgHintAfter: " next to any open lane to test the interactive card (local sandbox).",
+      lfgLeave: "Leave roster",
+      statusRegionPrefix: "League of Legends • Region",
+      statusAlertsPrefix: "🔴 Active notices:",
+      statusAllOk: "✅ All servers operational",
+      statusRiotLink: "Riot Status ↗",
+      statusNoIncidents: "No active incidents or scheduled maintenance right now.",
+      statusUpdated: "Updated",
+      statusRefreshing: "Refreshing…",
+      statusRefresh: "🔄 Refresh",
+      statusRateLimited: "Too many requests - please try again in a minute",
+      statusFetchError: "Failed to refresh live data",
+      statusNetworkError: "Unable to reach server",
+      rotationTitle: "🔄 Free Champion Rotation",
+      rotationMainPool: "Main pool",
+      rotationNewPlayers: "New players",
+      rotationUpToLvlPrefix: ", up to lvl ",
+      rotationUpToLvlSuffix: "",
+      rotationEmpty: "Rotation isn't cached yet - it will populate after the first Riot API cycle.",
+      clashSub: "League of Legends • Clash Tournaments",
+      clashTitle: "🏆 Upcoming Clash Schedule",
+      clashReg: "Lock-in:",
+      clashStart: "Start:",
+      clashEmpty:
+        "No upcoming Clash tournaments on Riot's schedule right now. Once a new phase opens, the bot will create a Discord event automatically.",
+      composerPlaceholder: "Message #patchpulse",
+    },
+    features: {
+      heading: "Built for actual game nights",
+      sub: "Designed around real server evenings: a surprise hotfix just dropped, Clash lock-in is in an hour, and a teammate's mic died.",
+      spotlightTitle: "Patch notes people actually read",
+      spotlightCopy:
+        "Instead of dumping raw Steam walls of text, the bot splits notes into clean sections and groups consecutive hero or map tweaks under one header. Long updates stay compact with a «Read more» modal.",
+      spotlightMuted:
+        "For League of Legends, filter down to patches & dev blogs, enable auto-threads, and ping a role.",
+      spotlightImgAlt: "Patch card layout structure",
+      cachedWord: "cached",
+      clashTitle: "Clash tournaments & 5-stack LFG",
+      clashCopy:
+        "Automatically schedules Discord events for upcoming cups, adjusts times if Riot reschedules, and sends lock-in reminders. Use /clash_lfg so everyone claims a lane with one click.",
+      miniClashAria: "Mini preview of Clash Discord card",
+      miniClashChip: "🔊 Clash-Voice · Auto-event",
+      miniClashCountPrefix: "Filled",
+      miniClashCountSuffix: "/5 · Lock-in reminder enabled",
+      miniClashOpenFull: "Open full card ↑",
+      defaultMiniCup: "Bandle City Cup · Day 1",
+      voiceTitle: "Low-latency voice TTS",
+      voiceCopy:
+        "DM the bot while in voice - it joins and speaks your line in about a second. Mixed Russian and English phrases automatically switch voices while keeping the same gender.",
+      privacyTitle: "Server status, rotation & privacy",
+      privacyCopy:
+        "Live /status with an in-place refresh button and weekly /rotation. Voice message texts are never written to disk or logs.",
+    },
+    tts: {
+      heading: "How voice TTS works",
+      sub: "Zero text-channel clutter - message the bot directly in DMs.",
+      steps: [
+        {
+          title: "1. DM the bot or run /say",
+          body: "Just be connected to a voice channel on a server that has PatchPulse.",
+        },
+        {
+          title: "2. Automatic text cleanup",
+          body: "Long URLs become a short spoken word, raw mention tags are stripped, and custom emoji names are read naturally.",
+        },
+        {
+          title: "3. Smart language switching",
+          body: "Set to Svetlana and typed «push mid»? Jenny reads the English callout, and Svetlana returns for Russian lines.",
+        },
+        {
+          title: "4. Queued & polite",
+          body: "Back-to-back messages queue cleanly without cutting each other off. /stop interrupts instantly, and the bot leaves empty channels automatically.",
+        },
+      ],
+      waveAlt: "Voice audio waveform",
+      baseVoiceLabel: "Base voice (/voice)",
+      inputLabel: "Test your message",
+      defaultPhrase: "Good game <@123456> <:pepe_happy:99> https://example.com",
+      resultVoiceLabel: "Voice:",
+      resultTextLabel: "Spoken text:",
+      emptyResult: "(empty)",
+      linkReplacement: "link",
+      voiceAutoEnFemale: "Jenny (auto EN · female)",
+      voiceAutoEnMale: "Christopher (auto EN · male)",
+      voiceAutoRuFemale: "Svetlana (auto RU · female)",
+      voiceAutoRuMale: "Dmitry (auto RU · male)",
+      voiceSelectedSuffix: "(selected)",
+    },
+    commands: {
+      heading: "Commands",
+      sub: "11 slash commands in Discord plus direct voice playback through DMs.",
+      filterAria: "Filter commands by category",
+      filters: {
+        all: "All",
+        games: "Games",
+        clash: "Clash",
+        tts: "Voice",
+        admin: "Admin",
+      },
+      roles: {
+        admin: "Admin",
+        all: "Everyone",
+        server: "Server",
+      },
+      descriptions: {
+        "/setup": "Bind channels for LoL, Deadlock, CS2, Clash voice, roles, and news filters.",
+        "/news": "Manually poll or repost the latest updates for a specific game.",
+        "/health": "Uptime, feed health, and an inline refresh button in an ephemeral reply.",
+        "/status": "Live League of Legends server status with a direct Riot Status link.",
+        "/rotation": "Weekly free LoL champions - both standard and new-player pools.",
+        "/clash": "Upcoming Clash tournaments with automatic local timezone conversion.",
+        "/clash_lfg": "Interactive 5-role signup card for Top, Jungle, Mid, Bot, and Support.",
+        "/say": "Speak a phrase in your current voice channel.",
+        "/voice": "Pick your personal TTS voice: Dmitry, Svetlana, Christopher, or Jenny.",
+        "/stop": "Immediately stop playback and clear the voice queue.",
+        "/leave": "Disconnect the bot from the voice channel.",
+      },
+    },
+    changelog: {
+      heading: "Changelog",
+      sub: "What shipped in recent releases.",
+      latestDate: "Dec 13, 2026",
+      latestTag: "Latest · Patch Notes",
+      latestTitle: "Hero & map change grouping for Steam news",
+      latestP1:
+        "Small Deadlock and CS2 updates used to arrive as dense bullet walls. Sections now get native headings, and 2 or more consecutive changes for the same hero or map are grouped cleanly together.",
+      latestP2:
+        "Truncated notes drop trailing orphan headings and show a clear hint pointing to the «Read more» button instead of a bare ellipsis.",
+      detailsBtn: "Details →",
+      archive: [
+        {
+          date: "Dec 13, 2026",
+          cat: "Interface",
+          title: "Interactive cards & persistent /clash_lfg rosters",
+          summary:
+            "Upgraded to modular Discord Components v2 cards: each Clash lane has its own inline button, and active rosters survive bot restarts.",
+          details:
+            "Added an inline Refresh button to /status and /health so repeated checks update in place without spamming the channel.",
+        },
+        {
+          date: "Dec 12, 2026",
+          cat: "Voice · TTS",
+          title: "~1.2s speech start instead of 10s+",
+          summary:
+            "Eliminated the long network stall before voice playback and fixed mid-sentence voice switching on long messages.",
+          details:
+            "Switched audio streaming to clean high-bitrate mono so queued callouts never clip or drop early.",
+        },
+        {
+          date: "Dec 12, 2026",
+          cat: "Release 0.6.0",
+          title: "Updated LoL rotation schema & per-game news reset",
+          summary:
+            "Restored free champion rotations after Riot changed the API schema (standard pool + new-player pool).",
+          details:
+            "Added deduplication safeguards and per-game feed reset so admins can repost one game without touching other channels.",
+        },
+      ],
+    },
+    install: {
+      heading: "Add to your server",
+      sub: "No web dashboard required - full setup takes under a minute right inside Discord.",
+      step1: "Open the invite link on the right and choose your server.",
+      step2Before: "Assign game channels and Clash voice in one command: ",
+      step2After: ".",
+      step3: "Hop into a voice channel and DM the bot - TTS works right away.",
+      authSub: "Official Discord OAuth2 authorization",
+      perm1: "Post patch cards and discussion threads",
+      perm2: "Create and update scheduled Clash events",
+      perm3: "Join voice channels and stream speech audio",
+      addBtn: "Add to Server ↗",
+      copyBtn: "Copy invite link",
+      copiedBtn: "Copied ✓",
+      copyErrBtn: "Copy failed",
+    },
+    footer: {
+      addDiscord: "Add to Discord",
+      terms: "Terms of Service",
+      privacy: "Privacy Policy",
+      termsTitle: "Terms of Service",
+      privacyTitle: "Privacy Policy",
+      termsParagraphs: [
+        { strong: "Last updated:", text: "December 14, 2026" },
+        {
+          strong: "1. Acceptance.",
+          text: "By inviting or using PatchPulse Bot on Discord, you agree to these Terms of Service.",
+        },
+        {
+          strong: "2. Functionality.",
+          text: "The bot delivers official updates for League of Legends, Counter-Strike 2, and Deadlock, Clash tournament schedules, game server status, and real-time voice TTS.",
+        },
+        {
+          strong: "3. Acceptable use.",
+          text: "You may not use the bot for spam, abuse, circumventing Discord limits, or violating server rules.",
+        },
+        {
+          strong: "4. Disclaimer.",
+          text: "The bot is provided «AS IS» without warranties. Availability depends on third-party platforms (Discord, Riot Games, Steam, speech synthesis).",
+        },
+      ],
+      privacyParagraphs: [
+        { strong: "Last updated:", text: "December 14, 2026" },
+        {
+          strong: "Discord identifiers:",
+          text: "Guild, channel, role, and user IDs are stored strictly to deliver game updates, check voice permissions, and remember your chosen TTS voice.",
+        },
+        {
+          strong: "TTS messages:",
+          text: "Processed in real time in memory and never persisted to disk or logs.",
+        },
+        {
+          strong: "Data removal:",
+          text: "Server configuration is automatically deleted when the bot is permanently removed from your server.",
+        },
+      ],
+    },
+  },
+};

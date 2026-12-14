@@ -6,6 +6,7 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { useLocale } from "@/shared/lib/i18n";
 import {
   normalizeTtsText,
   resolveEffectiveVoice,
@@ -14,11 +15,12 @@ import {
 } from "../model/normalize";
 
 export function TtsVoiceLab() {
-  const [voice, setVoice] = useState<VoiceKey>("ru-male");
-  const [input, setInput] = useState("Good game <@123456> <:pepe_happy:99> https://example.com");
+  const { locale, t } = useLocale();
+  const [voice, setVoice] = useState<VoiceKey>(locale === "en" ? "en-female" : "ru-male");
+  const [input, setInput] = useState(t.tts.defaultPhrase);
 
-  const normalized = normalizeTtsText(input);
-  const effective = resolveEffectiveVoice(voice, normalized);
+  const normalized = normalizeTtsText(input, t.tts.linkReplacement);
+  const effective = resolveEffectiveVoice(voice, normalized, locale, t.tts);
 
   return (
     <Paper
@@ -30,13 +32,13 @@ export function TtsVoiceLab() {
       }}
     >
       <Box className="tts-wave">
-        <img src="/assets/banner.svg" alt="Звуковая волна" />
+        <img src="/assets/banner.svg" alt={t.tts.waveAlt} />
       </Box>
 
       <Box sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 2 }}>
         <Box>
           <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "text.secondary", mb: 1 }}>
-            Базовый голос (/voice)
+            {t.tts.baseVoiceLabel}
           </Typography>
           <Box className="voice-grid">
             {VOICE_OPTIONS.map((opt) => {
@@ -54,19 +56,19 @@ export function TtsVoiceLab() {
                     px: 1.4,
                     py: 1.1,
                     borderColor: active ? "primary.main" : "var(--pp-line-hi)",
-                    bgcolor: active ? "rgba(24, 194, 180, 0.08)" : "var(--pp-canvas)",
+                    bgcolor: active ? "var(--pp-teal-soft)" : "var(--pp-canvas)",
                     color: "text.primary",
                     "&:hover": {
-                      borderColor: active ? "primary.main" : "#3d4861",
-                      bgcolor: active ? "rgba(24, 194, 180, 0.12)" : "var(--pp-panel-hi)",
+                      borderColor: "primary.main",
+                      bgcolor: active ? "var(--pp-teal-soft)" : "var(--pp-panel-hi)",
                     },
                   }}
                 >
                   <Box component="span" sx={{ fontSize: "0.84rem", fontWeight: 600 }}>
-                    {opt.title}
+                    {locale === "ru" ? opt.titleRu : opt.titleEn}
                   </Box>
                   <Box component="span" sx={{ fontSize: "0.73rem", color: "text.disabled" }}>
-                    {opt.sub}
+                    {locale === "ru" ? opt.subRu : opt.subEn}
                   </Box>
                 </Button>
               );
@@ -76,7 +78,7 @@ export function TtsVoiceLab() {
 
         <TextField
           id="ttsTestInput"
-          label="Проверь свою фразу"
+          label={t.tts.inputLabel}
           size="small"
           fullWidth
           value={input}
@@ -104,11 +106,16 @@ export function TtsVoiceLab() {
           }}
         >
           <div>
-            <strong style={{ color: "#edf0f5", fontWeight: 500 }}>Голос:</strong> {effective}
+            <strong style={{ color: "var(--pp-ink)", fontWeight: 500 }}>
+              {t.tts.resultVoiceLabel}
+            </strong>{" "}
+            {effective}
           </div>
           <div>
-            <strong style={{ color: "#edf0f5", fontWeight: 500 }}>Озвучит:</strong> «
-            {normalized || "(пусто)"}»
+            <strong style={{ color: "var(--pp-ink)", fontWeight: 500 }}>
+              {t.tts.resultTextLabel}
+            </strong>{" "}
+            «{normalized || t.tts.emptyResult}»
           </div>
         </Box>
       </Box>

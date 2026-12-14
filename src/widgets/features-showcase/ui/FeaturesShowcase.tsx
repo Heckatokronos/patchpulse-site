@@ -4,24 +4,23 @@ import React from "react";
 import Paper from "@mui/material/Paper";
 import type { PublicOverview } from "@/entities/bot";
 import { MiniClashPreview } from "@/features/clash-lfg";
+import { useLocale } from "@/shared/lib/i18n";
 
 interface FeaturesShowcaseProps {
   overview: PublicOverview;
 }
 
 export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
-  const nextCupTitle = overview.clash[0]?.cup_title ?? "Bandle City Cup · День 1";
+  const { t } = useLocale();
+  const nextCupTitle = overview.clash[0]?.cup_title ?? t.features.defaultMiniCup;
 
   return (
     <section id="features" className="band">
       <div className="wrap">
         <div className="band-head">
           <div>
-            <h2>Как это помогает серверу</h2>
-            <p>
-              Делали под реальный вечерний онлайн: когда вышел фикс, скоро Clash, а у тиммейта сел
-              микрофон.
-            </p>
+            <h2>{t.features.heading}</h2>
+            <p>{t.features.sub}</p>
           </div>
         </div>
 
@@ -58,25 +57,24 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                     />
                   </svg>
                 </div>
-                <h3>Патчноуты, которые реально хочется читать</h3>
+                <h3>{t.features.spotlightTitle}</h3>
               </div>
-              <p>
-                Вместо полотна сырого текста из Steam бот разбивает патч на разделы и группирует
-                подряд идущие правки одного героя под общим заголовком. Длинные апдейты не забивают
-                экран - остаток открывается по кнопке «Подробнее».
-              </p>
-              <div className="muted-line">
-                Для LoL можно оставить только патчи и dev-блоги, включить авто-ветки и упоминание
-                роли.
-              </div>
+              <p>{t.features.spotlightCopy}</p>
+              <div className="muted-line">{t.features.spotlightMuted}</div>
             </div>
 
             <div className="spotlight-media">
-              <img src="/assets/patch-cover.svg" alt="Структура карточки патча" />
+              <img src="/assets/patch-cover.svg" alt={t.features.spotlightImgAlt} />
               <div className="spotlight-caption">
-                <span>LoL · {overview.news.lol.length} в кэше</span>
-                <span>Deadlock · {overview.news.deadlock.length} в кэше</span>
-                <span>CS2 · {overview.news.cs2.length} в кэше</span>
+                <span>
+                  LoL · {overview.news.lol.length} {t.features.cachedWord}
+                </span>
+                <span>
+                  Deadlock · {overview.news.deadlock.length} {t.features.cachedWord}
+                </span>
+                <span>
+                  CS2 · {overview.news.cs2.length} {t.features.cachedWord}
+                </span>
               </div>
             </div>
           </Paper>
@@ -110,13 +108,9 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                       />
                     </svg>
                   </div>
-                  <h3>Турниры Clash и сбор состава</h3>
+                  <h3>{t.features.clashTitle}</h3>
                 </div>
-                <p>
-                  Бот сам заводит события Discord на ближайшие кубки, двигает время при переносах и
-                  напоминает перед локом. Чтобы не считать роли в чате, есть интерактивная карточка
-                  /clash_lfg - нажал кнопку справа от линии, и слот твой.
-                </p>
+                <p>{t.features.clashCopy}</p>
               </div>
 
               <MiniClashPreview cupTitle={nextCupTitle} />
@@ -150,12 +144,9 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                       />
                     </svg>
                   </div>
-                  <h3>Голос без задержек</h3>
+                  <h3>{t.features.voiceTitle}</h3>
                 </div>
-                <p>
-                  Пишешь в ЛС боту - он заходит в твой войс и читает фразу за секунду. Английские
-                  слова сам переключает на английский голос того же пола.
-                </p>
+                <p>{t.features.voiceCopy}</p>
               </div>
 
               <div className="utility-row">
@@ -179,12 +170,9 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                       />
                     </svg>
                   </div>
-                  <h3>Статус, ротация и приватность</h3>
+                  <h3>{t.features.privacyTitle}</h3>
                 </div>
-                <p>
-                  Живой /status с кнопкой обновления и свежая /rotation. Тексты голосовых сообщений
-                  нигде не записываются.
-                </p>
+                <p>{t.features.privacyCopy}</p>
               </div>
             </Paper>
           </div>

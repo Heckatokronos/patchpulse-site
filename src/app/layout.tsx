@@ -1,6 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Onest } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { DICTIONARIES } from "@/shared/lib/i18n";
+import { detectServerLocale } from "@/shared/lib/i18n/server";
+import {
+  buildMaterialYouTokens,
+  resolveSeedHex,
+  tokensToCssVars,
+} from "@/shared/lib/theme";
+import { readServerThemePrefs } from "@/shared/lib/theme/server";
 import { ThemeRegistry } from "./providers/ThemeRegistry";
 import "./globals.css";
 
@@ -18,27 +26,53 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "PatchPulse - Патчноуты, Clash и голос для Discord",
-  description:
-    "PatchPulse - Discord-бот для патчноутов League of Legends, Deadlock и Counter-Strike 2, сбора команд на Clash и быстрой голосовой озвучки.",
-  icons: {
-    icon: [{ url: "/assets/logo.svg", type: "image/svg+xml" }],
-  },
-  openGraph: {
-    type: "website",
-    title: "PatchPulse - Патчноуты, Clash и голос для Discord",
-    description:
-      "Официальные обновления LoL, Deadlock и CS2, интерактивный сбор на Clash и быстрый TTS в голосовом канале.",
-  },
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await detectServerLocale();
+  const dict = DICTIONARIES[locale];
+  return {
+    title: dict.meta.title,
+    description: dict.meta.description,
+    icons: {
+      icon: [{ url: "/assets/logo.svg", type: "image/svg+xml" }],
+    },
+    openGraph: {
+      type: "website",
+      title: dict.meta.title,
+      description: dict.meta.description,
+    },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0d1016" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f8fa" },
+  ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [initialLocale, initialThemePrefs] = await Promise.all([
+    detectServerLocale(),
+    readServerThemePrefs(),
+  ]);
+
+  const ssrMode = initialThemePrefs.mode === "light" ? "light" : "dark";
+  const { hex, isDefaultPatchPulse } = resolveSeedHex(initialThemePrefs, null);
+  const ssrTokens = buildMaterialYouTokens(hex, ssrMode, isDefaultPatchPulse);
+  const ssrCssVars = tokensToCssVars(ssrTokens) as unknown as React.CSSProperties;
+
   return (
-    <html lang="ru" className={`${onest.variable} ${ibmPlexMono.variable}`}>
+    <html
+      lang={initialLocale}
+      data-theme={ssrMode}
+      style={ssrCssVars}
+      className={`${onest.variable} ${ibmPlexMono.variable}`}
+    >
       <body>
         <AppRouterCacheProvider options={{ key: "pp" }}>
-          <ThemeRegistry>{children}</ThemeRegistry>
+          <ThemeRegistry initialLocale={initialLocale} initialThemePrefs={initialThemePrefs}>
+            {children}
+          </ThemeRegistry>
         </AppRouterCacheProvider>
       </body>
     </html>

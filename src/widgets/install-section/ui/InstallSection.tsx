@@ -7,8 +7,11 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import { CopyInviteButton } from "@/features/invite-copy";
 import { DISCORD_INVITE_URL } from "@/shared";
+import { useLocale } from "@/shared/lib/i18n";
 
 export function InstallSection() {
+  const { t } = useLocale();
+
   return (
     <section id="install" className="band">
       <div className="wrap">
@@ -29,27 +32,25 @@ export function InstallSection() {
                 marginBottom: 8,
               }}
             >
-              Добавить на свой сервер
+              {t.install.heading}
             </h2>
-            <p style={{ fontSize: "0.92rem", color: "var(--pp-ink-soft)" }}>
-              Веб-панель не нужна - вся настройка занимает минуту прямо в Discord.
-            </p>
+            <p style={{ fontSize: "0.92rem", color: "var(--pp-ink-soft)" }}>{t.install.sub}</p>
             <ol className="install-steps">
               <li>
                 <span className="install-num">01</span>
-                <span>Открой ссылку справа и выбери нужный сервер.</span>
+                <span>{t.install.step1}</span>
               </li>
               <li>
                 <span className="install-num">02</span>
                 <span>
-                  Укажи каналы для игр и Clash одной командой <strong>/setup</strong>.
+                  {t.install.step2Before}
+                  <strong>/setup</strong>
+                  {t.install.step2After}
                 </span>
               </li>
               <li>
                 <span className="install-num">03</span>
-                <span>
-                  Зайди в голосовой канал и напиши боту в ЛС - озвучка заработает сразу.
-                </span>
+                <span>{t.install.step3}</span>
               </li>
             </ol>
           </div>
@@ -58,8 +59,9 @@ export function InstallSection() {
             className="invite-card"
             sx={{
               bgcolor: "var(--pp-chat-bg)",
-              border: "1px solid var(--pp-line-hi)",
+              border: "1px solid rgba(255,255,255,0.08)",
               borderRadius: "10px",
+              color: "#edf0f5",
             }}
           >
             <div className="invite-head">
@@ -69,9 +71,9 @@ export function InstallSection() {
               <div>
                 <div className="invite-name">
                   <strong>Patch Pulse</strong>
-                  <span className="bot-badge">БОТ</span>
+                  <span className="bot-badge">{t.common.botBadge}</span>
                 </div>
-                <div className="invite-sub">Официальная авторизация Discord</div>
+                <div className="invite-sub">{t.install.authSub}</div>
               </div>
             </div>
 
@@ -79,13 +81,13 @@ export function InstallSection() {
 
             <ul className="invite-perms" style={{ borderTop: "none", paddingTop: 0 }}>
               <li>
-                <span className="perm-ok">✓</span> Отправка карточек новостей и веток обсуждения
+                <span className="perm-ok">✓</span> {t.install.perm1}
               </li>
               <li>
-                <span className="perm-ok">✓</span> Создание и обновление событий Clash
+                <span className="perm-ok">✓</span> {t.install.perm2}
               </li>
               <li>
-                <span className="perm-ok">✓</span> Вход и воспроизведение речи в голосовых каналах
+                <span className="perm-ok">✓</span> {t.install.perm3}
               </li>
             </ul>
 
@@ -105,7 +107,7 @@ export function InstallSection() {
                   "&:hover": { bgcolor: "#4752c4" },
                 }}
               >
-                Добавить на сервер ↗
+                {t.install.addBtn}
               </Button>
               <CopyInviteButton />
             </Stack>

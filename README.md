@@ -1,6 +1,6 @@
 # PatchPulse Site (Next.js 16 SSR · Material UI v9 · FSD · Docker)
 
-Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** на **Next.js latest (16)** + **Material UI (MUI v9)** с живым read-only предпросмотром реальных данных бота (патчи LoL / Deadlock / CS2, статус серверов, ротация чемпионов, расписание Clash и аптайм) и клиентскими песочницами `/clash_lfg` и TTS.
+Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** на **Next.js latest (16)** + **Material UI (MUI v9)** с поддержкой **RU / EN локалей** (автоопределение по `Accept-Language` и переключатель в шапке), **динамической темы Android Material You** (`prefers-color-scheme` + CSS `AccentColor` + генератор тональной палитры + ручные пресеты), живым read-only предпросмотром реальных данных бота и клиентскими песочницами `/clash_lfg` и TTS.
 
 ## Архитектура (Feature-Sliced Design)
 ```text
