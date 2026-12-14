@@ -420,15 +420,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     changelog: {
       heading: "Журнал обновлений",
       sub: "Что поменялось в последних релизах.",
-      latestDate: "13 дек 2026",
-      latestTag: "Последнее · Патчноуты",
-      latestTitle: "Группировка изменений по героям в новостях Steam",
+      latestDate: "14 дек 2026",
+      latestTag: "Последнее · Локализация",
+      latestTitle: "Выбор языка для каждого сервера (/language) и английская версия",
       latestP1:
-        "Раньше мелкие патчи Deadlock и CS2 приходили плотной стеной строчек с точками. Теперь разделы выделяются заголовками, а если подряд идёт 2 и больше правки одного героя или карты - они собираются в один аккуратный блок.",
+        "Теперь бот по умолчанию работает на английском, а любой администратор может переключить свой сервер на русский командой /language или параметром в /setup.",
       latestP2:
-        "При обрезке длинного списка висячие заголовки больше не остаются внизу, а вместо голого многоточия появляется короткая подсказка про кнопку «Подробнее».",
+        "При смене языка автоматически переключаются не только ответы бота, но и данные Riot API: лента новостей LoL, переводы статуса серверов и названия чемпионов в /rotation.",
       detailsBtn: "Детали →",
       archive: [
+        {
+          date: "13 дек 2026",
+          cat: "Патчноуты",
+          title: "Группировка изменений по героям в новостях Steam",
+          summary:
+            "Разделы патчей Deadlock и CS2 теперь выделяются заголовками, а подряд идущие правки одного героя или карты собираются в один блок.",
+          details:
+            "При обрезке длинного списка больше не остаются висячие заголовки, а полный текст открывается кнопкой «Подробнее».",
+        },
         {
           date: "13 дек 2026",
           cat: "Интерфейс",
@@ -445,7 +454,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           summary:
             "Убрали долгую сетевую паузу перед началом озвучки и случайную смену голоса в середине длинных фраз.",
           details:
-            "Перевели вывод в чистый моно-режим с высоким битрейтом речи - реплики в очереди больше не обрываются.",
+            "Перевели вывод в чистый моно-режим с высоким битрейтом речи — реплики в очереди больше не обрываются.",
         },
         {
           date: "12 дек 2026",
@@ -729,15 +738,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     changelog: {
       heading: "Changelog",
       sub: "What shipped in recent releases.",
-      latestDate: "Dec 13, 2026",
-      latestTag: "Latest · Patch Notes",
-      latestTitle: "Hero & map change grouping for Steam news",
+      latestDate: "Dec 14, 2026",
+      latestTag: "Latest · Localization",
+      latestTitle: "Per-server language switching (/language) & English by default",
       latestP1:
-        "Small Deadlock and CS2 updates used to arrive as dense bullet walls. Sections now get native headings, and 2 or more consecutive changes for the same hero or map are grouped cleanly together.",
+        "PatchPulse now defaults to English out of the box, while any server admin can switch to Russian anytime via /language or the language option in /setup.",
       latestP2:
-        "Truncated notes drop trailing orphan headings and show a clear hint pointing to the «Read more» button instead of a bare ellipsis.",
+        "Switching the language updates not just bot replies, but also Riot API data: League of Legends news feeds, server status translations, and champion names in /rotation.",
       detailsBtn: "Details →",
       archive: [
+        {
+          date: "Dec 13, 2026",
+          cat: "Patch Notes",
+          title: "Hero & map change grouping for Steam news",
+          summary:
+            "Deadlock and CS2 patch sections now get native headings, and consecutive tweaks for the same hero or map are grouped cleanly together.",
+          details:
+            "Truncated lists drop trailing orphan headings and open the complete notes via «Read more».",
+        },
         {
           date: "Dec 13, 2026",
           cat: "Interface",

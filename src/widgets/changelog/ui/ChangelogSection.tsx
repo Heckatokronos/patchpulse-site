@@ -1,11 +1,7 @@
 "use client";
 
 import React from "react";
-import Accordion from "@mui/material/Accordion";
-import AccordionDetails from "@mui/material/AccordionDetails";
-import AccordionSummary from "@mui/material/AccordionSummary";
 import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
 import { useLocale } from "@/shared/lib/i18n";
 
 export function ChangelogSection() {
@@ -47,26 +43,9 @@ export function ChangelogSection() {
               </div>
               <div className="archive-body">
                 <h4>{entry.title}</h4>
-                <p>{entry.summary}</p>
-                <Accordion sx={{ mt: 0.75 }}>
-                  <AccordionSummary
-                    sx={{
-                      p: 0,
-                      minHeight: "auto",
-                      "& .MuiAccordionSummary-content": { my: 0.25 },
-                    }}
-                  >
-                    <Typography
-                      component="span"
-                      sx={{ fontSize: "0.82rem", fontWeight: 500, color: "primary.main" }}
-                    >
-                      {t.changelog.detailsBtn}
-                    </Typography>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ p: 0, pt: 0.75 }}>
-                    <div className="archive-extra">{entry.details}</div>
-                  </AccordionDetails>
-                </Accordion>
+                <p>
+                  {entry.summary} {entry.details}
+                </p>
               </div>
             </article>
           ))}
