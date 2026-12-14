@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useLocale } from "@/shared/lib/i18n";
@@ -18,9 +19,92 @@ export function TtsVoiceLab() {
   const { locale, t } = useLocale();
   const [voice, setVoice] = useState<VoiceKey>(locale === "en" ? "en-female" : "ru-male");
   const [input, setInput] = useState(t.tts.defaultPhrase);
+  const [playState, setPlayState] = useState<"idle" | "loading" | "playing">("idle");
+  const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
+  const [playError, setPlayError] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const normalized = normalizeTtsText(input, t.tts.linkReplacement);
-  const effective = resolveEffectiveVoice(voice, normalized, locale, t.tts);
+  const { effectiveKey, label: effectiveLabel } = resolveEffectiveVoice(
+    voice,
+    input,
+    locale,
+    t.tts,
+  );
+  const selectedOption = VOICE_OPTIONS.find((o) => o.key === voice);
+  const selectedName = selectedOption
+    ? locale === "ru"
+      ? selectedOption.titleRu
+      : selectedOption.titleEn
+    : voice;
+
+  function stopAudio() {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    setPlayState("idle");
+    setPlayingKey(null);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  async function playVoiceSample(targetKey: VoiceKey) {
+    if (playState !== "idle" && playingKey === targetKey) {
+      stopAudio();
+      return;
+    }
+    if (playState !== "idle") {
+      stopAudio();
+    }
+    setPlayError(null);
+    setPlayingKey(targetKey);
+    setPlayState("loading");
+
+    try {
+      const audio = new Audio(`/api/tts-sample?voice=${targetKey}`);
+      audioRef.current = audio;
+
+      audio.addEventListener("ended", () => {
+        if (audioRef.current === audio) {
+          audioRef.current = null;
+          setPlayState("idle");
+          setPlayingKey(null);
+        }
+      });
+
+      audio.addEventListener("error", () => {
+        if (audioRef.current === audio) {
+          audioRef.current = null;
+          setPlayState("idle");
+          setPlayingKey(null);
+          setPlayError(t.tts.sampleUnavailable);
+        }
+      });
+
+      await audio.play();
+      if (audioRef.current === audio) {
+        setPlayState("playing");
+      }
+    } catch {
+      stopAudio();
+      setPlayError(t.tts.sampleUnavailable);
+    }
+  }
+
+  function handleSelectVoice(next: VoiceKey) {
+    if (playState !== "idle") stopAudio();
+    setPlayError(null);
+    setVoice(next);
+  }
 
   return (
     <Paper
@@ -37,9 +121,48 @@ export function TtsVoiceLab() {
 
       <Box sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 2 }}>
         <Box>
-          <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "text.secondary", mb: 1 }}>
-            {t.tts.baseVoiceLabel}
-          </Typography>
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", mb: 1.25 }}
+          >
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "text.secondary" }}>
+              {t.tts.baseVoiceLabel}
+            </Typography>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={() => playVoiceSample(voice)}
+              disabled={playState === "loading"}
+              sx={{
+                bgcolor:
+                  playState === "playing"
+                    ? "var(--pp-primary-container)"
+                    : "var(--pp-cta-bg)",
+                color:
+                  playState === "playing"
+                    ? "var(--pp-on-primary-container)"
+                    : "var(--pp-cta-fg)",
+                px: 1.75,
+                py: 0.45,
+                fontSize: "0.76rem",
+                "&:hover": {
+                  bgcolor:
+                    playState === "playing"
+                      ? "var(--pp-primary-container)"
+                      : "var(--pp-cta-hover)",
+                },
+              }}
+            >
+              {playState === "loading" && playingKey === voice
+                ? t.tts.loadingSample
+                : playState === "playing" && playingKey === voice
+                  ? `⏹ ${t.tts.stopSample}`
+                  : `▶ ${t.tts.playSample} (${selectedName})`}
+            </Button>
+          </Stack>
+
           <Box className="voice-grid">
             {VOICE_OPTIONS.map((opt) => {
               const active = voice === opt.key;
@@ -47,7 +170,7 @@ export function TtsVoiceLab() {
                 <Button
                   key={opt.key}
                   variant="text"
-                  onClick={() => setVoice(opt.key)}
+                  onClick={() => handleSelectVoice(opt.key)}
                   sx={{
                     justifyContent: "flex-start",
                     textAlign: "left",
@@ -80,6 +203,11 @@ export function TtsVoiceLab() {
               );
             })}
           </Box>
+          {playError && (
+            <Typography sx={{ fontSize: "0.74rem", color: "var(--pp-err)", mt: 0.85 }}>
+              {playError}
+            </Typography>
+          )}
         </Box>
 
         <TextField
@@ -115,7 +243,24 @@ export function TtsVoiceLab() {
             <strong style={{ color: "var(--pp-ink)", fontWeight: 500 }}>
               {t.tts.resultVoiceLabel}
             </strong>{" "}
-            {effective}
+            {effectiveLabel}
+            {effectiveKey !== voice && (
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => playVoiceSample(effectiveKey)}
+                disabled={playState === "loading"}
+                sx={{
+                  ml: 1,
+                  p: "1px 8px",
+                  minWidth: "auto",
+                  fontSize: "0.72rem",
+                  color: "primary.main",
+                }}
+              >
+                {playState === "playing" && playingKey === effectiveKey ? "⏹" : "▶"}
+              </Button>
+            )}
           </div>
           <div>
             <strong style={{ color: "var(--pp-ink)", fontWeight: 500 }}>

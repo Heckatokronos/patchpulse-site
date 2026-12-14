@@ -51,6 +51,18 @@ export const VOICE_OPTIONS: readonly VoiceOption[] = [
   },
 ];
 
+function stripUrlsForLangDetection(raw: string): string {
+  return raw
+    .replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, (_, name: string) => name.replace(/_/g, " "))
+    .replace(/<[@#][^>]+>/g, "")
+    .split(/\s+/)
+    .filter((w) => {
+      const trimmed = w.replace(/^["«»(\[']+/, "");
+      return !/^(https?:\/\/|www\.)/i.test(trimmed);
+    })
+    .join(" ");
+}
+
 export function normalizeTtsText(raw: string, linkWord = "ссылка"): string {
   return raw
     .split(/\r?\n/)
@@ -76,21 +88,30 @@ export function normalizeTtsText(raw: string, linkWord = "ссылка"): string
 
 export function resolveEffectiveVoice(
   voice: VoiceKey,
-  text: string,
+  rawInput: string,
   locale: Locale,
   ttsDict: Dictionary["tts"],
-): string {
-  const hasCyr = /[\u0400-\u04FF]/.test(text);
-  const hasLat = /[A-Za-z]/.test(text);
+): { effectiveKey: VoiceKey; label: string } {
+  const langProbe = stripUrlsForLangDetection(rawInput);
+  const hasCyr = /[\u0400-\u04FF]/.test(langProbe);
+  const hasLat = /[A-Za-z]/.test(langProbe);
   if (!hasCyr && hasLat) {
-    if (voice === "ru-female") return ttsDict.voiceAutoEnFemale;
-    if (voice === "ru-male") return ttsDict.voiceAutoEnMale;
+    if (voice === "ru-female") {
+      return { effectiveKey: "en-female", label: ttsDict.voiceAutoEnFemale };
+    }
+    if (voice === "ru-male") {
+      return { effectiveKey: "en-male", label: ttsDict.voiceAutoEnMale };
+    }
   }
   if (hasCyr) {
-    if (voice === "en-female") return ttsDict.voiceAutoRuFemale;
-    if (voice === "en-male") return ttsDict.voiceAutoRuMale;
+    if (voice === "en-female") {
+      return { effectiveKey: "ru-female", label: ttsDict.voiceAutoRuFemale };
+    }
+    if (voice === "en-male") {
+      return { effectiveKey: "ru-male", label: ttsDict.voiceAutoRuMale };
+    }
   }
   const found = VOICE_OPTIONS.find((o) => o.key === voice);
   const label = found ? (locale === "ru" ? found.labelRu : found.labelEn) : voice;
-  return `${label} ${ttsDict.voiceSelectedSuffix}`;
+  return { effectiveKey: voice, label: `${label} ${ttsDict.voiceSelectedSuffix}` };
 }

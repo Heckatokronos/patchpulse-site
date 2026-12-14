@@ -155,6 +155,10 @@ export interface Dictionary {
     voiceAutoRuFemale: string;
     voiceAutoRuMale: string;
     voiceSelectedSuffix: string;
+    playSample: string;
+    stopSample: string;
+    loadingSample: string;
+    sampleUnavailable: string;
   };
   commands: {
     heading: string;
@@ -375,6 +379,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       voiceAutoRuFemale: "Светлана (авто RU · женский)",
       voiceAutoRuMale: "Дмитрий (авто RU · мужской)",
       voiceSelectedSuffix: "(выбранный)",
+      playSample: "Послушать голос",
+      stopSample: "Остановить",
+      loadingSample: "Загрузка…",
+      sampleUnavailable: "Демо-звук временно недоступен",
     },
     commands: {
       heading: "Команды",
@@ -680,6 +688,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       voiceAutoRuFemale: "Svetlana (auto RU · female)",
       voiceAutoRuMale: "Dmitry (auto RU · male)",
       voiceSelectedSuffix: "(selected)",
+      playSample: "Listen to voice",
+      stopSample: "Stop",
+      loadingSample: "Loading…",
+      sampleUnavailable: "Voice sample temporarily unavailable",
     },
     commands: {
       heading: "Commands",
