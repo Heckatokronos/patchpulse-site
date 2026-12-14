@@ -19,13 +19,14 @@ services:
     # Жёсткие лимиты ресурсов (изоляция от соседних сервисов на VPS)
     mem_limit: 512m
     memswap_limit: 512m
-    cpus: "0.50"
+    cpus: "1.00"
     pids_limit: 128
 
     # Hardening контейнера
     read_only: true
     tmpfs:
       - /tmp:size=32m,noexec,nosuid
+      - /app/.next/cache:size=32m,noexec,nosuid
     cap_drop:
       - ALL
     security_opt:
