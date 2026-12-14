@@ -13,19 +13,19 @@ interface VoiceSampleSpec {
 const VOICE_SAMPLES: Record<SampleVoiceKey, VoiceSampleSpec> = {
   "ru-male": {
     edgeVoice: "ru-RU-DmitryNeural",
-    text: "Привет! Я Патч Пульс. Озвучу твои сообщения в голосовом канале, пока микрофон выключен.",
+    text: "Привет! Я Патч Пульс, читаю сообщения в войсе.",
   },
   "ru-female": {
     edgeVoice: "ru-RU-SvetlanaNeural",
-    text: "Привет! Если микрофон сел, просто напиши мне в личку, и я всё зачитаю в канале.",
+    text: "Привет! Напиши мне в личку, и я озвучу в канале.",
   },
   "en-male": {
     edgeVoice: "en-US-ChristopherNeural",
-    text: "Hey! I'm PatchPulse. Send me a DM and I'll speak your messages right in voice chat.",
+    text: "Hey! I'm PatchPulse, reading your messages in voice.",
   },
   "en-female": {
     edgeVoice: "en-US-JennyNeural",
-    text: "Hi there! Mic muted? Just message me privately and I'll read your callouts in voice.",
+    text: "Hi! Send me a DM and I'll speak for you in voice.",
   },
 };
 
