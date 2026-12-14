@@ -257,7 +257,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       copy: "Сам присылает короткие карточки с обновлениями League of Legends, Deadlock и CS2, помогает собрать команду на турниры и читает ваши сообщения голосом в войс-канале, если нет микрофона.",
       addDiscord: "Добавить в Discord",
       commandsBtn: "Все команды",
-      setupHint: "Настройка за минуту командой /setup — без регистрации на сайте.",
+      setupHint: "Настройка за минуту командой /setup, без регистрации на сайте.",
       factUptimeDemo: "~1.2 сек",
       factUptimeLiveCap: "Работает без сбоев",
       factUptimeDemoCap: "Скорость голосовой озвучки",
@@ -321,10 +321,10 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     features: {
       heading: "Что именно делает бот на вашем сервере",
-      sub: "Три повседневные задачи игрового Discord-сервера — без спама, рекламы и сложных веб-панелей.",
+      sub: "Три повседневные задачи игрового Discord-сервера: без спама, рекламы и сложных веб-панелей.",
       spotlightTitle: "Обновления игр в коротких понятных карточках",
       spotlightCopy:
-        "Когда в League of Legends, Deadlock или CS2 выходит обновление, бот сам присылает в канал аккуратную сводку изменений вместо полотна сырого текста. Длинные списки правок не забивают чат — полный текст открывается по кнопке «Подробнее».",
+        "Когда в League of Legends, Deadlock или CS2 выходит обновление, бот сам присылает в канал аккуратную сводку изменений вместо полотна сырого текста. Длинные списки правок не забивают чат, полный текст открывается по кнопке «Подробнее».",
       spotlightMuted:
         "Можно оставить только важные игровые обновления, включить авто-ветки для обсуждения и упоминание нужной роли.",
       spotlightImgAlt: "Структура карточки обновления",
@@ -340,14 +340,14 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       defaultMiniCup: "Bandle City Cup · День 1",
       voiceTitle: "Озвучка текста в голосовом канале",
       voiceCopy:
-        "Сел микрофон или поздно ночью нельзя говорить? Напишите боту в личные сообщения — он зайдёт в ваш голосовой канал и прочитает фразу за секунду. Английские слова сам озвучит английским голосом.",
+        "Сел микрофон или поздно ночью нельзя говорить? Напишите боту в личные сообщения, он зайдёт в ваш голосовой канал и прочитает фразу за секунду. Английские слова сам озвучит английским голосом.",
       privacyTitle: "Статус серверов, ротация и приватность",
       privacyCopy:
-        "Команда /status показывает сбои серверов LoL, а /rotation — бесплатных чемпионов недели. Тексты голосовых сообщений нигде не записываются.",
+        "Команда /status показывает сбои серверов LoL, а /rotation выводит бесплатных чемпионов недели. Тексты голосовых сообщений нигде не записываются.",
     },
     tts: {
       heading: "Голосовая озвучка без лишних сообщений в чате",
-      sub: "Вы пишете боту в личку — он говорит за вас в голосовом канале. Послушайте, как звучат доступные голоса.",
+      sub: "Вы пишете боту в личку, а он говорит за вас в голосовом канале. Послушайте, как звучат доступные голоса.",
       steps: [
         {
           title: "1. Напиши в ЛС или вызови /say",
@@ -454,7 +454,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
           summary:
             "Убрали долгую сетевую паузу перед началом озвучки и случайную смену голоса в середине длинных фраз.",
           details:
-            "Перевели вывод в чистый моно-режим с высоким битрейтом речи — реплики в очереди больше не обрываются.",
+            "Перевели вывод в чистый моно-режим с высоким битрейтом речи, реплики в очереди больше не обрываются.",
         },
         {
           date: "12 дек 2026",
@@ -576,7 +576,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       copy: "Automatically posts clean update cards for League of Legends, Deadlock, and CS2, organizes 5-player Clash tournament teams in one click, and speaks your messages in voice when your mic is off.",
       addDiscord: "Add to Discord",
       commandsBtn: "All commands",
-      setupHint: "1-minute setup via /setup — no external dashboard or login required.",
+      setupHint: "1-minute setup via /setup, no external dashboard or login required.",
       factUptimeDemo: "~1.2s",
       factUptimeLiveCap: "Current bot uptime",
       factUptimeDemoCap: "Voice speech start speed",
@@ -639,7 +639,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     features: {
       heading: "What the bot actually does on your server",
-      sub: "Three everyday jobs for a gaming Discord server — zero spam, zero ads, and no clunky web dashboards.",
+      sub: "Three everyday jobs for a gaming Discord server: zero spam, zero ads, and no clunky web dashboards.",
       spotlightTitle: "Game updates turned into clean, readable cards",
       spotlightCopy:
         "Whenever League of Legends, Deadlock, or CS2 drops an update, the bot posts a structured summary instead of a raw wall of text. Long changelogs stay compact with a «Read more» popup.",
@@ -665,7 +665,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     tts: {
       heading: "Voice TTS without cluttering text channels",
-      sub: "Send messages privately in DMs — the bot speaks them in your voice channel. Preview how each available voice sounds.",
+      sub: "Send messages privately in DMs and the bot speaks them in your voice channel. Preview how each available voice sounds.",
       steps: [
         {
           title: "1. DM the bot or run /say",

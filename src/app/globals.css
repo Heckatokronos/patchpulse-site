@@ -648,33 +648,6 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
   color: #5c6475;
 }
 
-/* Fact Strip (M3 Tonal Cards) */
-.facts-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.fact-item {
-  padding: 20px 22px;
-  border-radius: 20px !important;
-  background: var(--pp-surface-low);
-}
-
-.fact-num {
-  font-size: 1.28rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--pp-ink);
-  margin-bottom: 4px;
-}
-
-.fact-cap {
-  font-size: 0.83rem;
-  color: var(--pp-ink-soft);
-}
-
 /* Sections */
 section.band {
   padding: 76px 0;
@@ -1505,10 +1478,6 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .facts-row {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .archive-item {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -1587,10 +1556,6 @@ footer {
 }
 
 @media (max-width: 420px) {
-  .facts-row {
-    grid-template-columns: 1fr;
-  }
-
   .opening-links .action-btn {
     flex: 1 1 auto;
   }
@@ -1645,8 +1610,7 @@ html[data-surface="liquid"] .clash-block,
 html[data-surface="liquid"] .utility-column,
 html[data-surface="liquid"] .tts-lab-paper,
 html[data-surface="liquid"] .latest-note,
-html[data-surface="liquid"] .install-panel,
-html[data-surface="liquid"] .fact-item {
+html[data-surface="liquid"] .install-panel {
   background-color: var(--pp-glass-panel) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
@@ -1700,7 +1664,6 @@ html[data-surface="liquid"] .glyph-mark {
   html[data-surface="liquid"] .tts-lab-paper,
   html[data-surface="liquid"] .latest-note,
   html[data-surface="liquid"] .install-panel,
-  html[data-surface="liquid"] .fact-item,
   html[data-surface="liquid"] .MuiDialog-paper,
   html[data-surface="liquid"] .MuiPopover-paper {
     -webkit-backdrop-filter: none !important;
