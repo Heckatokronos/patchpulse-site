@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Divider from "@mui/material/Divider";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Typography from "@mui/material/Typography";
 import {
   formatDateTimeRu,
   formatRelativeSeconds,
@@ -20,6 +29,25 @@ const SLASH_META: Record<PreviewTab, { cmd: string | null; hint: string }> = {
   status: { cmd: "/status", hint: "/status" },
   rotation: { cmd: "/rotation", hint: "/rotation" },
   clash: { cmd: "/clash", hint: "/clash" },
+};
+
+const dcCardSx = (accentBorder: string) => ({
+  bgcolor: "var(--pp-chat-card)",
+  border: "1px solid rgba(255, 255, 255, 0.06)",
+  borderLeft: `3px solid ${accentBorder}`,
+  borderRadius: "8px",
+});
+
+const dcBtnSx = {
+  bgcolor: "#383c47",
+  color: "#f2f3f5",
+  border: "1px solid rgba(255,255,255,0.08)",
+  fontSize: "0.76rem",
+  px: 1.35,
+  py: 0.45,
+  minWidth: "auto",
+  borderRadius: "5px",
+  "&:hover": { bgcolor: "#464b59" },
 };
 
 interface DiscordPreviewProps {
@@ -84,39 +112,53 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
 
   return (
     <>
-      <div className="chat-window" aria-label="Живое превью карточек PatchPulse">
-        <div className="chat-bar">
+      <Paper
+        aria-label="Живое превью карточек PatchPulse"
+        className="chat-window"
+        sx={{
+          bgcolor: "var(--pp-chat-bg)",
+          border: "1px solid var(--pp-line-hi)",
+          borderRadius: "12px",
+        }}
+      >
+        <Box className="chat-bar">
           <span className="chat-channel">
             # patchpulse
-            <span className={`live-pill ${overview.source === "live" ? "is-live" : ""}`}>
-              {overview.source === "live" ? "live" : "demo"}
-            </span>
+            <Chip
+              size="small"
+              label={overview.source === "live" ? "live" : "demo"}
+              sx={{
+                height: 19,
+                fontSize: "0.64rem",
+                textTransform: "uppercase",
+                letterSpacing: "0.04em",
+                bgcolor:
+                  overview.source === "live"
+                    ? "rgba(74, 222, 128, 0.14)"
+                    : "rgba(255, 255, 255, 0.06)",
+                color: overview.source === "live" ? "var(--pp-ok)" : "#8c95a8",
+                "& .MuiChip-label": { px: 0.75 },
+              }}
+            />
           </span>
-          <div className="tab-row" role="tablist">
-            {(
-              [
-                ["news", "Патчноут"],
-                ["lfg", "/clash_lfg"],
-                ["status", "/status"],
-                ["rotation", "/rotation"],
-                ["clash", "/clash"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                className={`tab-btn ${tab === key ? "active" : ""}`}
-                onClick={() => setTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        <div className="chat-body">
+          <Tabs
+            value={tab}
+            onChange={(_, next) => setTab(next as PreviewTab)}
+            variant="scrollable"
+            scrollButtons={false}
+            aria-label="Вкладки предпросмотра команд"
+            sx={{ "& .MuiTabs-flexContainer": { gap: 0.5 } }}
+          >
+            <Tab value="news" label="Патчноут" />
+            <Tab value="lfg" label="/clash_lfg" />
+            <Tab value="status" label="/status" />
+            <Tab value="rotation" label="/rotation" />
+            <Tab value="clash" label="/clash" />
+          </Tabs>
+        </Box>
+
+        <Box className="chat-body">
           {slashMeta.cmd && (
             <div className="slash-ctx">
               <span>↳ Игрок использует</span>
@@ -138,19 +180,27 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
           </div>
 
           {tab === "news" && (
-            <div className="dc-card" style={{ borderLeftColor: gameInfo.borderVar }}>
-              <div className="game-subtabs">
+            <Paper className="dc-card" sx={dcCardSx(gameInfo.borderVar)}>
+              <Stack direction="row" spacing={0.75}>
                 {(["deadlock", "lol", "cs2"] as const).map((g) => (
-                  <button
+                  <Chip
                     key={g}
-                    type="button"
-                    className={`game-subtab ${game === g ? "active" : ""}`}
+                    size="small"
+                    label={GAME_META[g].label}
                     onClick={() => setGame(g)}
-                  >
-                    {GAME_META[g].label}
-                  </button>
+                    variant={game === g ? "filled" : "outlined"}
+                    sx={{
+                      height: 24,
+                      fontFamily: "var(--pp-font-mono), monospace",
+                      fontSize: "0.7rem",
+                      bgcolor: game === g ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.03)",
+                      color: game === g ? "#f2f3f5" : "#949ba4",
+                      borderColor:
+                        game === g ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
+                    }}
+                  />
                 ))}
-              </div>
+              </Stack>
 
               <div className="dc-cover">
                 <img
@@ -167,7 +217,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                     </div>
                     <div className="dc-title">{activeArticle.title}</div>
                   </div>
-                  <div className="dc-sep" />
+                  <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
                   <div className="dc-scroll-preview">
                     <SafeMarkdown text={activeArticle.description} maxLines={14} />
                   </div>
@@ -176,42 +226,43 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       Показана часть списка изменений - нажмите «Подробнее»
                     </div>
                   )}
-                  <div className="dc-sep" />
-                  <div className="dc-actions">
+                  <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
+                  <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
                     {hasMoreDetails && (
-                      <button
-                        type="button"
-                        className="dc-btn"
+                      <Button
+                        size="small"
                         onClick={() => setModalArticle(activeArticle)}
+                        sx={dcBtnSx}
                       >
                         📖 Подробнее
-                      </button>
+                      </Button>
                     )}
                     {safeArticleHref && (
-                      <a
-                        className="dc-btn"
+                      <Button
+                        size="small"
                         href={safeArticleHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        sx={dcBtnSx}
                       >
                         Открыть оригинал ↗
-                      </a>
+                      </Button>
                     )}
-                  </div>
+                  </Stack>
                 </>
               ) : (
-                <div className="dc-text">
+                <Typography className="dc-text">
                   Свежих публикаций по {gameInfo.label} пока нет в кэше бота - обновление подтянется
                   в ближайшем цикле опроса.
-                </div>
+                </Typography>
               )}
-            </div>
+            </Paper>
           )}
 
           {tab === "lfg" && (
-            <div
+            <Paper
               className="dc-card"
-              style={{ borderLeftColor: filledCount === 5 ? "var(--pp-ok)" : "var(--pp-teal)" }}
+              sx={dcCardSx(filledCount === 5 ? "var(--pp-ok)" : "var(--pp-teal)")}
             >
               <div>
                 <div className="dc-sub">PatchPulse LFG • Собрано {filledCount}/5</div>
@@ -227,7 +278,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   )}
                 </div>
               </div>
-              <div className="dc-sep" />
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {roles.map((r) => {
                 const isMine = r.user === "@Ты";
                 return (
@@ -240,32 +291,41 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                         <em style={{ color: "#949ba4" }}>свободно</em>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      className={`dc-btn ${r.user ? "ok" : ""}`}
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color={r.user ? "success" : "inherit"}
                       onClick={() => toggleRole(r.code)}
+                      sx={
+                        r.user
+                          ? { px: 1.35, py: 0.4, fontSize: "0.75rem", minWidth: 78, borderRadius: "5px" }
+                          : dcBtnSx
+                      }
                     >
                       {r.user ? (isMine ? "Освободить" : "Занято") : "Занять"}
-                    </button>
+                    </Button>
                   </div>
                 );
               })}
-              <div className="dc-sep" />
-              <div className="dc-actions">
-                <button type="button" className="dc-btn danger" onClick={leaveRoster}>
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
+              <Stack direction="row">
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="error"
+                  onClick={leaveRoster}
+                  sx={{ px: 1.5, py: 0.5, fontSize: "0.76rem" }}
+                >
                   Покинуть состав
-                </button>
-              </div>
-            </div>
+                </Button>
+              </Stack>
+            </Paper>
           )}
 
           {tab === "status" && (
-            <div
+            <Paper
               className="dc-card"
-              style={{
-                borderLeftColor:
-                  overview.status.alerts.length > 0 ? "var(--pp-err)" : "var(--pp-ok)",
-              }}
+              sx={dcCardSx(overview.status.alerts.length > 0 ? "var(--pp-err)" : "var(--pp-ok)")}
             >
               <div className="dc-row-split">
                 <div>
@@ -278,20 +338,21 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       : "✅ Серверы работают штатно"}
                   </div>
                 </div>
-                <a
-                  className="dc-btn"
+                <Button
+                  size="small"
                   href={`https://status.riotgames.com/lol?region=${encodeURIComponent(
                     overview.status.platform,
                   )}&locale=ru_RU`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  sx={dcBtnSx}
                 >
                   Статус Riot ↗
-                </a>
+                </Button>
               </div>
-              <div className="dc-sep" />
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {overview.status.alerts.length > 0 ? (
-                <div className="dc-text" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <Stack spacing={1} className="dc-text">
                   {overview.status.alerts.slice(0, 3).map((alert, idx) => (
                     <div key={idx}>
                       <strong>
@@ -300,11 +361,11 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       {alert.description && <div>{alert.description}</div>}
                     </div>
                   ))}
-                </div>
+                </Stack>
               ) : (
                 <div className="dc-text">Активных инцидентов и технических работ сейчас нет.</div>
               )}
-              <div className="dc-sep" />
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               <div className="dc-row-split">
                 <div className="dc-sub">
                   Обновлено{" "}
@@ -313,25 +374,25 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   </span>
                   {refreshNote ? ` · ${refreshNote}` : ""}
                 </div>
-                <button
-                  type="button"
-                  className="dc-btn"
+                <Button
+                  size="small"
                   onClick={handleLiveRefresh}
                   disabled={refreshing}
+                  sx={dcBtnSx}
                 >
                   {refreshing ? "Обновляю…" : "🔄 Обновить"}
-                </button>
+                </Button>
               </div>
-            </div>
+            </Paper>
           )}
 
           {tab === "rotation" && (
-            <div className="dc-card" style={{ borderLeftColor: "var(--pp-lol)" }}>
+            <Paper className="dc-card" sx={dcCardSx("var(--pp-lol)")}>
               <div>
                 <div className="dc-sub">League of Legends • Data Dragon</div>
                 <div className="dc-title">🔄 Бесплатная ротация чемпионов</div>
               </div>
-              <div className="dc-sep" />
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {overview.rotation ? (
                 <>
                   <div className="dc-text">
@@ -340,7 +401,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   </div>
                   {overview.rotation.new_player_champions.length > 0 && (
                     <>
-                      <div className="dc-sep" />
+                      <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
                       <div className="dc-text">
                         <strong>
                           Для новичков ({overview.rotation.new_player_champions.length}
@@ -359,18 +420,18 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   Ротация ещё не загружена в кэш - появится после первого цикла опроса Riot API.
                 </div>
               )}
-            </div>
+            </Paper>
           )}
 
           {tab === "clash" && (
-            <div className="dc-card" style={{ borderLeftColor: "var(--pp-teal)" }}>
+            <Paper className="dc-card" sx={dcCardSx("var(--pp-teal)")}>
               <div>
                 <div className="dc-sub">League of Legends • Турниры Clash</div>
                 <div className="dc-title">🏆 Ближайшее расписание Clash</div>
               </div>
-              <div className="dc-sep" />
+              <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
               {overview.clash.length > 0 ? (
-                <div className="dc-text" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <Stack spacing={1.2} className="dc-text">
                   {overview.clash.map((ev, i) => (
                     <div key={i}>
                       <strong>{ev.cup_title}</strong>
@@ -380,37 +441,39 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                       </div>
                     </div>
                   ))}
-                </div>
+                </Stack>
               ) : (
                 <div className="dc-text">
                   Сейчас в расписании Riot нет предстоящих турниров Clash. Как только появится новая
                   фаза, бот сам создаст событие и пришлёт анонс.
                 </div>
               )}
-            </div>
+            </Paper>
           )}
-        </div>
+        </Box>
 
         <div className="chat-composer" aria-hidden="true">
           <span>Написать в #patchpulse</span>
           <span className="chat-composer-hint">{slashMeta.hint}</span>
         </div>
-      </div>
+      </Paper>
 
       {modalArticle && (
         <Modal title={modalArticle.title} onClose={() => setModalArticle(null)}>
           <SafeMarkdown text={modalArticle.full_description} maxLines={160} />
           {safeHttpUrl(modalArticle.url) && (
-            <div style={{ marginTop: 12 }}>
-              <a
-                className="action-btn action-outline action-sm"
+            <Box sx={{ mt: 1.5 }}>
+              <Button
+                variant="outlined"
+                size="small"
                 href={safeHttpUrl(modalArticle.url) ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
+                sx={{ borderColor: "var(--pp-line-hi)", color: "text.primary" }}
               >
                 Открыть оригинал ↗
-              </a>
-            </div>
+              </Button>
+            </Box>
           )}
         </Modal>
       )}

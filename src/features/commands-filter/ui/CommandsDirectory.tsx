@@ -1,6 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import Tab from "@mui/material/Tab";
+import Tabs from "@mui/material/Tabs";
+import Typography from "@mui/material/Typography";
 import { BOT_COMMANDS, COMMAND_FILTERS, type CommandCategory } from "../model/commands";
 
 export function CommandsDirectory() {
@@ -9,34 +14,72 @@ export function CommandsDirectory() {
 
   return (
     <>
-      <div className="band-head">
-        <div>
-          <h2>Команды</h2>
-          <p>11 slash-команд в меню Discord и прямая озвучка через личные сообщения.</p>
-        </div>
-        <div className="filter-tabs">
-          {COMMAND_FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={`filter-tab ${cat === f.key ? "active" : ""}`}
-              onClick={() => setCat(f.key)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Box className="band-head">
+        <Box>
+          <Typography
+            variant="h2"
+            sx={{
+              fontSize: "clamp(1.45rem, 2.4vw, 1.85rem)",
+              fontWeight: 600,
+              letterSpacing: "-0.025em",
+              mb: 0.75,
+            }}
+          >
+            Команды
+          </Typography>
+          <Typography sx={{ fontSize: "0.94rem", color: "text.secondary", maxWidth: 540 }}>
+            11 slash-команд в меню Discord и прямая озвучка через личные сообщения.
+          </Typography>
+        </Box>
 
-      <div className="cmd-table">
+        <Tabs
+          value={cat}
+          onChange={(_, next) => setCat(next as CommandCategory)}
+          variant="scrollable"
+          scrollButtons={false}
+          aria-label="Фильтр команд по категориям"
+          sx={{
+            "& .MuiTabs-flexContainer": { gap: 0.75 },
+            "& .MuiTab-root": {
+              border: "1px solid var(--pp-line)",
+              px: 1.5,
+              py: 0.6,
+              fontSize: "0.8rem",
+              "&.Mui-selected": {
+                bgcolor: "var(--pp-panel-hi)",
+                borderColor: "var(--pp-line-hi)",
+                color: "text.primary",
+              },
+            },
+          }}
+        >
+          {COMMAND_FILTERS.map((f) => (
+            <Tab key={f.key} value={f.key} label={f.label} />
+          ))}
+        </Tabs>
+      </Box>
+
+      <Box className="cmd-table">
         {visible.map((c) => (
-          <div className="cmd-row" key={c.name}>
+          <Box className="cmd-row" key={c.name}>
             <span className="cmd-name">{c.name}</span>
-            <span className={`cmd-role ${c.role === "Админ" ? "admin" : ""}`}>{c.role}</span>
+            <Chip
+              size="small"
+              label={c.role}
+              variant="outlined"
+              sx={{
+                height: 22,
+                width: "fit-content",
+                fontSize: "0.72rem",
+                borderColor:
+                  c.role === "Админ" ? "rgba(240, 82, 82, 0.35)" : "var(--pp-line-hi)",
+                color: c.role === "Админ" ? "#e58e8e" : "text.disabled",
+              }}
+            />
             <span className="cmd-desc">{c.desc}</span>
-          </div>
+          </Box>
         ))}
-      </div>
+      </Box>
     </>
   );
 }

@@ -1,4 +1,10 @@
+"use client";
+
 import React from "react";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import Paper from "@mui/material/Paper";
+import Stack from "@mui/material/Stack";
 import { CopyInviteButton } from "@/features/invite-copy";
 import { DISCORD_INVITE_URL } from "@/shared";
 
@@ -6,7 +12,14 @@ export function InstallSection() {
   return (
     <section id="install" className="band">
       <div className="wrap">
-        <div className="install-panel">
+        <Paper
+          className="install-panel"
+          sx={{
+            bgcolor: "background.paper",
+            border: "1px solid var(--pp-line)",
+            borderRadius: "var(--pp-corner)",
+          }}
+        >
           <div>
             <h2
               style={{
@@ -41,7 +54,14 @@ export function InstallSection() {
             </ol>
           </div>
 
-          <div className="invite-card">
+          <Paper
+            className="invite-card"
+            sx={{
+              bgcolor: "var(--pp-chat-bg)",
+              border: "1px solid var(--pp-line-hi)",
+              borderRadius: "10px",
+            }}
+          >
             <div className="invite-head">
               <div className="invite-avatar">
                 <img src="/assets/logo.svg" alt="PatchPulse" />
@@ -55,7 +75,9 @@ export function InstallSection() {
               </div>
             </div>
 
-            <ul className="invite-perms">
+            <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
+
+            <ul className="invite-perms" style={{ borderTop: "none", paddingTop: 0 }}>
               <li>
                 <span className="perm-ok">✓</span> Отправка карточек новостей и веток обсуждения
               </li>
@@ -67,19 +89,28 @@ export function InstallSection() {
               </li>
             </ul>
 
-            <div className="invite-actions">
-              <a
-                className="action-btn action-discord"
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
+              <Button
+                variant="contained"
                 href={DISCORD_INVITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                sx={{
+                  bgcolor: "var(--pp-discord)",
+                  color: "#ffffff",
+                  flex: "1 1 auto",
+                  px: 2,
+                  py: 1,
+                  fontSize: "0.86rem",
+                  "&:hover": { bgcolor: "#4752c4" },
+                }}
               >
                 Добавить на сервер ↗
-              </a>
+              </Button>
               <CopyInviteButton />
-            </div>
-          </div>
-        </div>
+            </Stack>
+          </Paper>
+        </Paper>
       </div>
     </section>
   );

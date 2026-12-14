@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import Paper from "@mui/material/Paper";
 import type { PublicOverview } from "@/entities/bot";
 import { MiniClashPreview } from "@/features/clash-lfg";
 
@@ -23,7 +26,15 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
         </div>
 
         <div className="showcase-stack">
-          <article className="spotlight-block">
+          <Paper
+            component="article"
+            className="spotlight-block"
+            sx={{
+              bgcolor: "background.paper",
+              border: "1px solid var(--pp-line)",
+              borderRadius: "var(--pp-corner)",
+            }}
+          >
             <div>
               <div className="glyph-head">
                 <div className="glyph-mark" style={{ color: "var(--pp-lol)" }}>
@@ -68,10 +79,18 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                 <span>CS2 · {overview.news.cs2.length} в кэше</span>
               </div>
             </div>
-          </article>
+          </Paper>
 
           <div className="split-duo">
-            <article className="clash-block">
+            <Paper
+              component="article"
+              className="clash-block"
+              sx={{
+                bgcolor: "var(--pp-canvas)",
+                border: "1px solid var(--pp-line)",
+                borderRadius: "var(--pp-corner)",
+              }}
+            >
               <div>
                 <div className="glyph-head">
                   <div className="glyph-mark" style={{ color: "var(--pp-teal)" }}>
@@ -101,9 +120,16 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
               </div>
 
               <MiniClashPreview cupTitle={nextCupTitle} />
-            </article>
+            </Paper>
 
-            <div className="utility-column">
+            <Paper
+              className="utility-column"
+              sx={{
+                bgcolor: "background.paper",
+                border: "1px solid var(--pp-line)",
+                borderRadius: "var(--pp-corner)",
+              }}
+            >
               <div className="utility-row">
                 <div className="glyph-head">
                   <div className="glyph-mark" style={{ color: "var(--pp-gold)" }}>
@@ -160,7 +186,7 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                   нигде не записываются.
                 </p>
               </div>
-            </div>
+            </Paper>
           </div>
         </div>
       </div>

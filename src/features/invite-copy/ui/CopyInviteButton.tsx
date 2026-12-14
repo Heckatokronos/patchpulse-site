@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Button from "@mui/material/Button";
 import { DISCORD_INVITE_URL } from "@/shared";
 
 export function CopyInviteButton() {
@@ -17,8 +18,22 @@ export function CopyInviteButton() {
   }
 
   return (
-    <button type="button" className="action-btn action-outline" onClick={handleCopy}>
+    <Button
+      variant="outlined"
+      onClick={handleCopy}
+      sx={{
+        borderColor: "var(--pp-line-hi)",
+        color: "text.primary",
+        px: 2,
+        py: 1,
+        fontSize: "0.86rem",
+        "&:hover": {
+          borderColor: "#3d4760",
+          bgcolor: "var(--pp-panel)",
+        },
+      }}
+    >
       {label}
-    </button>
+    </Button>
   );
 }

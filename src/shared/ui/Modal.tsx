@@ -1,6 +1,10 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
 
 interface ModalProps {
   title: string;
@@ -9,32 +13,50 @@ interface ModalProps {
 }
 
 export function Modal({ title, onClose, children }: ModalProps) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   return (
-    <div
-      className="modal-backdrop open"
-      role="dialog"
-      aria-modal="true"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="modal-card">
-        <div className="modal-head">
-          <h3>{title}</h3>
-          <button type="button" className="modal-close" aria-label="Закрыть" onClick={onClose}>
-            ✕
-          </button>
-        </div>
-        <div className="modal-content">{children}</div>
-      </div>
-    </div>
+    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
+      <DialogTitle
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 1.5,
+          fontSize: "1.02rem",
+          fontWeight: 600,
+          pb: 1.5,
+        }}
+      >
+        <span>{title}</span>
+        <IconButton
+          onClick={onClose}
+          size="small"
+          aria-label="Закрыть"
+          sx={{
+            color: "text.secondary",
+            border: "1px solid #2d3548",
+            borderRadius: "7px",
+            width: 30,
+            height: 30,
+            fontSize: "0.9rem",
+          }}
+        >
+          ✕
+        </IconButton>
+      </DialogTitle>
+      <DialogContent
+        dividers
+        sx={{
+          borderColor: "#1f2533",
+          color: "text.secondary",
+          fontSize: "0.88rem",
+          display: "flex",
+          flexDirection: "column",
+          gap: 1.25,
+          "& strong": { color: "text.primary", fontWeight: 500 },
+        }}
+      >
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 }

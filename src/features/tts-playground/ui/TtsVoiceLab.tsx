@@ -1,6 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import {
   normalizeTtsText,
   resolveEffectiveVoice,
@@ -16,51 +21,97 @@ export function TtsVoiceLab() {
   const effective = resolveEffectiveVoice(voice, normalized);
 
   return (
-    <div className="tts-lab">
-      <div className="tts-wave">
+    <Paper
+      sx={{
+        bgcolor: "background.paper",
+        border: "1px solid var(--pp-line)",
+        borderRadius: "var(--pp-corner)",
+        overflow: "hidden",
+      }}
+    >
+      <Box className="tts-wave">
         <img src="/assets/banner.svg" alt="Звуковая волна" />
-      </div>
-      <div className="tts-lab-body">
-        <div>
-          <span className="lab-label">Базовый голос (/voice)</span>
-          <div className="voice-grid">
-            {VOICE_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                className={`voice-btn ${voice === opt.key ? "active" : ""}`}
-                onClick={() => setVoice(opt.key)}
-              >
-                <strong>{opt.title}</strong>
-                <span>{opt.sub}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      </Box>
 
-        <div>
-          <label htmlFor="ttsTestInput" className="lab-label">
-            Проверь свою фразу
-          </label>
-          <input
-            id="ttsTestInput"
-            className="voice-input"
-            type="text"
-            maxLength={500}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-        </div>
+      <Box sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 2 }}>
+        <Box>
+          <Typography sx={{ fontSize: "0.78rem", fontWeight: 500, color: "text.secondary", mb: 1 }}>
+            Базовый голос (/voice)
+          </Typography>
+          <Box className="voice-grid">
+            {VOICE_OPTIONS.map((opt) => {
+              const active = voice === opt.key;
+              return (
+                <Button
+                  key={opt.key}
+                  variant="outlined"
+                  onClick={() => setVoice(opt.key)}
+                  sx={{
+                    justifyContent: "flex-start",
+                    textAlign: "left",
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                    px: 1.4,
+                    py: 1.1,
+                    borderColor: active ? "primary.main" : "var(--pp-line-hi)",
+                    bgcolor: active ? "rgba(24, 194, 180, 0.08)" : "var(--pp-canvas)",
+                    color: "text.primary",
+                    "&:hover": {
+                      borderColor: active ? "primary.main" : "#3d4861",
+                      bgcolor: active ? "rgba(24, 194, 180, 0.12)" : "var(--pp-panel-hi)",
+                    },
+                  }}
+                >
+                  <Box component="span" sx={{ fontSize: "0.84rem", fontWeight: 600 }}>
+                    {opt.title}
+                  </Box>
+                  <Box component="span" sx={{ fontSize: "0.73rem", color: "text.disabled" }}>
+                    {opt.sub}
+                  </Box>
+                </Button>
+              );
+            })}
+          </Box>
+        </Box>
 
-        <div className="voice-result">
+        <TextField
+          id="ttsTestInput"
+          label="Проверь свою фразу"
+          size="small"
+          fullWidth
+          value={input}
+          slotProps={{ htmlInput: { maxLength: 500 } }}
+          onChange={(e) => setInput(e.target.value)}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              bgcolor: "var(--pp-canvas)",
+              fontSize: "0.86rem",
+              "& fieldset": { borderColor: "var(--pp-line-hi)" },
+            },
+          }}
+        />
+
+        <Box
+          sx={{
+            p: "11px 13px",
+            borderRadius: "8px",
+            bgcolor: "var(--pp-canvas)",
+            border: "1px solid var(--pp-line)",
+            fontSize: "0.82rem",
+            color: "text.secondary",
+            lineHeight: 1.55,
+            wordBreak: "break-word",
+          }}
+        >
           <div>
-            <strong>Голос:</strong> {effective}
+            <strong style={{ color: "#edf0f5", fontWeight: 500 }}>Голос:</strong> {effective}
           </div>
           <div>
-            <strong>Озвучит:</strong> «{normalized || "(пусто)"}»
+            <strong style={{ color: "#edf0f5", fontWeight: 500 }}>Озвучит:</strong> «
+            {normalized || "(пусто)"}»
           </div>
-        </div>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Paper>
   );
 }

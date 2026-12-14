@@ -1,4 +1,8 @@
+"use client";
+
 import React from "react";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import { formatUptime, type PublicOverview } from "@/entities/bot";
 import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
 
@@ -30,20 +34,39 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
               Следит за официальными обновлениями, собирает пятёрку на Clash и читает твои сообщения
               в войсе, если микрофон выключен. Без рекламы и сложной настройки.
             </p>
-            <div className="opening-links">
-              <a
+            <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 3.5, flexWrap: "wrap" }}>
+              <Button
+                variant="contained"
                 href={DISCORD_INVITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="action-btn action-main"
+                startIcon={<DiscordIcon size={15} />}
+                sx={{
+                  bgcolor: "#eef1f6",
+                  color: "#0d1016",
+                  px: 2,
+                  py: 1,
+                  fontSize: "0.88rem",
+                  "&:hover": { bgcolor: "#ffffff" },
+                }}
               >
-                <DiscordIcon size={15} />
                 Добавить в Discord
-              </a>
-              <a href="#commands" className="action-btn action-outline">
+              </Button>
+              <Button
+                variant="outlined"
+                href="#commands"
+                sx={{
+                  borderColor: "var(--pp-line-hi)",
+                  color: "text.primary",
+                  px: 2,
+                  py: 1,
+                  fontSize: "0.88rem",
+                  "&:hover": { borderColor: "#3d4760", bgcolor: "var(--pp-panel)" },
+                }}
+              >
                 Команды
-              </a>
-            </div>
+              </Button>
+            </Stack>
             <div className="game-strip">
               <span className="game-chip">
                 <span className="game-dot" style={{ background: "var(--pp-lol)" }} /> League of

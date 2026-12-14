@@ -1,24 +1,40 @@
 "use client";
 
 import React, { useState } from "react";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import { DISCORD_INVITE_URL, Modal } from "@/shared";
 
 export function LegalFooterLinks() {
   const [modal, setModal] = useState<"terms" | "privacy" | null>(null);
 
+  const linkSx = {
+    p: 0,
+    minWidth: "auto",
+    fontSize: "0.84rem",
+    color: "text.secondary",
+    "&:hover": { color: "text.primary", bgcolor: "transparent" },
+  };
+
   return (
     <>
-      <div className="footer-links">
-        <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">
+      <Stack direction="row" spacing={2.25} useFlexGap sx={{ flexWrap: "wrap" }}>
+        <Button
+          variant="text"
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={linkSx}
+        >
           Добавить в Discord
-        </a>
-        <button type="button" onClick={() => setModal("terms")}>
+        </Button>
+        <Button variant="text" onClick={() => setModal("terms")} sx={linkSx}>
           Условия использования
-        </button>
-        <button type="button" onClick={() => setModal("privacy")}>
+        </Button>
+        <Button variant="text" onClick={() => setModal("privacy")} sx={linkSx}>
           Конфиденциальность
-        </button>
-      </div>
+        </Button>
+      </Stack>
 
       {modal && (
         <Modal

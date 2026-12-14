@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Onest } from "next/font/google";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { ThemeRegistry } from "./providers/ThemeRegistry";
 import "./globals.css";
 
 const onest = Onest({
@@ -34,7 +36,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru" className={`${onest.variable} ${ibmPlexMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <AppRouterCacheProvider options={{ key: "pp" }}>
+          <ThemeRegistry>{children}</ThemeRegistry>
+        </AppRouterCacheProvider>
+      </body>
     </html>
   );
 }

@@ -1,4 +1,41 @@
+"use client";
+
 import React from "react";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Paper from "@mui/material/Paper";
+import Typography from "@mui/material/Typography";
+
+const ARCHIVE_ENTRIES = [
+  {
+    date: "13 дек 2026",
+    cat: "Интерфейс",
+    title: "Интерактивные карточки и сохранность /clash_lfg",
+    summary:
+      "Перешли на модульный формат карточек Discord: у каждой роли в Clash своя кнопка прямо в строке, а составы переживают перезапуск бота.",
+    details:
+      "В /status и /health добавили кнопку «Обновить», чтобы не плодить новые сообщения при повторной проверке.",
+  },
+  {
+    date: "12 дек 2026",
+    cat: "Голос · TTS",
+    title: "Старт речи за ~1.2 секунды вместо 10+",
+    summary:
+      "Убрали долгую сетевую паузу перед началом озвучки и случайную смену голоса в середине длинных фраз.",
+    details:
+      "Перевели вывод в чистый моно-режим с высоким битрейтом речи - реплики в очереди больше не обрываются.",
+  },
+  {
+    date: "12 дек 2026",
+    cat: "Релиз 0.6.0",
+    title: "Новая схема ротации LoL и раздельный сброс новостей",
+    summary:
+      "Починили отображение бесплатных чемпионов после смены формата Riot (основной пул + пул для новичков).",
+    details:
+      "Добавили защиту от дублей и возможность перевыгрузить ленту одной конкретной игры, не трогая остальные каналы.",
+  },
+];
 
 export function ChangelogSection() {
   return (
@@ -11,7 +48,15 @@ export function ChangelogSection() {
           </div>
         </div>
 
-        <article className="latest-note">
+        <Paper
+          component="article"
+          className="latest-note"
+          sx={{
+            bgcolor: "background.paper",
+            border: "1px solid var(--pp-line)",
+            borderRadius: "var(--pp-corner)",
+          }}
+        >
           <div className="latest-meta">
             <span className="latest-date">13 дек 2026</span>
             <span className="latest-tag">Последнее · Патчноуты</span>
@@ -26,71 +71,40 @@ export function ChangelogSection() {
             При обрезке длинного списка висячие заголовки больше не остаются внизу, а вместо голого
             многоточия появляется короткая подсказка про кнопку «Подробнее».
           </p>
-        </article>
+        </Paper>
 
         <div className="archive-list">
-          <article className="archive-item">
-            <div className="archive-meta">
-              <span className="archive-date">13 дек 2026</span>
-              <span className="archive-cat">Интерфейс</span>
-            </div>
-            <div className="archive-body">
-              <h4>Интерактивные карточки и сохранность /clash_lfg</h4>
-              <p>
-                Перешли на модульный формат карточек Discord: у каждой роли в Clash своя кнопка
-                прямо в строке, а составы переживают перезапуск бота.
-              </p>
-              <details className="archive-more">
-                <summary>Детали →</summary>
-                <div className="archive-extra">
-                  В /status и /health добавили кнопку «Обновить», чтобы не плодить новые сообщения
-                  при повторной проверке.
-                </div>
-              </details>
-            </div>
-          </article>
-
-          <article className="archive-item">
-            <div className="archive-meta">
-              <span className="archive-date">12 дек 2026</span>
-              <span className="archive-cat">Голос · TTS</span>
-            </div>
-            <div className="archive-body">
-              <h4>Старт речи за ~1.2 секунды вместо 10+</h4>
-              <p>
-                Убрали долгую сетевую паузу перед началом озвучки и случайную смену голоса в
-                середине длинных фраз.
-              </p>
-              <details className="archive-more">
-                <summary>Детали →</summary>
-                <div className="archive-extra">
-                  Перевели вывод в чистый моно-режим с высоким битрейтом речи - реплики в очереди
-                  больше не обрываются.
-                </div>
-              </details>
-            </div>
-          </article>
-
-          <article className="archive-item">
-            <div className="archive-meta">
-              <span className="archive-date">12 дек 2026</span>
-              <span className="archive-cat">Релиз 0.6.0</span>
-            </div>
-            <div className="archive-body">
-              <h4>Новая схема ротации LoL и раздельный сброс новостей</h4>
-              <p>
-                Починили отображение бесплатных чемпионов после смены формата Riot (основной пул +
-                пул для новичков).
-              </p>
-              <details className="archive-more">
-                <summary>Детали →</summary>
-                <div className="archive-extra">
-                  Добавили защиту от дублей и возможность перевыгрузить ленту одной конкретной игры,
-                  не трогая остальные каналы.
-                </div>
-              </details>
-            </div>
-          </article>
+          {ARCHIVE_ENTRIES.map((entry) => (
+            <article className="archive-item" key={entry.title}>
+              <div className="archive-meta">
+                <span className="archive-date">{entry.date}</span>
+                <span className="archive-cat">{entry.cat}</span>
+              </div>
+              <div className="archive-body">
+                <h4>{entry.title}</h4>
+                <p>{entry.summary}</p>
+                <Accordion sx={{ mt: 0.75 }}>
+                  <AccordionSummary
+                    sx={{
+                      p: 0,
+                      minHeight: "auto",
+                      "& .MuiAccordionSummary-content": { my: 0.25 },
+                    }}
+                  >
+                    <Typography
+                      component="span"
+                      sx={{ fontSize: "0.82rem", fontWeight: 500, color: "primary.main" }}
+                    >
+                      Детали →
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{ p: 0, pt: 0.75 }}>
+                    <div className="archive-extra">{entry.details}</div>
+                  </AccordionDetails>
+                </Accordion>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
