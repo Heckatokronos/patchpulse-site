@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPublicOverview } from "@/entities/bot/server";
+import type { Locale } from "@/shared/lib/i18n";
+import { detectServerLocale } from "@/shared/lib/i18n/server";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +12,11 @@ function extractClientKey(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (forwarded) return forwarded.slice(0, 64);
   return "anonymous";
+}
+
+function parseLocaleParam(raw: string | null): Locale | null {
+  if (raw === "ru" || raw === "en") return raw;
+  return null;
 }
 
 export async function GET(req: NextRequest) {
@@ -29,7 +36,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const overview = await getPublicOverview(false);
+  const locale = parseLocaleParam(req.nextUrl.searchParams.get("locale")) ?? (await detectServerLocale());
+  const overview = await getPublicOverview(locale, false);
   return NextResponse.json(overview, {
     status: 200,
     headers: {

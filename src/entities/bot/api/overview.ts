@@ -1,5 +1,6 @@
 import "server-only";
 import { asRecord, clampInt, clampString, safeHttpUrl, safeImageUrl } from "@/shared";
+import type { Locale } from "@/shared/lib/i18n";
 import type {
   NewsCategory,
   PublicArticle,
@@ -18,8 +19,8 @@ interface CacheEntry {
   expiresAtMs: number;
 }
 
-let cachedOverview: CacheEntry | null = null;
-let inFlightPromise: Promise<PublicOverview> | null = null;
+const cachedByLocale = new Map<Locale, CacheEntry>();
+const inFlightByLocale = new Map<Locale, Promise<PublicOverview>>();
 
 function isLoopbackUrl(rawUrl: string): boolean {
   try {
@@ -58,8 +59,12 @@ function parseArticleList(raw: unknown): PublicArticle[] {
   return out;
 }
 
-function parseAlerts(raw: unknown): PublicStatusAlert[] {
+function parseAlerts(raw: unknown, locale: Locale): PublicStatusAlert[] {
   if (!Array.isArray(raw)) return [];
+  const defaultStatusUrl =
+    locale === "ru"
+      ? "https://status.riotgames.com/lol?region=ru&locale=ru_RU"
+      : "https://status.riotgames.com/lol?region=ru&locale=en_US";
   const out: PublicStatusAlert[] = [];
   for (const item of raw.slice(0, 5)) {
     const rec = asRecord(item);
@@ -70,8 +75,7 @@ function parseAlerts(raw: unknown): PublicStatusAlert[] {
       severity: rec.severity === "maintenance" ? "maintenance" : "incident",
       title,
       description: clampString(rec.description, 2000),
-      status_url:
-        safeHttpUrl(rec.status_url) ?? "https://status.riotgames.com/lol?region=ru&locale=ru_RU",
+      status_url: safeHttpUrl(rec.status_url) ?? defaultStatusUrl,
     });
   }
   return out;
@@ -124,7 +128,7 @@ function parseClash(raw: unknown): PublicClashEvent[] {
   return out;
 }
 
-function parseOverviewPayload(raw: unknown): PublicOverview | null {
+function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | null {
   const root = asRecord(raw);
   if (!root) return null;
   const botRec = asRecord(root.bot);
@@ -155,7 +159,7 @@ function parseOverviewPayload(raw: unknown): PublicOverview | null {
     },
     status: {
       platform: clampString(statusRec?.platform, 16, platform).toLowerCase(),
-      alerts: parseAlerts(statusRec?.alerts),
+      alerts: parseAlerts(statusRec?.alerts, locale),
       updated_at_unix:
         typeof statusRec?.updated_at_unix === "number" &&
         Number.isFinite(statusRec.updated_at_unix)
@@ -172,8 +176,9 @@ function parseOverviewPayload(raw: unknown): PublicOverview | null {
   };
 }
 
-function buildFallbackOverview(): PublicOverview {
+function buildFallbackOverview(locale: Locale): PublicOverview {
   const now = Math.floor(Date.now() / 1000);
+  const isRu = locale === "ru";
   return {
     source: "fallback",
     fetched_at_unix: now,
@@ -195,20 +200,35 @@ function buildFallbackOverview(): PublicOverview {
       alerts: [],
       updated_at_unix: now,
     },
-    rotation: {
-      free_champions: [
-        "Ёнэ", "Ари", "Бел'Вет", "Вай", "Варус", "Вел'Коз", "Виктор", "Вуконг",
-        "Гекарим", "Джинкс", "Жанна", "Зиггс", "Карма", "Картус", "Клед", "Милио",
-        "Насус", "Синдра", "Твич", "Ясуо",
-      ],
-      new_player_champions: [
-        "Вай", "Виктор", "Джинкс", "Диана", "Зиггс", "Кай'Са", "Кейтлин", "Леона",
-        "Мальфит", "Мордекайзер", "Пантеон", "Раммус", "Седжуани", "Сетт", "Синдра",
-        "Сона", "Талон", "Тимо", "Тристана", "Юми",
-      ],
-      max_new_player_level: 10,
-      updated_at_unix: now,
-    },
+    rotation: isRu
+      ? {
+          free_champions: [
+            "Ёнэ", "Ари", "Бел'Вет", "Вай", "Варус", "Вел'Коз", "Виктор", "Вуконг",
+            "Гекарим", "Джинкс", "Жанна", "Зиггс", "Карма", "Картус", "Клед", "Милио",
+            "Насус", "Синдра", "Твич", "Ясуо",
+          ],
+          new_player_champions: [
+            "Вай", "Виктор", "Джинкс", "Диана", "Зиггс", "Кай'Са", "Кейтлин", "Леона",
+            "Мальфит", "Мордекайзер", "Пантеон", "Раммус", "Седжуани", "Сетт", "Синдра",
+            "Сона", "Талон", "Тимо", "Тристана", "Юми",
+          ],
+          max_new_player_level: 10,
+          updated_at_unix: now,
+        }
+      : {
+          free_champions: [
+            "Ahri", "Bel'Veth", "Hecarim", "Janna", "Jinx", "Karma", "Karthus", "Kled",
+            "Milio", "Nasus", "Syndra", "Twitch", "Varus", "Vel'Koz", "Vi", "Viktor",
+            "Wukong", "Yasuo", "Yone", "Ziggs",
+          ],
+          new_player_champions: [
+            "Caitlyn", "Diana", "Jinx", "Kai'Sa", "Leona", "Malphite", "Mordekaiser", "Pantheon",
+            "Rammus", "Sejuani", "Sett", "Sona", "Syndra", "Talon", "Teemo", "Tristana",
+            "Vi", "Viktor", "Yuumi", "Ziggs",
+          ],
+          max_new_player_level: 10,
+          updated_at_unix: now,
+        },
     clash: [],
     news: {
       deadlock: [
@@ -241,25 +261,38 @@ function buildFallbackOverview(): PublicOverview {
         },
       ],
       lol: [
-        {
-          category: "patch_notes",
-          title: "Список изменений обновления LoL",
-          description:
-            "Демо-режим: задайте BOT_API_TOKEN в .env, чтобы отображать живые патчи League of Legends.",
-          full_description:
-            "Демо-режим: задайте BOT_API_TOKEN в .env, чтобы отображать живые патчи League of Legends.",
-          url: "https://www.leagueoflegends.com/ru-ru/news/",
-          image_url: null,
-        },
+        isRu
+          ? {
+              category: "patch_notes",
+              title: "Список изменений обновления LoL",
+              description:
+                "Демо-режим: задайте BOT_API_TOKEN в .env, чтобы отображать живые патчи League of Legends.",
+              full_description:
+                "Демо-режим: задайте BOT_API_TOKEN в .env, чтобы отображать живые патчи League of Legends.",
+              url: "https://www.leagueoflegends.com/ru-ru/news/",
+              image_url: null,
+            }
+          : {
+              category: "patch_notes",
+              title: "League of Legends Patch Notes",
+              description:
+                "Demo mode: set BOT_API_TOKEN in .env to stream live League of Legends patch notes from the bot.",
+              full_description:
+                "Demo mode: set BOT_API_TOKEN in .env to stream live League of Legends patch notes from the bot.",
+              url: "https://www.leagueoflegends.com/en-us/news/",
+              image_url: null,
+            },
       ],
       cs2: [
         {
           category: "patch_notes",
           title: "Counter-Strike 2 Release Notes",
-          description:
-            "### MAPS\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей CS2.",
-          full_description:
-            "### MAPS\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей CS2.",
+          description: isRu
+            ? "### MAPS\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей CS2."
+            : "### MAPS\n- Demo mode: set BOT_API_TOKEN in .env to stream live CS2 release notes.",
+          full_description: isRu
+            ? "### MAPS\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей CS2."
+            : "### MAPS\n- Demo mode: set BOT_API_TOKEN in .env to stream live CS2 release notes.",
           url: "https://store.steampowered.com/news/app/730",
           image_url: null,
         },
@@ -268,16 +301,17 @@ function buildFallbackOverview(): PublicOverview {
   };
 }
 
-async function fetchFromLocalBot(): Promise<PublicOverview> {
+async function fetchFromLocalBot(locale: Locale): Promise<PublicOverview> {
   const baseUrl = (process.env.BOT_API_URL ?? "http://127.0.0.1:8766").trim().replace(/\/+$/, "");
   const token = (process.env.BOT_API_TOKEN ?? "").trim();
+  const cached = cachedByLocale.get(locale)?.data;
 
   if (!token || !isLoopbackUrl(baseUrl)) {
-    return buildFallbackOverview();
+    return buildFallbackOverview(locale);
   }
 
   try {
-    const resp = await fetch(`${baseUrl}/api/v1/public/overview`, {
+    const resp = await fetch(`${baseUrl}/api/v1/public/overview?locale=${locale}`, {
       method: "GET",
       headers: {
         "X-Internal-Token": token,
@@ -287,26 +321,29 @@ async function fetchFromLocalBot(): Promise<PublicOverview> {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
-    if (!resp.ok) return cachedOverview?.data ?? buildFallbackOverview();
+    if (!resp.ok) return cached ?? buildFallbackOverview(locale);
 
     const contentLength = Number(resp.headers.get("content-length") ?? "0");
     if (Number.isFinite(contentLength) && contentLength > MAX_RESPONSE_BYTES) {
-      return cachedOverview?.data ?? buildFallbackOverview();
+      return cached ?? buildFallbackOverview(locale);
     }
 
     const rawText = await resp.text();
     if (rawText.length > MAX_RESPONSE_BYTES) {
-      return cachedOverview?.data ?? buildFallbackOverview();
+      return cached ?? buildFallbackOverview(locale);
     }
 
-    const validated = parseOverviewPayload(JSON.parse(rawText) as unknown);
-    return validated ?? cachedOverview?.data ?? buildFallbackOverview();
+    const validated = parseOverviewPayload(JSON.parse(rawText) as unknown, locale);
+    return validated ?? cached ?? buildFallbackOverview(locale);
   } catch {
-    return cachedOverview?.data ?? buildFallbackOverview();
+    return cached ?? buildFallbackOverview(locale);
   }
 }
 
-export async function getPublicOverview(forceRefresh = false): Promise<PublicOverview> {
+export async function getPublicOverview(
+  locale: Locale = "en",
+  forceRefresh = false,
+): Promise<PublicOverview> {
   const ttlSecs = Math.max(
     5,
     Math.min(
@@ -315,21 +352,24 @@ export async function getPublicOverview(forceRefresh = false): Promise<PublicOve
     ),
   );
   const nowMs = Date.now();
+  const cached = cachedByLocale.get(locale);
 
-  if (!forceRefresh && cachedOverview && cachedOverview.expiresAtMs > nowMs) {
-    return cachedOverview.data;
+  if (!forceRefresh && cached && cached.expiresAtMs > nowMs) {
+    return cached.data;
   }
 
-  if (inFlightPromise) return inFlightPromise;
+  const existing = inFlightByLocale.get(locale);
+  if (existing) return existing;
 
-  inFlightPromise = fetchFromLocalBot()
+  const promise = fetchFromLocalBot(locale)
     .then((data) => {
-      cachedOverview = { data, expiresAtMs: Date.now() + ttlSecs * 1000 };
+      cachedByLocale.set(locale, { data, expiresAtMs: Date.now() + ttlSecs * 1000 });
       return data;
     })
     .finally(() => {
-      inFlightPromise = null;
+      inFlightByLocale.delete(locale);
     });
 
-  return inFlightPromise;
+  inFlightByLocale.set(locale, promise);
+  return promise;
 }

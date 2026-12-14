@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -60,8 +60,26 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
+  const loadedLocaleRef = useRef(locale);
 
   const { roles, filledCount, toggleRole, leaveRoster } = useLfgRoles();
+
+  useEffect(() => {
+    if (loadedLocaleRef.current === locale) return;
+    loadedLocaleRef.current = locale;
+    let cancelled = false;
+    fetch(`/api/live?locale=${locale}`, { method: "GET", cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<PublicOverview>) : null))
+      .then((next) => {
+        if (!cancelled && next && next.bot) {
+          setOverview(next);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
 
   useEffect(() => {
     const onSwitchTab = (e: Event) => {
@@ -77,7 +95,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
     setRefreshing(true);
     setRefreshNote(null);
     try {
-      const res = await fetch("/api/live", { method: "GET", cache: "no-store" });
+      const res = await fetch(`/api/live?locale=${locale}`, { method: "GET", cache: "no-store" });
       if (res.status === 429) {
         setRefreshNote(t.preview.statusRateLimited);
         return;
