@@ -319,31 +319,58 @@ export function ThemeSwitcher() {
 
         <Divider sx={{ borderColor: "var(--pp-line)", my: 1.5 }} />
 
-        <Button
-          fullWidth
-          size="small"
-          variant="outlined"
-          href="/hero"
-          onClick={() => setAnchorEl(null)}
-          sx={{
-            justifyContent: "space-between",
-            px: 1.25,
-            py: 0.75,
-            fontSize: "0.74rem",
-            borderColor: "var(--pp-line-hi)",
-            color: "text.primary",
-            "&:hover": {
-              borderColor: "#f51c20",
-              bgcolor: "rgba(245, 28, 32, 0.1)",
-            },
-          }}
-        >
-          <span>{t.theme.altDesignLabel}</span>
-          <Box component="span" sx={{ color: "#f51c20", fontWeight: 700 }}>
-            ↗
-          </Box>
-        </Button>
-        <Typography sx={{ fontSize: "0.69rem", color: "text.disabled", mt: 0.6, lineHeight: 1.35 }}>
+        <Stack spacing={0.75}>
+          <Button
+            fullWidth
+            size="small"
+            variant="outlined"
+            href="/hero"
+            onClick={() => setAnchorEl(null)}
+            sx={{
+              justifyContent: "space-between",
+              px: 1.25,
+              py: 0.7,
+              fontSize: "0.74rem",
+              borderColor: "var(--pp-line-hi)",
+              color: "text.primary",
+              "&:hover": {
+                borderColor: "#f51c20",
+                bgcolor: "rgba(245, 28, 32, 0.1)",
+              },
+            }}
+          >
+            <span>{t.theme.altDesignLabel}</span>
+            <Box component="span" sx={{ color: "#f51c20", fontWeight: 700 }}>
+              ↗
+            </Box>
+          </Button>
+
+          <Button
+            fullWidth
+            size="small"
+            variant="outlined"
+            href="/fresh"
+            onClick={() => setAnchorEl(null)}
+            sx={{
+              justifyContent: "space-between",
+              px: 1.25,
+              py: 0.7,
+              fontSize: "0.74rem",
+              borderColor: "var(--pp-line-hi)",
+              color: "text.primary",
+              "&:hover": {
+                borderColor: "#e1e53f",
+                bgcolor: "rgba(225, 229, 63, 0.14)",
+              },
+            }}
+          >
+            <span>{t.theme.freshDesignLabel}</span>
+            <Box component="span" sx={{ color: "#e1e53f", fontWeight: 700 }}>
+              ↗
+            </Box>
+          </Button>
+        </Stack>
+        <Typography sx={{ fontSize: "0.69rem", color: "text.disabled", mt: 0.75, lineHeight: 1.35 }}>
           {t.theme.altDesignHint}
         </Typography>
       </Popover>

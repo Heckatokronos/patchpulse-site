@@ -958,6 +958,9 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
               <Link href="/" className={styles.footerLink}>
                 {copy.footerLinks.standard}
               </Link>
+              <Link href="/fresh" className={styles.footerLink}>
+                /FRESH
+              </Link>
               <a
                 href={DISCORD_INVITE_URL}
                 target="_blank"
