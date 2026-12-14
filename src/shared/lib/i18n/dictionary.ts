@@ -347,7 +347,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     tts: {
       heading: "Голосовая озвучка без лишних сообщений в чате",
-      sub: "Вы пишете боту в личку — он говорит за вас в голосовом канале. Ниже можно проверить, как бот очистит фразу и выберет голос.",
+      sub: "Вы пишете боту в личку — он говорит за вас в голосовом канале. Послушайте, как звучат доступные голоса.",
       steps: [
         {
           title: "1. Напиши в ЛС или вызови /say",
@@ -665,7 +665,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     tts: {
       heading: "Voice TTS without cluttering text channels",
-      sub: "Send messages privately in DMs — the bot speaks them in your voice channel. Try the live cleaner and voice switcher below.",
+      sub: "Send messages privately in DMs — the bot speaks them in your voice channel. Preview how each available voice sounds.",
       steps: [
         {
           title: "1. DM the bot or run /say",
