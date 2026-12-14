@@ -79,6 +79,9 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                 <span>
                   CS2 · {overview.news.cs2.length} {t.features.cachedWord}
                 </span>
+                <span>
+                  Dota 2 · {overview.news.dota2.length} {t.features.cachedWord}
+                </span>
               </div>
             </div>
           </Paper>

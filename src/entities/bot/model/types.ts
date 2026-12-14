@@ -60,5 +60,6 @@ export interface PublicOverview {
     lol: PublicArticle[];
     deadlock: PublicArticle[];
     cs2: PublicArticle[];
+    dota2: PublicArticle[];
   };
 }

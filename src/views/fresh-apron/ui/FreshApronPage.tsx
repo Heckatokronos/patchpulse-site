@@ -415,6 +415,7 @@ export function FreshApronPage({ initialOverview }: FreshApronPageProps) {
     const lol = overview.news.lol[0] ?? null;
     const deadlock = overview.news.deadlock[0] ?? null;
     const cs2 = overview.news.cs2[0] ?? null;
+    const dota2 = overview.news.dota2[0] ?? null;
     return [
       {
         key: "lol",
@@ -442,6 +443,15 @@ export function FreshApronPage({ initialOverview }: FreshApronPageProps) {
         summary: cs2 ? cs2.description : copy.noArticle,
         cover: cs2 ? safeImageUrl(cs2.image_url) : null,
         article: cs2,
+      },
+      {
+        key: "dota2",
+        badge: "VALVE · DOTA 2",
+        title: dota2 ? dota2.title : "Dota 2",
+        priceTag: copy.priceFree,
+        summary: dota2 ? dota2.description : copy.noArticle,
+        cover: dota2 ? safeImageUrl(dota2.image_url) : null,
+        article: dota2,
       },
     ];
   }, [overview.news, copy.priceFree, copy.noArticle]);
@@ -715,6 +725,7 @@ export function FreshApronPage({ initialOverview }: FreshApronPageProps) {
                 <option value="lol">League of Legends</option>
                 <option value="deadlock">Deadlock</option>
                 <option value="cs2">Counter-Strike 2</option>
+                <option value="dota2">Dota 2</option>
               </select>
             </label>
 

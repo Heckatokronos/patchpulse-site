@@ -172,6 +172,7 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
       lol: parseArticleList(newsRec?.lol),
       deadlock: parseArticleList(newsRec?.deadlock),
       cs2: parseArticleList(newsRec?.cs2),
+      dota2: parseArticleList(newsRec?.dota2),
     },
   };
 }
@@ -294,6 +295,20 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
             ? "### MAPS\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей CS2."
             : "### MAPS\n- Demo mode: set BOT_API_TOKEN in .env to stream live CS2 release notes.",
           url: "https://store.steampowered.com/news/app/730",
+          image_url: null,
+        },
+      ],
+      dota2: [
+        {
+          category: "patch_notes",
+          title: "Dota 2 Gameplay Update",
+          description: isRu
+            ? "### GENERAL\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей Dota 2."
+            : "### GENERAL\n- Demo mode: set BOT_API_TOKEN in .env to stream live Dota 2 patch notes.",
+          full_description: isRu
+            ? "### GENERAL\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей Dota 2."
+            : "### GENERAL\n- Demo mode: set BOT_API_TOKEN in .env to stream live Dota 2 patch notes.",
+          url: "https://store.steampowered.com/news/app/570",
           image_url: null,
         },
       ],

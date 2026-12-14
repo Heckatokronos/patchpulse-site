@@ -23,6 +23,12 @@ export const GAME_META: Record<
     borderVar: "var(--pp-cs2)",
     defaultUrl: "https://store.steampowered.com/news/app/730",
   },
+  dota2: {
+    label: "Dota 2",
+    badge: "Dota 2 • Valve",
+    borderVar: "var(--pp-dota2)",
+    defaultUrl: "https://store.steampowered.com/news/app/570",
+  },
 };
 
 export function formatCategoryBadge(cat: NewsCategory, locale: Locale = "ru"): string {

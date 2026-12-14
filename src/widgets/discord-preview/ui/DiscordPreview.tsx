@@ -55,6 +55,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   const [game, setGame] = useState<GameKey>(() => {
     if (initialOverview.news.deadlock.length > 0) return "deadlock";
     if (initialOverview.news.lol.length > 0) return "lol";
+    if (initialOverview.news.dota2.length > 0) return "dota2";
     return "cs2";
   });
   const [refreshing, setRefreshing] = useState(false);
@@ -219,8 +220,8 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
 
           {tab === "news" && (
             <Paper className="dc-card" sx={dcCardSx(gameInfo.borderVar)}>
-              <Stack direction="row" spacing={0.75}>
-                {(["deadlock", "lol", "cs2"] as const).map((g) => (
+              <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
+                {(["deadlock", "lol", "cs2", "dota2"] as const).map((g) => (
                   <Chip
                     key={g}
                     size="small"

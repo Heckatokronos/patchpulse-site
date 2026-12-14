@@ -97,7 +97,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
             heroLine1: "ОБНОВЛЕНИЯ ИГР",
             heroLine2: "КОМАНДЫ И ГОЛОС",
             heroLead:
-              "АВТОПУБЛИКАЦИЯ ПАТЧНОУТОВ LEAGUE OF LEGENDS, DEADLOCK И CS2, СБОР ПЯТЁРКИ НА CLASH В ОДИН КЛИК И МОМЕНТАЛЬНАЯ ОЗВУЧКА СООБЩЕНИЙ В ВОЙСЕ.",
+              "АВТОПУБЛИКАЦИЯ ПАТЧНОУТОВ LEAGUE OF LEGENDS, DEADLOCK, CS2 И DOTA 2, СБОР ПЯТЁРКИ НА CLASH В ОДИН КЛИК И МОМЕНТАЛЬНАЯ ОЗВУЧКА СООБЩЕНИЙ В ВОЙСЕ.",
             manifestoKicker: "ЖИВОЙ ПУЛЬС БОТА",
             manifestoLine1: "БЕЗ СПАМА.",
             manifestoLine2: "ТОЛЬКО ДЕЛО.",
@@ -120,6 +120,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
               { href: "#case-lol", label: "LEAGUE OF LEGENDS" },
               { href: "#case-deadlock", label: "DEADLOCK" },
               { href: "#case-cs2", label: "COUNTER-STRIKE 2" },
+              { href: "#case-dota2", label: "DOTA 2" },
               { href: "#case-clash", label: "CLASH LFG" },
               { href: "#news-collage", label: "КОЛЛАЖ НОВОСТЕЙ" },
             ],
@@ -129,6 +130,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
             lolRotationLabel: "БЕСПЛАТНАЯ РОТАЦИЯ:",
             deadlockSub: "ГРУППИРОВКА ПРАВОК ПО ГЕРОЯМ И ОПЕРАТИВНЫЕ АНОНСЫ VALVE",
             cs2Sub: "ОБНОВЛЕНИЯ КАРТ, БАЛАНСА И ФИКСЫ COUNTER-STRIKE 2 ИЗ STEAM",
+            dota2Sub: "ИГРОВЫЕ ПАТЧИ, БАЛАНС ГЕРОЕВ И НОВОСТИ DOTA 2 ИЗ STEAM",
             clashSub: "ИНТЕРАКТИВНЫЙ СБОР ПЯТЁРКИ ПО РОЛЯМ ПРЯМО ЗДЕСЬ",
             clashDefaultCup: "CLASH: BANDLE CITY CUP (ДЕНЬ 1)",
             clashReg: "РЕГИСТРАЦИЯ",
@@ -174,7 +176,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
             heroLine1: "GAME UPDATES",
             heroLine2: "SQUADS & VOICE",
             heroLead:
-              "AUTO-POSTED PATCH CARDS FOR LEAGUE OF LEGENDS, DEADLOCK, AND CS2, ONE-CLICK 5-PLAYER CLASH SIGNUPS, AND INSTANT VOICE TTS STRAIGHT FROM DMS.",
+              "AUTO-POSTED PATCH CARDS FOR LEAGUE OF LEGENDS, DEADLOCK, CS2, AND DOTA 2, ONE-CLICK 5-PLAYER CLASH SIGNUPS, AND INSTANT VOICE TTS STRAIGHT FROM DMS.",
             manifestoKicker: "LIVE BOT TELEMETRY",
             manifestoLine1: "ZERO SPAM.",
             manifestoLine2: "PURE SIGNAL.",
@@ -197,6 +199,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
               { href: "#case-lol", label: "LEAGUE OF LEGENDS" },
               { href: "#case-deadlock", label: "DEADLOCK" },
               { href: "#case-cs2", label: "COUNTER-STRIKE 2" },
+              { href: "#case-dota2", label: "DOTA 2" },
               { href: "#case-clash", label: "CLASH LFG" },
               { href: "#news-collage", label: "NEWS COLLAGE" },
             ],
@@ -206,6 +209,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
             lolRotationLabel: "FREE ROTATION:",
             deadlockSub: "HERO-GROUPED CHANGELOGS & OFFICIAL VALVE ANNOUNCEMENTS",
             cs2Sub: "MAP FIXES, BALANCE NOTES & STEAM RELEASE FEEDS FOR CS2",
+            dota2Sub: "GAMEPLAY PATCHES, HERO BALANCE & OFFICIAL DOTA 2 UPDATES",
             clashSub: "INTERACTIVE 5-ROLE TOURNAMENT ROSTER SANDBOX RIGHT HERE",
             clashDefaultCup: "CLASH: BANDLE CITY CUP (DAY 1)",
             clashReg: "LOCK-IN",
@@ -321,15 +325,18 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
   const lolArticle = overview.news.lol[0] ?? null;
   const deadlockArticle = overview.news.deadlock[0] ?? null;
   const cs2Article = overview.news.cs2[0] ?? null;
+  const dota2Article = overview.news.dota2[0] ?? null;
   const nextClash = overview.clash[0] ?? null;
 
   const lolCover = lolArticle ? safeImageUrl(lolArticle.image_url) : null;
   const deadlockCover = deadlockArticle ? safeImageUrl(deadlockArticle.image_url) : null;
   const cs2Cover = cs2Article ? safeImageUrl(cs2Article.image_url) : null;
+  const dota2Cover = dota2Article ? safeImageUrl(dota2Article.image_url) : null;
 
   const lolHref = lolArticle ? safeHttpUrl(lolArticle.url) : null;
   const deadlockHref = deadlockArticle ? safeHttpUrl(deadlockArticle.url) : null;
   const cs2Href = cs2Article ? safeHttpUrl(cs2Article.url) : null;
+  const dota2Href = dota2Article ? safeHttpUrl(dota2Article.url) : null;
 
   const collageCards = useMemo<CollageCard[]>(() => {
     const list: CollageCard[] = [];
@@ -691,7 +698,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           <div className={styles.caseDivider} />
           <div className={styles.caseCounterRow}>
-            <span>01 / 04</span>
+            <span>01 / 05</span>
             <span>RIOT GAMES FEED</span>
           </div>
         </div>
@@ -745,7 +752,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           <div className={styles.caseDivider} />
           <div className={styles.caseCounterRow}>
-            <span>02 / 04</span>
+            <span>02 / 05</span>
             <span>VALVE · STEAM &amp; FORUM RSS</span>
           </div>
         </div>
@@ -799,13 +806,67 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           <div className={styles.caseDivider} />
           <div className={styles.caseCounterRow}>
-            <span>03 / 04</span>
+            <span>03 / 05</span>
             <span>STEAM WEB API</span>
           </div>
         </div>
       </section>
 
-      {/* 6D. CASE STUDY 04 / 04 — CLASH LFG INTERACTIVE */}
+      {/* 6D. CASE STUDY 04 / 05 — DOTA 2 */}
+      <section id="case-dota2" className={`${styles.sheet} ${styles.sheetBlack}`}>
+        <div className={styles.gutter}>
+          <h2 className={styles.caseTitle}>DOTA 2</h2>
+          <p className={styles.caseReading}>{copy.dota2Sub}</p>
+
+          {dota2Article ? (
+            <div className={styles.caseBody}>
+              <h3 className={styles.caseArticleHeadline}>{dota2Article.title}</h3>
+              <p className={styles.caseArticleExcerpt}>{dota2Article.description}</p>
+              <div className={styles.caseActions}>
+                <button
+                  type="button"
+                  className={styles.caseActionBtn}
+                  onClick={() => setModalArticle(dota2Article)}
+                >
+                  {copy.readFull}
+                </button>
+                {dota2Href && (
+                  <a
+                    href={dota2Href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.caseActionLink}
+                  >
+                    {copy.openSource}
+                  </a>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className={styles.caseArticleExcerpt}>{copy.noArticleYet}</p>
+          )}
+
+          {dota2Cover && (
+            <div className={styles.sharpMedia}>
+              <img
+                src={dota2Cover}
+                alt={dota2Article?.title ?? "Dota 2"}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          )}
+
+          <div className={styles.caseDivider} />
+          <div className={styles.caseCounterRow}>
+            <span>04 / 05</span>
+            <span>VALVE · STEAM WEB API</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 6E. CASE STUDY 05 / 05 — CLASH LFG INTERACTIVE */}
       <section id="case-clash" className={`${styles.sheet} ${styles.sheetBlack}`}>
         <div className={styles.gutter}>
           <h2 className={styles.caseTitle}>CLASH LFG</h2>
@@ -862,7 +923,7 @@ export function HeroPosterPage({ initialOverview }: HeroPosterPageProps) {
 
           <div className={styles.caseDivider} />
           <div className={styles.caseCounterRow}>
-            <span>04 / 04</span>
+            <span>05 / 05</span>
             <span>DISCORD COMPONENTS V2</span>
           </div>
         </div>
