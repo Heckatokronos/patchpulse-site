@@ -14,7 +14,7 @@ Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, 
 - **Live Read-Only Bot Preview:** streams real-time LoL / Deadlock / CS2 patch notes, League of Legends server status, free champion rotations, Clash schedules, and bot uptime from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with graceful demo fallback.
 - **Interactive Sandboxes:** try `/clash_lfg` role claiming and the TTS text-normalization / auto-language voice lab right in the browser.
 - **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`), localized Discord previews, and localized Riot API data.
-- **Android Material You Dynamic Theming:** tracks `prefers-color-scheme` and browser/OS CSS `AccentColor` (Android 12+ Chrome Material You wallpaper colors), builds Material Design 3 tonal palettes on the fly, syncs MUI theme + `--pp-*` tokens + `<meta name="theme-color">`, and offers manual `Auto / Dark / Light` + presets + custom seed picker in the header.
+- **Android Material You & iOS Liquid Glass Theming:** automatically selects **Liquid Glass** on iPhone / iPad / Apple Safari (GPU-safe top-level `backdrop-filter` glass + specular highlights + `prefers-reduced-transparency` fallback) and **Material You** on Android / desktop (reads OS `AccentColor` + `prefers-color-scheme` to build Material Design 3 tonal palettes), with manual `Auto / Material / Liquid` + `Auto / Dark / Light` + presets + custom seed picker in the header.
 
 ---
 

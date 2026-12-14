@@ -1,16 +1,20 @@
 export {
   buildMaterialYouTokens,
   DEFAULT_THEME_PREFS,
+  detectAppleFromUserAgent,
   detectBrowserAccentHex,
+  detectClientPlatformSurface,
   isValidHexColor,
   resolveSeedHex,
   THEME_PRESETS,
   tokensToCssVars,
   type MaterialYouTokens,
   type ResolvedThemeMode,
+  type ResolvedThemeSurface,
   type ThemeModePref,
   type ThemePrefs,
   type ThemePreset,
   type ThemeSeedId,
+  type ThemeSurfacePref,
 } from "./material-you";
 export { MaterialYouProvider, useThemeSettings } from "./context";

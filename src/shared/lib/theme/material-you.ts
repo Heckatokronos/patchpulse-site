@@ -1,5 +1,7 @@
 export type ThemeModePref = "system" | "dark" | "light";
 export type ResolvedThemeMode = "dark" | "light";
+export type ThemeSurfacePref = "auto" | "material" | "liquid";
+export type ResolvedThemeSurface = "material" | "liquid";
 export type ThemeSeedId =
   | "system"
   | "patchpulse"
@@ -12,6 +14,7 @@ export type ThemeSeedId =
 
 export interface ThemePrefs {
   mode: ThemeModePref;
+  surface: ThemeSurfacePref;
   seedId: ThemeSeedId;
   customHex: string;
 }
@@ -34,6 +37,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
 
 export const DEFAULT_THEME_PREFS: ThemePrefs = {
   mode: "system",
+  surface: "auto",
   seedId: "system",
   customHex: "#18c2b4",
 };
@@ -59,10 +63,36 @@ export interface MaterialYouTokens {
   ctaHover: string;
   ok: string;
   err: string;
+  glassHeader: string;
+  glassPanel: string;
+  glassPanelHi: string;
+  glassBorder: string;
+  glassHighlight: string;
+  glassShadow: string;
+  ambientOne: string;
+  ambientTwo: string;
 }
 
 export function isValidHexColor(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+export function detectAppleFromUserAgent(ua: string | null | undefined): boolean {
+  if (!ua) return false;
+  return /iPhone|iPad|iPod|Macintosh/i.test(ua);
+}
+
+export function detectClientPlatformSurface(): ResolvedThemeSurface {
+  if (typeof navigator === "undefined") return "material";
+  const ua = navigator.userAgent ?? "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "liquid";
+  // iPadOS in Desktop mode reports Macintosh + touch points
+  if (/Macintosh/i.test(ua)) {
+    const isIpadTouch = navigator.maxTouchPoints > 1;
+    const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
+    if (isIpadTouch || isSafari) return "liquid";
+  }
+  return "material";
 }
 
 function clamp(n: number, min: number, max: number): number {
@@ -171,6 +201,14 @@ export function buildMaterialYouTokens(
       ctaHover: "#ffffff",
       ok: "#4ade80",
       err: "#f05252",
+      glassHeader: "rgba(15, 20, 30, 0.62)",
+      glassPanel: "rgba(22, 28, 41, 0.56)",
+      glassPanelHi: "rgba(27, 34, 50, 0.72)",
+      glassBorder: "rgba(255, 255, 255, 0.14)",
+      glassHighlight: "rgba(255, 255, 255, 0.18)",
+      glassShadow: "0 14px 36px rgba(0, 0, 0, 0.36)",
+      ambientOne: "rgba(24, 194, 180, 0.18)",
+      ambientTwo: "rgba(88, 101, 242, 0.15)",
     };
   }
 
@@ -215,6 +253,14 @@ export function buildMaterialYouTokens(
       ctaHover,
       ok: "#4ade80",
       err: "#f05252",
+      glassHeader: hexToRgba(canvas, 0.62),
+      glassPanel: hexToRgba(panelHi, 0.54),
+      glassPanelHi: hexToRgba(panelHi, 0.72),
+      glassBorder: "rgba(255, 255, 255, 0.14)",
+      glassHighlight: "rgba(255, 255, 255, 0.18)",
+      glassShadow: "0 14px 36px rgba(0, 0, 0, 0.36)",
+      ambientOne: hexToRgba(primary, 0.19),
+      ambientTwo: hexToRgba(secondary, 0.14),
     };
   }
 
@@ -254,6 +300,14 @@ export function buildMaterialYouTokens(
     ctaHover,
     ok: "#16803d",
     err: "#dc2626",
+    glassHeader: "rgba(255, 255, 255, 0.66)",
+    glassPanel: "rgba(255, 255, 255, 0.62)",
+    glassPanelHi: "rgba(255, 255, 255, 0.78)",
+    glassBorder: "rgba(255, 255, 255, 0.76)",
+    glassHighlight: "rgba(255, 255, 255, 0.94)",
+    glassShadow: "0 12px 32px rgba(15, 23, 42, 0.08)",
+    ambientOne: hexToRgba(primary, 0.15),
+    ambientTwo: hexToRgba(secondary, 0.12),
   };
 }
 
@@ -311,5 +365,13 @@ export function tokensToCssVars(tokens: MaterialYouTokens): Record<string, strin
     "--pp-cta-hover": tokens.ctaHover,
     "--pp-ok": tokens.ok,
     "--pp-err": tokens.err,
+    "--pp-glass-header": tokens.glassHeader,
+    "--pp-glass-panel": tokens.glassPanel,
+    "--pp-glass-panel-hi": tokens.glassPanelHi,
+    "--pp-glass-border": tokens.glassBorder,
+    "--pp-glass-highlight": tokens.glassHighlight,
+    "--pp-glass-shadow": tokens.glassShadow,
+    "--pp-ambient-1": tokens.ambientOne,
+    "--pp-ambient-2": tokens.ambientTwo,
   };
 }

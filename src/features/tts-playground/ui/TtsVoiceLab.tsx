@@ -24,6 +24,7 @@ export function TtsVoiceLab() {
 
   return (
     <Paper
+      className="tts-lab-paper"
       sx={{
         bgcolor: "background.paper",
         border: "1px solid var(--pp-line)",

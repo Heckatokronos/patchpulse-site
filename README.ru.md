@@ -14,7 +14,7 @@
 - **Живое read-only превью бота:** отображает реальные патчи LoL / Deadlock / CS2, статус серверов League of Legends, бесплатную ротацию чемпионов, расписание Clash и аптайм из локального API Rust-бота (`/api/v1/public/overview?locale=en|ru`) с безопасным демо-фолбэком.
 - **Интерактивные песочницы:** локальный тест `/clash_lfg` по ролям и лаборатория TTS-нормализации с автоподбором языка прямо в браузере.
 - **Локализация RU / EN:** SSR-автоопределение по cookie `pp-locale` и заголовку `Accept-Language`, мгновенный переключатель в шапке (`RU` / `EN`), локализованный интерфейс и локализованные данные Riot API.
-- **Динамическая тема Android Material You:** отслеживает `prefers-color-scheme` и системный CSS-цвет `AccentColor` (динамический акцент обоев Android 12+ Chrome), строит тональную палитру Material Design 3 на лету, синхронизирует тему MUI + CSS-переменные `--pp-*` + `<meta name="theme-color">`, а также позволяет вручную выбрать `Авто / Тёмная / Светлая`, пресеты и свой seed-цвет в шапке.
+- **Android Material You и iOS Liquid Glass:** автоматически включает **Liquid Glass** на iPhone / iPad / Apple Safari (стекло с `backdrop-filter` только на верхнеуровневых контейнерах без просадок FPS, спекулярные блики и поддержка «Уменьшения прозрачности») и **Material You** на Android / desktop (`prefers-color-scheme` + `AccentColor` из обоев), плюс ручной переключатель `Авто / Material / Liquid`, `Авто / Тёмная / Светлая`, пресеты и свой цвет в шапке.
 
 ---
 

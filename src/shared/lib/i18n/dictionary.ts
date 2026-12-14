@@ -34,6 +34,12 @@ export interface Dictionary {
   theme: {
     buttonAria: string;
     title: string;
+    surfaceLabel: string;
+    surfaceAuto: string;
+    surfaceMaterial: string;
+    surfaceLiquid: string;
+    surfaceAutoLiquidHint: string;
+    surfaceAutoMaterialHint: string;
     modeLabel: string;
     modeAuto: string;
     modeDark: string;
@@ -221,13 +227,19 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       addBot: "Добавить бота",
     },
     theme: {
-      buttonAria: "Настройки темы и цветов Material You",
-      title: "Тема и Material You",
+      buttonAria: "Настройки темы, Material You и Liquid Glass",
+      title: "Внешний вид",
+      surfaceLabel: "Стиль (iOS Liquid Glass / Material)",
+      surfaceAuto: "Авто",
+      surfaceMaterial: "Material",
+      surfaceLiquid: "Liquid",
+      surfaceAutoLiquidHint: "Определено Apple-устройство → Liquid Glass",
+      surfaceAutoMaterialHint: "Автовыбор по системе → Material You",
       modeLabel: "Режим",
       modeAuto: "Авто",
       modeDark: "Тёмная",
       modeLight: "Светлая",
-      paletteLabel: "Палитра (Android Material You)",
+      paletteLabel: "Цветовая палитра (Material You)",
       systemMaterialYou: "Системный акцент (Android / ОС)",
       systemDetected: "Определён системный цвет:",
       systemFallback: "Браузер не передал акцент - используется PatchPulse Teal",
@@ -520,13 +532,19 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       addBot: "Add Bot",
     },
     theme: {
-      buttonAria: "Theme and Material You color settings",
-      title: "Theme & Material You",
+      buttonAria: "Appearance, Material You and Liquid Glass settings",
+      title: "Appearance",
+      surfaceLabel: "Surface (iOS Liquid Glass / Material)",
+      surfaceAuto: "Auto",
+      surfaceMaterial: "Material",
+      surfaceLiquid: "Liquid",
+      surfaceAutoLiquidHint: "Apple device detected → Liquid Glass",
+      surfaceAutoMaterialHint: "Auto platform style → Material You",
       modeLabel: "Mode",
       modeAuto: "Auto",
       modeDark: "Dark",
       modeLight: "Light",
-      paletteLabel: "Palette (Android Material You)",
+      paletteLabel: "Color palette (Material You)",
       systemMaterialYou: "System dynamic accent (Android / OS)",
       systemDetected: "Detected OS accent:",
       systemFallback: "Browser didn't expose an OS accent - using PatchPulse Teal",

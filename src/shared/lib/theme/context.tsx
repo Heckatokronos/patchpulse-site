@@ -6,23 +6,29 @@ import CssBaseline from "@mui/material/CssBaseline";
 import {
   buildMaterialYouTokens,
   detectBrowserAccentHex,
+  detectClientPlatformSurface,
   isValidHexColor,
   resolveSeedHex,
   tokensToCssVars,
   type MaterialYouTokens,
   type ResolvedThemeMode,
+  type ResolvedThemeSurface,
   type ThemeModePref,
   type ThemePrefs,
   type ThemeSeedId,
+  type ThemeSurfacePref,
 } from "./material-you";
 
 interface ThemeSettingsContextValue {
   prefs: ThemePrefs;
   resolvedMode: ResolvedThemeMode;
+  resolvedSurface: ResolvedThemeSurface;
+  platformSurface: ResolvedThemeSurface;
   systemAccentHex: string | null;
   activeSeedHex: string;
   tokens: MaterialYouTokens;
   setMode: (mode: ThemeModePref) => void;
+  setSurface: (surface: ThemeSurfacePref) => void;
   setSeedId: (seedId: ThemeSeedId) => void;
   setCustomHex: (hex: string) => void;
 }
@@ -36,13 +42,17 @@ function writeCookie(name: string, value: string) {
 
 export function MaterialYouProvider({
   initialPrefs,
+  initialPlatformSurface,
   children,
 }: {
   initialPrefs: ThemePrefs;
+  initialPlatformSurface: ResolvedThemeSurface;
   children: React.ReactNode;
 }) {
   const [prefs, setPrefs] = useState<ThemePrefs>(initialPrefs);
   const [systemPrefersLight, setSystemPrefersLight] = useState(false);
+  const [platformSurface, setPlatformSurface] =
+    useState<ResolvedThemeSurface>(initialPlatformSurface);
   const [systemAccentHex, setSystemAccentHex] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,6 +62,7 @@ export function MaterialYouProvider({
 
     syncColorScheme();
     syncAccent();
+    setPlatformSurface(detectClientPlatformSurface());
 
     mq.addEventListener("change", syncColorScheme);
     window.addEventListener("focus", syncAccent);
@@ -70,6 +81,9 @@ export function MaterialYouProvider({
   const resolvedMode: ResolvedThemeMode =
     prefs.mode === "system" ? (systemPrefersLight ? "light" : "dark") : prefs.mode;
 
+  const resolvedSurface: ResolvedThemeSurface =
+    prefs.surface === "auto" ? platformSurface : prefs.surface;
+
   const { hex: activeSeedHex, isDefaultPatchPulse } = useMemo(
     () => resolveSeedHex(prefs, systemAccentHex),
     [prefs, systemAccentHex],
@@ -83,6 +97,7 @@ export function MaterialYouProvider({
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = resolvedMode;
+    root.dataset.surface = resolvedSurface;
     const vars = tokensToCssVars(tokens);
     for (const [key, val] of Object.entries(vars)) {
       root.style.setProperty(key, val);
@@ -95,158 +110,169 @@ export function MaterialYouProvider({
       document.head.appendChild(meta);
     }
     meta.content = tokens.canvas;
-  }, [tokens, resolvedMode]);
+  }, [tokens, resolvedMode, resolvedSurface]);
 
-  const muiTheme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode: tokens.mode,
-          background: {
-            default: tokens.canvas,
-            paper: tokens.panel,
-          },
-          primary: {
-            main: tokens.primary,
-            contrastText: tokens.onPrimary,
-          },
-          secondary: {
-            main: tokens.secondary,
-            contrastText: tokens.onSecondary,
-          },
-          success: {
-            main: "#248046",
-            contrastText: "#f2f3f5",
-          },
-          error: {
-            main: "#da373c",
-            contrastText: "#f2f3f5",
-          },
-          text: {
-            primary: tokens.ink,
-            secondary: tokens.inkSoft,
-            disabled: tokens.inkFaint,
-          },
-          divider: tokens.line,
+  const muiTheme = useMemo(() => {
+    const isLiquid = resolvedSurface === "liquid";
+    const glassOverlayStyles = isLiquid
+      ? {
+          backgroundColor: tokens.glassPanelHi,
+          backdropFilter: "blur(24px) saturate(185%)",
+          WebkitBackdropFilter: "blur(24px) saturate(185%)",
+          border: `1px solid ${tokens.glassBorder}`,
+          boxShadow: `${tokens.glassShadow}, inset 0 1px 0 ${tokens.glassHighlight}`,
+          borderRadius: 20,
+        }
+      : {
+          backgroundColor: tokens.panel,
+          border: `1px solid ${tokens.lineHi}`,
+          borderRadius: 12,
+        };
+
+    return createTheme({
+      palette: {
+        mode: tokens.mode,
+        background: {
+          default: tokens.canvas,
+          paper: tokens.panel,
         },
-        shape: {
-          borderRadius: 10,
+        primary: {
+          main: tokens.primary,
+          contrastText: tokens.onPrimary,
         },
-        typography: {
-          fontFamily:
-            'var(--pp-font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-          button: {
-            textTransform: "none",
-            fontWeight: 500,
+        secondary: {
+          main: tokens.secondary,
+          contrastText: tokens.onSecondary,
+        },
+        success: {
+          main: "#248046",
+          contrastText: "#f2f3f5",
+        },
+        error: {
+          main: "#da373c",
+          contrastText: "#f2f3f5",
+        },
+        text: {
+          primary: tokens.ink,
+          secondary: tokens.inkSoft,
+          disabled: tokens.inkFaint,
+        },
+        divider: tokens.line,
+      },
+      shape: {
+        borderRadius: isLiquid ? 16 : 10,
+      },
+      typography: {
+        fontFamily:
+          'var(--pp-font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        button: {
+          textTransform: "none",
+          fontWeight: 500,
+        },
+      },
+      components: {
+        MuiCssBaseline: {
+          styleOverrides: {
+            html: {
+              scrollBehavior: "smooth",
+            },
+            body: {
+              backgroundColor: tokens.canvas,
+              color: tokens.ink,
+              overflowX: "clip",
+              transition: "background-color 0.2s ease, color 0.2s ease",
+            },
           },
         },
-        components: {
-          MuiCssBaseline: {
-            styleOverrides: {
-              html: {
-                scrollBehavior: "smooth",
-              },
-              body: {
-                backgroundColor: tokens.canvas,
+        MuiPaper: {
+          defaultProps: {
+            elevation: 0,
+          },
+          styleOverrides: {
+            root: {
+              backgroundImage: "none",
+            },
+          },
+        },
+        MuiButton: {
+          defaultProps: {
+            disableElevation: true,
+          },
+          styleOverrides: {
+            root: {
+              borderRadius: isLiquid ? 999 : 8,
+              whiteSpace: "nowrap",
+            },
+          },
+        },
+        MuiChip: {
+          styleOverrides: {
+            root: {
+              borderRadius: isLiquid ? 999 : 6,
+              fontWeight: 500,
+            },
+          },
+        },
+        MuiTabs: {
+          styleOverrides: {
+            root: {
+              minHeight: 32,
+            },
+            indicator: {
+              display: "none",
+            },
+          },
+        },
+        MuiTab: {
+          styleOverrides: {
+            root: {
+              minHeight: 30,
+              minWidth: "auto",
+              padding: "4px 10px",
+              borderRadius: isLiquid ? 999 : 6,
+              fontSize: "0.75rem",
+              color: tokens.inkSoft,
+              "&.Mui-selected": {
+                backgroundColor: tokens.panelHi,
                 color: tokens.ink,
-                overflowX: "clip",
-                transition: "background-color 0.2s ease, color 0.2s ease",
-              },
-            },
-          },
-          MuiPaper: {
-            defaultProps: {
-              elevation: 0,
-            },
-            styleOverrides: {
-              root: {
-                backgroundImage: "none",
-              },
-            },
-          },
-          MuiButton: {
-            defaultProps: {
-              disableElevation: true,
-            },
-            styleOverrides: {
-              root: {
-                borderRadius: 8,
-                whiteSpace: "nowrap",
-              },
-            },
-          },
-          MuiChip: {
-            styleOverrides: {
-              root: {
-                borderRadius: 6,
-                fontWeight: 500,
-              },
-            },
-          },
-          MuiTabs: {
-            styleOverrides: {
-              root: {
-                minHeight: 32,
-              },
-              indicator: {
-                display: "none",
-              },
-            },
-          },
-          MuiTab: {
-            styleOverrides: {
-              root: {
-                minHeight: 30,
-                minWidth: "auto",
-                padding: "4px 10px",
-                borderRadius: 6,
-                fontSize: "0.75rem",
-                color: tokens.inkSoft,
-                "&.Mui-selected": {
-                  backgroundColor: tokens.panelHi,
-                  color: tokens.ink,
-                },
-              },
-            },
-          },
-          MuiDialog: {
-            styleOverrides: {
-              paper: {
-                backgroundColor: tokens.panel,
-                border: `1px solid ${tokens.lineHi}`,
-                borderRadius: 12,
-              },
-            },
-          },
-          MuiPopover: {
-            styleOverrides: {
-              paper: {
-                backgroundColor: tokens.panel,
-                border: `1px solid ${tokens.lineHi}`,
-                borderRadius: 12,
-              },
-            },
-          },
-          MuiAccordion: {
-            defaultProps: {
-              disableGutters: true,
-              elevation: 0,
-            },
-            styleOverrides: {
-              root: {
-                backgroundColor: "transparent",
-                "&::before": { display: "none" },
               },
             },
           },
         },
-      }),
-    [tokens],
-  );
+        MuiDialog: {
+          styleOverrides: {
+            paper: glassOverlayStyles,
+          },
+        },
+        MuiPopover: {
+          styleOverrides: {
+            paper: glassOverlayStyles,
+          },
+        },
+        MuiAccordion: {
+          defaultProps: {
+            disableGutters: true,
+            elevation: 0,
+          },
+          styleOverrides: {
+            root: {
+              backgroundColor: "transparent",
+              "&::before": { display: "none" },
+            },
+          },
+        },
+      },
+    });
+  }, [tokens, resolvedSurface]);
 
   const setMode = (mode: ThemeModePref) => {
     setPrefs((prev) => ({ ...prev, mode }));
     writeCookie("pp-theme-mode", mode);
+  };
+
+  const setSurface = (surface: ThemeSurfacePref) => {
+    setPrefs((prev) => ({ ...prev, surface }));
+    writeCookie("pp-theme-surface", surface);
   };
 
   const setSeedId = (seedId: ThemeSeedId) => {
@@ -265,14 +291,17 @@ export function MaterialYouProvider({
     () => ({
       prefs,
       resolvedMode,
+      resolvedSurface,
+      platformSurface,
       systemAccentHex,
       activeSeedHex,
       tokens,
       setMode,
+      setSurface,
       setSeedId,
       setCustomHex,
     }),
-    [prefs, resolvedMode, systemAccentHex, activeSeedHex, tokens],
+    [prefs, resolvedMode, resolvedSurface, platformSurface, systemAccentHex, activeSeedHex, tokens],
   );
 
   return (

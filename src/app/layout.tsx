@@ -51,12 +51,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [initialLocale, initialThemePrefs] = await Promise.all([
+  const [initialLocale, serverTheme] = await Promise.all([
     detectServerLocale(),
     readServerThemePrefs(),
   ]);
 
+  const { prefs: initialThemePrefs, platformSurface } = serverTheme;
   const ssrMode = initialThemePrefs.mode === "light" ? "light" : "dark";
+  const ssrSurface =
+    initialThemePrefs.surface === "auto" ? platformSurface : initialThemePrefs.surface;
   const { hex, isDefaultPatchPulse } = resolveSeedHex(initialThemePrefs, null);
   const ssrTokens = buildMaterialYouTokens(hex, ssrMode, isDefaultPatchPulse);
   const ssrCssVars = tokensToCssVars(ssrTokens) as unknown as React.CSSProperties;
@@ -65,12 +68,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={initialLocale}
       data-theme={ssrMode}
+      data-surface={ssrSurface}
       style={ssrCssVars}
       className={`${onest.variable} ${ibmPlexMono.variable}`}
     >
       <body>
         <AppRouterCacheProvider options={{ key: "pp" }}>
-          <ThemeRegistry initialLocale={initialLocale} initialThemePrefs={initialThemePrefs}>
+          <ThemeRegistry
+            initialLocale={initialLocale}
+            initialThemePrefs={initialThemePrefs}
+            initialPlatformSurface={platformSurface}
+          >
             {children}
           </ThemeRegistry>
         </AppRouterCacheProvider>

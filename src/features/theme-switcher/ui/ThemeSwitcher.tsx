@@ -13,15 +13,30 @@ import {
   THEME_PRESETS,
   useThemeSettings,
   type ThemeModePref,
+  type ThemeSurfacePref,
 } from "@/shared/lib/theme";
 
 export function ThemeSwitcher() {
   const { locale, t } = useLocale();
-  const { prefs, systemAccentHex, activeSeedHex, setMode, setSeedId, setCustomHex } =
-    useThemeSettings();
+  const {
+    prefs,
+    platformSurface,
+    systemAccentHex,
+    activeSeedHex,
+    setMode,
+    setSurface,
+    setSeedId,
+    setCustomHex,
+  } = useThemeSettings();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const open = Boolean(anchorEl);
+
+  const surfaces: { key: ThemeSurfacePref; label: string }[] = [
+    { key: "auto", label: t.theme.surfaceAuto },
+    { key: "material", label: t.theme.surfaceMaterial },
+    { key: "liquid", label: t.theme.surfaceLiquid },
+  ];
 
   const modes: { key: ThemeModePref; label: string }[] = [
     { key: "system", label: t.theme.modeAuto },
@@ -71,7 +86,7 @@ export function ThemeSwitcher() {
           paper: {
             sx: {
               mt: 1,
-              width: 292,
+              width: 304,
               p: 2,
             },
           },
@@ -82,9 +97,46 @@ export function ThemeSwitcher() {
         </Typography>
 
         <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
+          {t.theme.surfaceLabel}
+        </Typography>
+        <Stack direction="row" spacing={0.75} sx={{ mb: prefs.surface === "auto" ? 0.75 : 1.5 }}>
+          {surfaces.map((s) => {
+            const active = prefs.surface === s.key;
+            return (
+              <Button
+                key={s.key}
+                size="small"
+                fullWidth
+                variant={active ? "contained" : "outlined"}
+                onClick={() => setSurface(s.key)}
+                sx={{
+                  py: 0.45,
+                  px: 1,
+                  fontSize: "0.75rem",
+                  ...(active
+                    ? { bgcolor: "primary.main", color: "primary.contrastText" }
+                    : { borderColor: "var(--pp-line-hi)", color: "text.secondary" }),
+                }}
+              >
+                {s.label}
+              </Button>
+            );
+          })}
+        </Stack>
+        {prefs.surface === "auto" && (
+          <Typography sx={{ fontSize: "0.7rem", color: "text.disabled", mb: 1.5, lineHeight: 1.35 }}>
+            {platformSurface === "liquid"
+              ? t.theme.surfaceAutoLiquidHint
+              : t.theme.surfaceAutoMaterialHint}
+          </Typography>
+        )}
+
+        <Divider sx={{ borderColor: "var(--pp-line)", mb: 1.5 }} />
+
+        <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
           {t.theme.modeLabel}
         </Typography>
-        <Stack direction="row" spacing={0.75} sx={{ mb: 1.75 }}>
+        <Stack direction="row" spacing={0.75} sx={{ mb: 1.5 }}>
           {modes.map((m) => {
             const active = prefs.mode === m.key;
             return (
@@ -97,7 +149,7 @@ export function ThemeSwitcher() {
                 sx={{
                   py: 0.45,
                   px: 1,
-                  fontSize: "0.76rem",
+                  fontSize: "0.75rem",
                   ...(active
                     ? { bgcolor: "primary.main", color: "primary.contrastText" }
                     : { borderColor: "var(--pp-line-hi)", color: "text.secondary" }),
@@ -126,7 +178,7 @@ export function ThemeSwitcher() {
             py: 0.7,
             px: 1.25,
             mb: 1,
-            fontSize: "0.76rem",
+            fontSize: "0.75rem",
             borderColor: prefs.seedId === "system" ? "primary.main" : "var(--pp-line-hi)",
             bgcolor: prefs.seedId === "system" ? "var(--pp-teal-soft)" : "transparent",
             color: "text.primary",

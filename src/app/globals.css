@@ -16,6 +16,14 @@
   --pp-cta-bg: #eef1f6;
   --pp-cta-fg: #0d1016;
   --pp-cta-hover: #ffffff;
+  --pp-glass-header: rgba(15, 20, 30, 0.62);
+  --pp-glass-panel: rgba(22, 28, 41, 0.56);
+  --pp-glass-panel-hi: rgba(27, 34, 50, 0.72);
+  --pp-glass-border: rgba(255, 255, 255, 0.14);
+  --pp-glass-highlight: rgba(255, 255, 255, 0.18);
+  --pp-glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  --pp-ambient-1: rgba(24, 194, 180, 0.18);
+  --pp-ambient-2: rgba(88, 101, 242, 0.15);
   --pp-lol: #c89b3c;
   --pp-deadlock: #e05a2b;
   --pp-cs2: #de9b35;
@@ -1617,5 +1625,104 @@ footer {
 
   .topbar-inner {
     gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   iOS Liquid Glass Surface Mode (auto on iPhone/iPad/Safari, toggleable)
+   Backdrop blur is intentionally restricted to top-level cards & overlays
+   so iOS Safari maintains 60/120fps scrolling without jank.
+   ========================================================================== */
+html[data-surface="liquid"] body {
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-surface="liquid"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
+  background:
+    radial-gradient(64% 48% at 14% 8%, var(--pp-ambient-1), transparent 72%),
+    radial-gradient(58% 46% at 88% 18%, var(--pp-ambient-2), transparent 72%),
+    radial-gradient(52% 44% at 50% 88%, var(--pp-ambient-1), transparent 74%);
+}
+
+html[data-surface="liquid"] .MuiAppBar-root {
+  background-color: var(--pp-glass-header) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border-bottom-color: var(--pp-glass-border) !important;
+  box-shadow: inset 0 -1px 0 var(--pp-glass-highlight);
+}
+
+html[data-surface="liquid"] .spotlight-block,
+html[data-surface="liquid"] .clash-block,
+html[data-surface="liquid"] .utility-column,
+html[data-surface="liquid"] .tts-lab-paper,
+html[data-surface="liquid"] .latest-note,
+html[data-surface="liquid"] .install-panel {
+  background-color: var(--pp-glass-panel) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: var(--pp-glass-border) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    var(--pp-glass-shadow),
+    inset 0 1px 0 var(--pp-glass-highlight);
+}
+
+html[data-surface="liquid"] .utility-row + .utility-row {
+  background: transparent;
+  border-top-color: var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .chat-window {
+  border-radius: 18px !important;
+  border-color: var(--pp-glass-border) !important;
+  box-shadow:
+    var(--pp-glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-surface="liquid"] .invite-card {
+  border-radius: 14px !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-surface="liquid"] .spotlight-media {
+  border-radius: 12px;
+  border-color: var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .glyph-mark {
+  border-radius: 10px;
+  border-color: var(--pp-glass-border);
+  box-shadow: inset 0 1px 0 var(--pp-glass-highlight);
+}
+
+/* Respect iOS/macOS Reduce Transparency accessibility setting */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-surface="liquid"] body::before {
+    opacity: 0.35;
+  }
+
+  html[data-surface="liquid"] .MuiAppBar-root,
+  html[data-surface="liquid"] .spotlight-block,
+  html[data-surface="liquid"] .clash-block,
+  html[data-surface="liquid"] .utility-column,
+  html[data-surface="liquid"] .tts-lab-paper,
+  html[data-surface="liquid"] .latest-note,
+  html[data-surface="liquid"] .install-panel,
+  html[data-surface="liquid"] .MuiDialog-paper,
+  html[data-surface="liquid"] .MuiPopover-paper {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--pp-panel) !important;
+    border-color: var(--pp-line-hi) !important;
   }
 }
