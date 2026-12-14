@@ -268,7 +268,7 @@ a {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 632px;
+  height: 632px;
 }
 
 html[data-theme="light"] .chat-window,
@@ -485,14 +485,14 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 }
 
 .dc-scroll-preview {
-  max-height: 186px;
+  max-height: 116px;
   overflow: hidden;
   position: relative;
 }
 
 .dc-scroll-preview.is-clamped {
-  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
 }
 
 .dc-text {
@@ -606,8 +606,8 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 }
 
 .dc-cover {
-  height: 102px;
-  border-radius: 6px;
+  height: 94px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--pp-panel);
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -1522,6 +1522,10 @@ footer {
 
   .nav {
     display: none;
+  }
+
+  .chat-window {
+    height: auto;
   }
 }
 

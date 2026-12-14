@@ -133,7 +133,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   const modalArticleHref = modalArticle ? safeHttpUrl(modalArticle.url) : null;
   const isPreviewClamped =
     activeArticle !== null &&
-    (activeArticle.description.length > 260 || activeArticle.description.split("\n").length > 7);
+    (activeArticle.description.length > 180 || activeArticle.description.split("\n").length > 4);
   const hasMoreDetails =
     activeArticle !== null &&
     (isPreviewClamped ||
@@ -257,7 +257,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                   </div>
                   <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
                   <div className={`dc-scroll-preview${isPreviewClamped ? " is-clamped" : ""}`}>
-                    <SafeMarkdown text={activeArticle.description} maxLines={9} />
+                    <SafeMarkdown text={activeArticle.description} maxLines={6} />
                   </div>
                   {hasMoreDetails && <div className="dc-sub">{t.preview.truncatedHint}</div>}
                   <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
