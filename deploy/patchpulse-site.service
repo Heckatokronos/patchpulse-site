@@ -1,0 +1,25 @@
+[Unit]
+Description=PatchPulse Site (Next.js SSR)
+After=network-online.target patchpulse.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/patchpulse-site/current
+EnvironmentFile=/opt/patchpulse-site/.env
+Environment=NODE_ENV=production
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node /opt/patchpulse-site/current/server.js
+Restart=always
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths=/opt/patchpulse-site
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

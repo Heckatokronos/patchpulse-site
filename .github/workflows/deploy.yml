@@ -1,0 +1,56 @@
+name: Build PatchPulse Site Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: Build Next.js standalone bundle
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Package standalone release archive
+        run: |
+          mkdir -p dist/bundle
+          cp -r .next/standalone/. dist/bundle/
+          mkdir -p dist/bundle/.next
+          cp -r .next/static dist/bundle/.next/static
+          cp -r public dist/bundle/public
+          tar -czf dist/patchpulse-site.tar.gz -C dist/bundle .
+          (cd dist && sha256sum patchpulse-site.tar.gz > patchpulse-site.tar.gz.sha256)
+          ls -lh dist/patchpulse-site.tar.gz dist/patchpulse-site.tar.gz.sha256
+
+      - name: Upload to Latest Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          files: |
+            dist/patchpulse-site.tar.gz
+            dist/patchpulse-site.tar.gz.sha256

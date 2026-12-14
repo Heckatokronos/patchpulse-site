@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PatchPulse">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151C2B" />
+      <stop offset="100%" stop-color="#0C1018" />
+    </linearGradient>
+    <linearGradient id="tile" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1C2639" />
+      <stop offset="100%" stop-color="#121826" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3C5" />
+      <stop offset="100%" stop-color="#0EA5A0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Clean Matte Background -->
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Rounded App Tile with Crisp Stroke -->
+  <rect
+    x="114"
+    y="114"
+    width="284"
+    height="284"
+    rx="74"
+    fill="url(#tile)"
+    stroke="url(#accent)"
+    stroke-width="18"
+  />
+
+  <!-- Crisp Minimalist Pulse Line -->
+  <path
+    d="M 160 264 L 204 264 L 228 214 L 258 310 L 290 198 L 314 264 L 352 264"
+    fill="none"
+    stroke="#F4F7FC"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Live Patch Notification Dot (Cutout Ring + Warm Amber Dot) -->
+  <circle cx="372" cy="140" r="44" fill="#101520" />
+  <circle cx="372" cy="140" r="26" fill="#F0A83A" />
+</svg>

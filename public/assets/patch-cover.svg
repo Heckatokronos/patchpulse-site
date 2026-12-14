@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="Patch Notes Cover">
+  <defs>
+    <linearGradient id="coverBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191620" />
+      <stop offset="60%" stop-color="#131722" />
+      <stop offset="100%" stop-color="#0E121B" />
+    </linearGradient>
+    <pattern id="coverGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="800" height="320" fill="url(#coverBg)" />
+  <rect width="800" height="320" fill="url(#coverGrid)" />
+
+  <!-- Editorial Minimalist Accent Band -->
+  <rect x="0" y="0" width="800" height="4" fill="#E05A2B" opacity="0.85" />
+
+  <!-- Abstract Clean Architectural Blocks -->
+  <g fill="#1B2130" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1">
+    <rect x="48" y="132" width="144" height="188" rx="4" />
+    <rect x="212" y="88" width="168" height="232" rx="4" />
+    <rect x="400" y="156" width="132" height="164" rx="4" />
+    <rect x="552" y="108" width="200" height="212" rx="4" />
+  </g>
+
+  <!-- Subtle Warm Orange & Teal Structural Lines -->
+  <line x1="212" y1="88" x2="212" y2="320" stroke="#E05A2B" stroke-width="2" opacity="0.65" />
+  <line x1="552" y1="108" x2="552" y2="320" stroke="#14C6B7" stroke-width="2" opacity="0.55" />
+
+  <!-- Minimal Changelog Skeleton Bars -->
+  <g opacity="0.55">
+    <rect x="236" y="118" width="64" height="8" rx="4" fill="#E05A2B" />
+    <rect x="236" y="142" width="116" height="6" rx="3" fill="#CBD5E6" opacity="0.45" />
+    <rect x="236" y="160" width="92" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
+    <rect x="236" y="178" width="104" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
+  </g>
+  <g opacity="0.55">
+    <rect x="576" y="138" width="76" height="8" rx="4" fill="#14C6B7" />
+    <rect x="576" y="162" width="136" height="6" rx="3" fill="#CBD5E6" opacity="0.45" />
+    <rect x="576" y="180" width="108" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
+  </g>
+</svg>
