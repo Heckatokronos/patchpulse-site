@@ -57,6 +57,7 @@ export interface Dictionary {
     copy: string;
     addDiscord: string;
     commandsBtn: string;
+    setupHint: string;
     factUptimeDemo: string;
     factUptimeLiveCap: string;
     factUptimeDemoCap: string;
@@ -252,6 +253,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       copy: "Сам присылает короткие карточки с обновлениями League of Legends, Deadlock и CS2, помогает собрать команду на турниры и читает ваши сообщения голосом в войс-канале, если нет микрофона.",
       addDiscord: "Добавить в Discord",
       commandsBtn: "Все команды",
+      setupHint: "Настройка за минуту командой /setup — без регистрации на сайте.",
       factUptimeDemo: "~1.2 сек",
       factUptimeLiveCap: "Работает без сбоев",
       factUptimeDemoCap: "Скорость голосовой озвучки",
@@ -557,6 +559,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       copy: "Automatically posts clean update cards for League of Legends, Deadlock, and CS2, organizes 5-player Clash tournament teams in one click, and speaks your messages in voice when your mic is off.",
       addDiscord: "Add to Discord",
       commandsBtn: "All commands",
+      setupHint: "1-minute setup via /setup — no external dashboard or login required.",
       factUptimeDemo: "~1.2s",
       factUptimeLiveCap: "Current bot uptime",
       factUptimeDemoCap: "Voice speech start speed",

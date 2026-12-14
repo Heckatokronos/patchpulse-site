@@ -255,30 +255,9 @@ a {
   margin-bottom: 28px;
 }
 
-.game-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: var(--pp-ink-soft);
-}
-
-.game-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--pp-surface-low);
-  color: var(--pp-ink-soft);
-  font-weight: 500;
-}
-
-.game-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+.opening-note {
+  font-size: 0.84rem;
+  color: var(--pp-ink-faint);
 }
 
 /* Live Discord Window */

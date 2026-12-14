@@ -74,19 +74,7 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
                 {t.opening.commandsBtn}
               </Button>
             </Stack>
-            <div className="game-strip">
-              <span className="game-chip">
-                <span className="game-dot" style={{ background: "var(--pp-lol)" }} /> League of
-                Legends
-              </span>
-              <span className="game-chip">
-                <span className="game-dot" style={{ background: "var(--pp-deadlock)" }} /> Deadlock
-              </span>
-              <span className="game-chip">
-                <span className="game-dot" style={{ background: "var(--pp-cs2)" }} />{" "}
-                Counter-Strike 2
-              </span>
-            </div>
+            <p className="opening-note">{t.opening.setupHint}</p>
           </div>
 
           {previewSlot}
