@@ -1,4 +1,4 @@
-# PatchPulse Site (Next.js 15 SSR · FSD)
+# PatchPulse Site (Next.js 15 SSR · FSD · Docker)
 
 Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** с живым read-only предпросмотром реальных данных бота (патчи LoL / Deadlock / CS2, статус серверов, ротация чемпионов, расписание Clash и аптайм) и клиентскими песочницами `/clash_lfg` и TTS.
 
@@ -10,18 +10,22 @@ src/
 ├── widgets/                 # Самостоятельные секции (header, opening, discord-preview, features-showcase, tts-section, commands-section, changelog, install-section, footer)
 ├── features/                # Интеракции (clash-lfg, tts-playground, commands-filter, invite-copy, legal-modal)
 ├── entities/                # Доменные сущности (bot: types/format/server API; news: SafeMarkdown/meta)
-└── shared/                  # Общие примитивы (config, sanitize, rate-limit, Modal, DiscordIcon)
+└── shared/                  # Общие примитивы (config, model, sanitize, rate-limit, Modal, DiscordIcon)
 ```
 
-## Безопасность
+## Безопасность и изоляция ресурсов
 - **Изоляция API бота:** Rust-бот слушает строго `127.0.0.1:8766`, принимает только `GET` и проверяет `X-Internal-Token` в постоянном времени.
-- **Ноль утечек приватных данных:** в API попадают только публичные кэшированные снимки (без Discord ID, `state.json`, ключей и текстов TTS).
+- **Изоляция Docker-контейнера:**
+  - `output: "standalone"` + `images: { unoptimized: true }` (без `sharp` и разрастания `.next/cache/images`);
+  - слушает строго `127.0.0.1:3000/tcp` за Nginx (443/TCP), не трогая `443/UDP` и внешние интерфейсы;
+  - жёсткие лимиты: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "0.50"`, `pids_limit: 128`;
+  - non-root (`nextjs:1001`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, ротация логов (`10m × 3`).
 - **Ноль XSS / инъекций:** `SafeMarkdown` рендерит текст патчноутов строго через React-узлы без `dangerouslySetInnerHTML`, ссылки проверяются на `http:`/`https:`, обложки ограничены белым списком CDN Riot и Steam.
-- **Защита от спама и DDoS:** Next.js кэширует снимок бота в памяти (TTL 30 сек) с дедупликацией параллельных запросов; `/api/live` дополнительно защищён per-IP rate-limiter'ом и строгими заголовками (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
+- **Защита от спама:** серверный кэш 30 сек + дедупликация запросов + per-IP rate-limit на `/api/live` + строгие заголовки (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
 
-## Первичная установка на VPS (Ubuntu + Nginx + systemd)
+## Первичная установка на VPS (Docker + Nginx)
 
-Сборка Next.js происходит в **GitHub Actions** (`.github/workflows/deploy.yml`) и публикуется в релиз `latest` архивом `patchpulse-site.tar.gz` + `.sha256` - на VPS нужен только **Node.js 22 LTS** (без сборки на сервере!).
+Сборка образа происходит в **GitHub Actions** (`.github/workflows/deploy.yml`) и публикуется в `ghcr.io/heckatokronos/patchpulse-site:latest` — на VPS не нужен Node.js и не расходуется CPU на сборку.
 
 ### 1. Включить локальный API в Rust-боте
 ```bash
@@ -32,9 +36,9 @@ chmod 600 /opt/patchpulse-bot/.env
 systemctl restart patchpulse
 ```
 
-### 2. Подготовить `/opt/patchpulse-site` на VPS
+### 2. Настроить `/opt/patchpulse-site` на VPS
 ```bash
-mkdir -p /opt/patchpulse-site/releases
+mkdir -p /opt/patchpulse-site
 
 cat <<EOF > /opt/patchpulse-site/.env
 BOT_API_URL=http://127.0.0.1:8766
@@ -43,25 +47,25 @@ BOT_CACHE_TTL_SECS=30
 EOF
 chmod 600 /opt/patchpulse-site/.env
 
+curl -fsSL https://raw.githubusercontent.com/Heckatokronos/patchpulse-site/main/deploy/docker-compose.yml \
+  -o /opt/patchpulse-site/docker-compose.yml
+
 curl -fsSL https://raw.githubusercontent.com/Heckatokronos/patchpulse-site/main/deploy/update.sh \
   -o /opt/patchpulse-site/update.sh
 chmod +x /opt/patchpulse-site/update.sh
-
-curl -fsSL https://raw.githubusercontent.com/Heckatokronos/patchpulse-site/main/deploy/patchpulse-site.service \
-  -o /etc/systemd/system/patchpulse-site.service
-systemctl daemon-reload
-systemctl enable patchpulse-site
 ```
 
-### 3. Скачать первый релиз и запустить сайт
+*(Если репозиторий или пакет в GHCR приватный, предварительно выполните один раз `docker login ghcr.io`.)*
+
+### 3. Запустить сайт и подключить Nginx
 ```bash
 /opt/patchpulse-site/update.sh
 ```
 
-Затем обновите конфиг сайта в `/etc/nginx/sites-available/` по примеру `deploy/nginx-slatejournal.conf`, проверьте `nginx -t` и выполните `systemctl reload nginx`.
+Затем обновите конфиг сайта в `/etc/nginx/sites-available/` по примеру `deploy/nginx-slatejournal.conf` (проксирует `443/TCP` на `http://127.0.0.1:3000`, не затрагивая `443/UDP`), проверьте `nginx -t` и выполните `systemctl reload nginx`.
 
 ### Дальнейшие обновления на VPS (как у бота!)
-После любого `git push` в `main` и зелёной сборки GitHub Actions просто выполните на VPS:
+После любого `git push` в `main` и зелёной сборки GitHub Actions просто выполните:
 ```bash
 /opt/patchpulse-site/update.sh
 ```

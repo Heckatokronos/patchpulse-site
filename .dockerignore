@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+node_modules
+.next
+dist
+deploy
+.env
+.env.*
+README.md
+*.log

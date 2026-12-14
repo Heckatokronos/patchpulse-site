@@ -1,0 +1,38 @@
+services:
+  patchpulse-site:
+    image: ghcr.io/heckatokronos/patchpulse-site:latest
+    container_name: patchpulse-site
+    restart: unless-stopped
+
+    # Host loopback: Next.js слушает строго 127.0.0.1:3000/tcp (не трогает 443/UDP)
+    # и напрямую видит локальный read-only API Rust-бота на 127.0.0.1:8766
+    network_mode: host
+
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 127.0.0.1
+      PORT: "3000"
+      NODE_OPTIONS: "--max-old-space-size=384"
+
+    # Жёсткие лимиты ресурсов (изоляция от соседних сервисов на VPS)
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "0.50"
+    pids_limit: 128
+
+    # Hardening контейнера
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
