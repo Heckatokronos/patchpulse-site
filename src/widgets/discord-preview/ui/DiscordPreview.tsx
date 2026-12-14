@@ -106,6 +106,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   const nextCupTitle = overview.clash[0]?.cup_title ?? "Clash: Bandle City Cup (День 1)";
   const safeArticleHref = activeArticle ? safeHttpUrl(activeArticle.url) : null;
   const safeArticleImg = activeArticle ? safeImageUrl(activeArticle.image_url) : null;
+  const modalArticleHref = modalArticle ? safeHttpUrl(modalArticle.url) : null;
   const hasMoreDetails =
     activeArticle !== null &&
     activeArticle.full_description.length > activeArticle.description.length + 40;
@@ -461,12 +462,12 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
       {modalArticle && (
         <Modal title={modalArticle.title} onClose={() => setModalArticle(null)}>
           <SafeMarkdown text={modalArticle.full_description} maxLines={160} />
-          {safeHttpUrl(modalArticle.url) && (
+          {modalArticleHref && (
             <Box sx={{ mt: 1.5 }}>
               <Button
                 variant="outlined"
                 size="small"
-                href={safeHttpUrl(modalArticle.url) ?? undefined}
+                href={modalArticleHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{ borderColor: "var(--pp-line-hi)", color: "text.primary" }}
