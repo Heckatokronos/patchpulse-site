@@ -19,7 +19,6 @@ export function InstallSection() {
           className="install-panel"
           sx={{
             bgcolor: "background.paper",
-            border: "1px solid var(--pp-line)",
             borderRadius: "var(--pp-corner)",
           }}
         >

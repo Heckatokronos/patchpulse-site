@@ -45,8 +45,10 @@ export const DEFAULT_THEME_PREFS: ThemePrefs = {
 export interface MaterialYouTokens {
   mode: ResolvedThemeMode;
   canvas: string;
+  surfaceLow: string;
   panel: string;
   panelHi: string;
+  surfaceHighest: string;
   line: string;
   lineHi: string;
   ink: string;
@@ -54,9 +56,13 @@ export interface MaterialYouTokens {
   inkFaint: string;
   primary: string;
   onPrimary: string;
+  primaryContainer: string;
+  onPrimaryContainer: string;
   primarySoft: string;
   secondary: string;
   onSecondary: string;
+  secondaryContainer: string;
+  onSecondaryContainer: string;
   headerBg: string;
   ctaBg: string;
   ctaFg: string;
@@ -86,7 +92,6 @@ export function detectClientPlatformSurface(): ResolvedThemeSurface {
   if (typeof navigator === "undefined") return "material";
   const ua = navigator.userAgent ?? "";
   if (/iPhone|iPad|iPod/i.test(ua)) return "liquid";
-  // iPadOS in Desktop mode reports Macintosh + touch points
   if (/Macintosh/i.test(ua)) {
     const isIpadTouch = navigator.maxTouchPoints > 1;
     const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
@@ -174,6 +179,10 @@ export function resolveSeedHex(prefs: ThemePrefs, systemAccentHex: string | null
   return { hex: "#18c2b4", isDefaultPatchPulse: true };
 }
 
+/**
+ * Generates a full Material Design 3 tonal palette (Surface Container hierarchy,
+ * Primary / PrimaryContainer / SecondaryContainer, OutlineVariant) from any seed hex.
+ */
 export function buildMaterialYouTokens(
   seedHex: string,
   mode: ResolvedThemeMode,
@@ -182,32 +191,38 @@ export function buildMaterialYouTokens(
   if (mode === "dark" && isDefaultPatchPulse) {
     return {
       mode: "dark",
-      canvas: "#0d1016",
-      panel: "#131720",
-      panelHi: "#181d29",
-      line: "#1f2533",
-      lineHi: "#2d3548",
-      ink: "#edf0f5",
-      inkSoft: "#96a0b3",
-      inkFaint: "#6c768b",
-      primary: "#18c2b4",
-      onPrimary: "#0d1016",
-      primarySoft: "rgba(24, 194, 180, 0.12)",
-      secondary: "#e7ad44",
-      onSecondary: "#0d1016",
-      headerBg: "rgba(13, 16, 22, 0.88)",
-      ctaBg: "#eef1f6",
-      ctaFg: "#0d1016",
-      ctaHover: "#ffffff",
-      ok: "#4ade80",
-      err: "#f05252",
-      glassHeader: "rgba(15, 20, 30, 0.62)",
-      glassPanel: "rgba(22, 28, 41, 0.56)",
-      glassPanelHi: "rgba(27, 34, 50, 0.72)",
+      canvas: "#0e1416",
+      surfaceLow: "#141b1e",
+      panel: "#192226",
+      panelHi: "#212c31",
+      surfaceHighest: "#2b383e",
+      line: "rgba(182, 206, 212, 0.12)",
+      lineHi: "rgba(182, 206, 212, 0.24)",
+      ink: "#e4edef",
+      inkSoft: "#a5b7bc",
+      inkFaint: "#788b91",
+      primary: "#6ee0d4",
+      onPrimary: "#003733",
+      primaryContainer: "#0c4f49",
+      onPrimaryContainer: "#a7f6ed",
+      primarySoft: "rgba(110, 224, 212, 0.14)",
+      secondary: "#efc06e",
+      onSecondary: "#3d2900",
+      secondaryContainer: "#4a3818",
+      onSecondaryContainer: "#ffdfa8",
+      headerBg: "rgba(14, 20, 22, 0.84)",
+      ctaBg: "#6ee0d4",
+      ctaFg: "#003733",
+      ctaHover: "#8cebe1",
+      ok: "#5ee18a",
+      err: "#ff7b7b",
+      glassHeader: "rgba(16, 23, 27, 0.62)",
+      glassPanel: "rgba(25, 34, 38, 0.56)",
+      glassPanelHi: "rgba(33, 44, 49, 0.74)",
       glassBorder: "rgba(255, 255, 255, 0.14)",
       glassHighlight: "rgba(255, 255, 255, 0.18)",
-      glassShadow: "0 14px 36px rgba(0, 0, 0, 0.36)",
-      ambientOne: "rgba(24, 194, 180, 0.18)",
+      glassShadow: "0 16px 40px rgba(0, 0, 0, 0.36)",
+      ambientOne: "rgba(110, 224, 212, 0.18)",
       ambientTwo: "rgba(88, 101, 242, 0.15)",
     };
   }
@@ -215,86 +230,111 @@ export function buildMaterialYouTokens(
   const safeHex = isValidHexColor(seedHex) ? seedHex : "#18c2b4";
   const [r, g, b] = hexToRgb(safeHex);
   const [hue, sat] = rgbToHsl(r, g, b);
-  const chroma = clamp(sat, 0.42, 0.82);
+  const chroma = clamp(sat, 0.44, 0.82);
+  const secHue = (hue + 38) % 360;
 
   if (mode === "dark") {
-    const primary = hslToHex(hue, clamp(chroma, 0.52, 0.78), 0.72);
-    const onPrimary = hslToHex(hue, clamp(chroma, 0.48, 0.76), 0.13);
-    const secondary = hslToHex((hue + 38) % 360, clamp(chroma * 0.72, 0.36, 0.64), 0.75);
-    const onSecondary = hslToHex((hue + 38) % 360, clamp(chroma * 0.72, 0.36, 0.64), 0.14);
-    const canvas = hslToHex(hue, 0.16, 0.068);
-    const panel = hslToHex(hue, 0.17, 0.102);
-    const panelHi = hslToHex(hue, 0.18, 0.14);
-    const line = hslToHex(hue, 0.16, 0.175);
-    const lineHi = hslToHex(hue, 0.17, 0.245);
-    const ink = hslToHex(hue, 0.14, 0.94);
-    const inkSoft = hslToHex(hue, 0.12, 0.67);
-    const inkFaint = hslToHex(hue, 0.1, 0.5);
-    const ctaHover = hslToHex(hue, clamp(chroma, 0.52, 0.78), 0.8);
+    const primary = hslToHex(hue, clamp(chroma, 0.52, 0.78), 0.75);
+    const onPrimary = hslToHex(hue, clamp(chroma, 0.5, 0.78), 0.13);
+    const primaryContainer = hslToHex(hue, clamp(chroma * 0.78, 0.38, 0.66), 0.22);
+    const onPrimaryContainer = hslToHex(hue, clamp(chroma, 0.55, 0.85), 0.88);
+    const secondary = hslToHex(secHue, clamp(chroma * 0.7, 0.36, 0.62), 0.76);
+    const onSecondary = hslToHex(secHue, clamp(chroma * 0.7, 0.36, 0.62), 0.14);
+    const secondaryContainer = hslToHex(secHue, clamp(chroma * 0.52, 0.26, 0.48), 0.22);
+    const onSecondaryContainer = hslToHex(secHue, clamp(chroma * 0.72, 0.4, 0.68), 0.88);
+
+    const canvas = hslToHex(hue, 0.18, 0.068);
+    const surfaceLow = hslToHex(hue, 0.18, 0.095);
+    const panel = hslToHex(hue, 0.19, 0.122);
+    const panelHi = hslToHex(hue, 0.19, 0.158);
+    const surfaceHighest = hslToHex(hue, 0.2, 0.2);
+
+    const ink = hslToHex(hue, 0.15, 0.93);
+    const inkSoft = hslToHex(hue, 0.13, 0.7);
+    const inkFaint = hslToHex(hue, 0.11, 0.52);
+    const ctaHover = hslToHex(hue, clamp(chroma, 0.52, 0.78), 0.82);
 
     return {
       mode: "dark",
       canvas,
+      surfaceLow,
       panel,
       panelHi,
-      line,
-      lineHi,
+      surfaceHighest,
+      line: hexToRgba(inkSoft, 0.16),
+      lineHi: hexToRgba(inkSoft, 0.3),
       ink,
       inkSoft,
       inkFaint,
       primary,
       onPrimary,
+      primaryContainer,
+      onPrimaryContainer,
       primarySoft: hexToRgba(primary, 0.14),
       secondary,
       onSecondary,
-      headerBg: hexToRgba(canvas, 0.88),
+      secondaryContainer,
+      onSecondaryContainer,
+      headerBg: hexToRgba(canvas, 0.84),
       ctaBg: primary,
       ctaFg: onPrimary,
       ctaHover,
-      ok: "#4ade80",
-      err: "#f05252",
+      ok: "#5ee18a",
+      err: "#ff7b7b",
       glassHeader: hexToRgba(canvas, 0.62),
       glassPanel: hexToRgba(panelHi, 0.54),
-      glassPanelHi: hexToRgba(panelHi, 0.72),
+      glassPanelHi: hexToRgba(panelHi, 0.74),
       glassBorder: "rgba(255, 255, 255, 0.14)",
       glassHighlight: "rgba(255, 255, 255, 0.18)",
-      glassShadow: "0 14px 36px rgba(0, 0, 0, 0.36)",
+      glassShadow: "0 16px 40px rgba(0, 0, 0, 0.36)",
       ambientOne: hexToRgba(primary, 0.19),
       ambientTwo: hexToRgba(secondary, 0.14),
     };
   }
 
   // Material Design 3 Light Dynamic Tonal Palette
-  const primary = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.37);
+  const primary = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.35);
   const onPrimary = "#ffffff";
-  const secondary = hslToHex((hue + 38) % 360, clamp(chroma * 0.68, 0.34, 0.6), 0.41);
+  const primaryContainer = hslToHex(hue, clamp(chroma * 0.76, 0.38, 0.68), 0.86);
+  const onPrimaryContainer = hslToHex(hue, clamp(chroma, 0.5, 0.78), 0.16);
+  const secondary = hslToHex(secHue, clamp(chroma * 0.64, 0.34, 0.58), 0.38);
   const onSecondary = "#ffffff";
-  const canvas = hslToHex(hue, 0.22, 0.975);
-  const panel = hslToHex(hue, 0.2, 0.94);
-  const panelHi = hslToHex(hue, 0.2, 0.895);
-  const line = hslToHex(hue, 0.17, 0.85);
-  const lineHi = hslToHex(hue, 0.17, 0.75);
-  const ink = hslToHex(hue, 0.2, 0.12);
-  const inkSoft = hslToHex(hue, 0.13, 0.34);
-  const inkFaint = hslToHex(hue, 0.11, 0.47);
-  const ctaHover = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.31);
+  const secondaryContainer = hslToHex(secHue, clamp(chroma * 0.6, 0.3, 0.54), 0.87);
+  const onSecondaryContainer = hslToHex(secHue, clamp(chroma * 0.65, 0.34, 0.58), 0.18);
+
+  const canvas = hslToHex(hue, 0.22, 0.978);
+  const surfaceLow = hslToHex(hue, 0.24, 0.952);
+  const panel = hslToHex(hue, 0.25, 0.928);
+  const panelHi = hslToHex(hue, 0.24, 0.892);
+  const surfaceHighest = hslToHex(hue, 0.23, 0.855);
+
+  const ink = hslToHex(hue, 0.22, 0.12);
+  const inkSoft = hslToHex(hue, 0.14, 0.34);
+  const inkFaint = hslToHex(hue, 0.11, 0.48);
+  const ctaHover = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.29);
 
   return {
     mode: "light",
     canvas,
+    surfaceLow,
     panel,
     panelHi,
-    line,
-    lineHi,
+    surfaceHighest,
+    line: hexToRgba(inkSoft, 0.16),
+    lineHi: hexToRgba(inkSoft, 0.3),
     ink,
     inkSoft,
     inkFaint,
     primary,
     onPrimary,
+    primaryContainer,
+    onPrimaryContainer,
     primarySoft: hexToRgba(primary, 0.12),
     secondary,
     onSecondary,
-    headerBg: hexToRgba(canvas, 0.88),
+    secondaryContainer,
+    onSecondaryContainer,
+    headerBg: hexToRgba(canvas, 0.86),
     ctaBg: primary,
     ctaFg: onPrimary,
     ctaHover,
@@ -303,19 +343,14 @@ export function buildMaterialYouTokens(
     glassHeader: "rgba(255, 255, 255, 0.66)",
     glassPanel: "rgba(255, 255, 255, 0.62)",
     glassPanelHi: "rgba(255, 255, 255, 0.78)",
-    glassBorder: "rgba(255, 255, 255, 0.76)",
+    glassBorder: "rgba(255, 255, 255, 0.78)",
     glassHighlight: "rgba(255, 255, 255, 0.94)",
-    glassShadow: "0 12px 32px rgba(15, 23, 42, 0.08)",
+    glassShadow: "0 14px 36px rgba(15, 23, 42, 0.08)",
     ambientOne: hexToRgba(primary, 0.15),
     ambientTwo: hexToRgba(secondary, 0.12),
   };
 }
 
-/**
- * Reads the browser/OS CSS System Color `AccentColor`.
- * On Android 12+ Chrome, `AccentColor` exposes the user's Material You dynamic wallpaper color.
- * On Windows/macOS/Linux, it reflects the OS accent color when supported.
- */
 export function detectBrowserAccentHex(): string | null {
   if (typeof window === "undefined" || typeof document === "undefined") return null;
   try {
@@ -336,7 +371,6 @@ export function detectBrowserAccentHex(): string | null {
     const alpha = match[4] !== undefined ? Number(match[4]) : 1;
     if (alpha < 0.5) return null;
 
-    // Ignore neutral gray/black/white fallbacks when the OS has no chromatic accent
     const [, sat, lum] = rgbToHsl(r, g, b);
     if (sat < 0.08 || lum < 0.06 || lum > 0.94) return null;
 
@@ -349,16 +383,23 @@ export function detectBrowserAccentHex(): string | null {
 export function tokensToCssVars(tokens: MaterialYouTokens): Record<string, string> {
   return {
     "--pp-canvas": tokens.canvas,
+    "--pp-surface-low": tokens.surfaceLow,
     "--pp-panel": tokens.panel,
     "--pp-panel-hi": tokens.panelHi,
+    "--pp-surface-highest": tokens.surfaceHighest,
     "--pp-line": tokens.line,
     "--pp-line-hi": tokens.lineHi,
     "--pp-ink": tokens.ink,
     "--pp-ink-soft": tokens.inkSoft,
     "--pp-ink-faint": tokens.inkFaint,
     "--pp-teal": tokens.primary,
+    "--pp-on-teal": tokens.onPrimary,
+    "--pp-primary-container": tokens.primaryContainer,
+    "--pp-on-primary-container": tokens.onPrimaryContainer,
     "--pp-teal-soft": tokens.primarySoft,
     "--pp-gold": tokens.secondary,
+    "--pp-secondary-container": tokens.secondaryContainer,
+    "--pp-on-secondary-container": tokens.onSecondaryContainer,
     "--pp-header-bg": tokens.headerBg,
     "--pp-cta-bg": tokens.ctaBg,
     "--pp-cta-fg": tokens.ctaFg,

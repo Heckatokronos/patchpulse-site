@@ -52,14 +52,12 @@ export function ThemeSwitcher() {
         aria-label={t.theme.buttonAria}
         aria-expanded={open ? "true" : undefined}
         sx={{
-          width: 32,
-          height: 32,
-          borderRadius: "8px",
-          border: "1px solid var(--pp-line-hi)",
-          bgcolor: "transparent",
+          width: 34,
+          height: 34,
+          borderRadius: "999px",
+          bgcolor: "var(--pp-panel)",
           "&:hover": {
-            borderColor: "primary.main",
-            bgcolor: "var(--pp-panel)",
+            bgcolor: "var(--pp-primary-container)",
           },
         }}
       >
@@ -99,7 +97,16 @@ export function ThemeSwitcher() {
         <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
           {t.theme.surfaceLabel}
         </Typography>
-        <Stack direction="row" spacing={0.75} sx={{ mb: prefs.surface === "auto" ? 0.75 : 1.5 }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            p: "4px",
+            borderRadius: "999px",
+            bgcolor: "var(--pp-surface-low)",
+            mb: prefs.surface === "auto" ? 0.75 : 1.5,
+          }}
+        >
           {surfaces.map((s) => {
             const active = prefs.surface === s.key;
             return (
@@ -107,15 +114,18 @@ export function ThemeSwitcher() {
                 key={s.key}
                 size="small"
                 fullWidth
-                variant={active ? "contained" : "outlined"}
+                variant="text"
                 onClick={() => setSurface(s.key)}
                 sx={{
-                  py: 0.45,
+                  py: 0.5,
                   px: 1,
                   fontSize: "0.75rem",
                   ...(active
-                    ? { bgcolor: "primary.main", color: "primary.contrastText" }
-                    : { borderColor: "var(--pp-line-hi)", color: "text.secondary" }),
+                    ? {
+                        bgcolor: "var(--pp-primary-container)",
+                        color: "var(--pp-on-primary-container)",
+                      }
+                    : { color: "text.secondary" }),
                 }}
               >
                 {s.label}
@@ -136,7 +146,16 @@ export function ThemeSwitcher() {
         <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
           {t.theme.modeLabel}
         </Typography>
-        <Stack direction="row" spacing={0.75} sx={{ mb: 1.5 }}>
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{
+            p: "4px",
+            borderRadius: "999px",
+            bgcolor: "var(--pp-surface-low)",
+            mb: 1.5,
+          }}
+        >
           {modes.map((m) => {
             const active = prefs.mode === m.key;
             return (
@@ -144,15 +163,18 @@ export function ThemeSwitcher() {
                 key={m.key}
                 size="small"
                 fullWidth
-                variant={active ? "contained" : "outlined"}
+                variant="text"
                 onClick={() => setMode(m.key)}
                 sx={{
-                  py: 0.45,
+                  py: 0.5,
                   px: 1,
                   fontSize: "0.75rem",
                   ...(active
-                    ? { bgcolor: "primary.main", color: "primary.contrastText" }
-                    : { borderColor: "var(--pp-line-hi)", color: "text.secondary" }),
+                    ? {
+                        bgcolor: "var(--pp-primary-container)",
+                        color: "var(--pp-on-primary-container)",
+                      }
+                    : { color: "text.secondary" }),
                 }}
               >
                 {m.label}

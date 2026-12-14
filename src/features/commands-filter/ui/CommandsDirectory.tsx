@@ -41,16 +41,19 @@ export function CommandsDirectory() {
           scrollButtons={false}
           aria-label={t.commands.filterAria}
           sx={{
-            "& .MuiTabs-flexContainer": { gap: 0.75 },
+            bgcolor: "var(--pp-surface-low)",
+            p: "4px",
+            borderRadius: "999px",
+            "& .MuiTabs-flexContainer": { gap: 0.5 },
             "& .MuiTab-root": {
-              border: "1px solid var(--pp-line)",
-              px: 1.5,
-              py: 0.6,
-              fontSize: "0.8rem",
+              border: "none",
+              px: 1.75,
+              py: 0.65,
+              fontSize: "0.82rem",
+              borderRadius: "999px",
               "&.Mui-selected": {
-                bgcolor: "var(--pp-panel-hi)",
-                borderColor: "var(--pp-line-hi)",
-                color: "text.primary",
+                bgcolor: "var(--pp-primary-container)",
+                color: "var(--pp-on-primary-container)",
               },
             },
           }}

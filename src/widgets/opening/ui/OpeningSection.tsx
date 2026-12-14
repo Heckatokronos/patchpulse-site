@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import { formatUptime, type PublicOverview } from "@/entities/bot";
 import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
@@ -26,11 +28,14 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
       <section className="opening">
         <div className="wrap opening-grid">
           <div>
-            <div className="opening-tag">
-              {isLive
-                ? `${t.opening.tagLivePrefix} ${formatUptime(overview.bot.uptime_secs, locale)}`
-                : t.opening.tagDemo}
-            </div>
+            <Box className="opening-pill">
+              <span className={`opening-pill-dot${isLive ? " is-live" : ""}`} aria-hidden="true" />
+              <span>
+                {isLive
+                  ? `${t.opening.tagLivePrefix} ${formatUptime(overview.bot.uptime_secs, locale)}`
+                  : t.opening.tagDemo}
+              </span>
+            </Box>
             <h1>{t.opening.h1}</h1>
             <p className="opening-copy">{t.opening.copy}</p>
             <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 3.5, flexWrap: "wrap" }}>
@@ -39,28 +44,31 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
                 href={DISCORD_INVITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                startIcon={<DiscordIcon size={15} />}
+                startIcon={<DiscordIcon size={16} />}
                 sx={{
                   bgcolor: "var(--pp-cta-bg)",
                   color: "var(--pp-cta-fg)",
-                  px: 2,
-                  py: 1,
-                  fontSize: "0.88rem",
+                  px: 2.75,
+                  py: 1.25,
+                  fontSize: "0.9rem",
                   "&:hover": { bgcolor: "var(--pp-cta-hover)" },
                 }}
               >
                 {t.opening.addDiscord}
               </Button>
               <Button
-                variant="outlined"
+                variant="contained"
                 href="#commands"
                 sx={{
-                  borderColor: "var(--pp-line-hi)",
+                  bgcolor: "var(--pp-panel-hi)",
                   color: "text.primary",
-                  px: 2,
-                  py: 1,
-                  fontSize: "0.88rem",
-                  "&:hover": { borderColor: "primary.main", bgcolor: "var(--pp-panel)" },
+                  px: 2.5,
+                  py: 1.25,
+                  fontSize: "0.9rem",
+                  "&:hover": {
+                    bgcolor: "var(--pp-primary-container)",
+                    color: "var(--pp-on-primary-container)",
+                  },
                 }}
               >
                 {t.opening.commandsBtn}
@@ -87,7 +95,7 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
 
       <div className="wrap">
         <div className="facts-row">
-          <div className="fact-item">
+          <Paper className="fact-item" sx={{ bgcolor: "var(--pp-surface-low)" }}>
             <div className="fact-num">
               {isLive
                 ? formatUptime(overview.bot.uptime_secs, locale)
@@ -96,16 +104,16 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
             <div className="fact-cap">
               {isLive ? t.opening.factUptimeLiveCap : t.opening.factUptimeDemoCap}
             </div>
-          </div>
-          <div className="fact-item">
+          </Paper>
+          <Paper className="fact-item" sx={{ bgcolor: "var(--pp-surface-low)" }}>
             <div className="fact-num">
               {isLive ? `${overview.bot.guilds_count}` : t.opening.factGuildsDemo}
             </div>
             <div className="fact-cap">
               {isLive ? t.opening.factGuildsLiveCap : t.opening.factGuildsDemoCap}
             </div>
-          </div>
-          <div className="fact-item">
+          </Paper>
+          <Paper className="fact-item" sx={{ bgcolor: "var(--pp-surface-low)" }}>
             <div className="fact-num">
               {isLive
                 ? sourcesOk
@@ -118,11 +126,11 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
                 ? `${t.opening.factCyclesPrefix} ${overview.bot.poll_cycles}`
                 : t.opening.factCommandsDemoCap}
             </div>
-          </div>
-          <div className="fact-item">
+          </Paper>
+          <Paper className="fact-item" sx={{ bgcolor: "var(--pp-surface-low)" }}>
             <div className="fact-num">{t.opening.factNoLogsTitle}</div>
             <div className="fact-cap">{t.opening.factNoLogsCap}</div>
-          </div>
+          </Paper>
         </div>
       </div>
     </>

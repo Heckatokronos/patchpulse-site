@@ -131,9 +131,13 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
   const safeArticleHref = activeArticle ? safeHttpUrl(activeArticle.url) : null;
   const safeArticleImg = activeArticle ? safeImageUrl(activeArticle.image_url) : null;
   const modalArticleHref = modalArticle ? safeHttpUrl(modalArticle.url) : null;
+  const isPreviewClamped =
+    activeArticle !== null &&
+    (activeArticle.description.length > 260 || activeArticle.description.split("\n").length > 7);
   const hasMoreDetails =
     activeArticle !== null &&
-    activeArticle.full_description.length > activeArticle.description.length + 40;
+    (isPreviewClamped ||
+      activeArticle.full_description.length > activeArticle.description.length + 40);
 
   return (
     <>
@@ -142,8 +146,7 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
         className="chat-window"
         sx={{
           bgcolor: "var(--pp-chat-bg)",
-          border: "1px solid var(--pp-line-hi)",
-          borderRadius: "12px",
+          borderRadius: "24px",
           color: "#edf0f5",
         }}
       >
@@ -253,8 +256,8 @@ export function DiscordPreview({ initialOverview }: DiscordPreviewProps) {
                     <div className="dc-title">{activeArticle.title}</div>
                   </div>
                   <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
-                  <div className="dc-scroll-preview">
-                    <SafeMarkdown text={activeArticle.description} maxLines={14} />
+                  <div className={`dc-scroll-preview${isPreviewClamped ? " is-clamped" : ""}`}>
+                    <SafeMarkdown text={activeArticle.description} maxLines={9} />
                   </div>
                   {hasMoreDetails && <div className="dc-sub">{t.preview.truncatedHint}</div>}
                   <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />

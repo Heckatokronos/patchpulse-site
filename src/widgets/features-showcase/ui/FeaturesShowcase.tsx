@@ -30,7 +30,6 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
             className="spotlight-block"
             sx={{
               bgcolor: "background.paper",
-              border: "1px solid var(--pp-line)",
               borderRadius: "var(--pp-corner)",
             }}
           >
@@ -84,8 +83,7 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
               component="article"
               className="clash-block"
               sx={{
-                bgcolor: "var(--pp-canvas)",
-                border: "1px solid var(--pp-line)",
+                bgcolor: "var(--pp-surface-low)",
                 borderRadius: "var(--pp-corner)",
               }}
             >
@@ -120,7 +118,6 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
               className="utility-column"
               sx={{
                 bgcolor: "background.paper",
-                border: "1px solid var(--pp-line)",
                 borderRadius: "var(--pp-corner)",
               }}
             >

@@ -11,22 +11,21 @@ export function LocaleSwitcher() {
   return (
     <Button
       size="small"
-      variant="outlined"
+      variant="text"
       onClick={() => setLocale(next)}
       aria-label={locale === "ru" ? "Switch language to English" : "Переключить язык на русский"}
       sx={{
         minWidth: 40,
-        px: 1,
-        py: 0.55,
+        height: 34,
+        px: 1.25,
         fontFamily: "var(--pp-font-mono), monospace",
         fontSize: "0.74rem",
         fontWeight: 600,
-        borderColor: "var(--pp-line-hi)",
+        bgcolor: "var(--pp-panel)",
         color: "text.secondary",
         "&:hover": {
-          borderColor: "primary.main",
-          color: "text.primary",
-          bgcolor: "var(--pp-panel)",
+          bgcolor: "var(--pp-primary-container)",
+          color: "var(--pp-on-primary-container)",
         },
       }}
     >

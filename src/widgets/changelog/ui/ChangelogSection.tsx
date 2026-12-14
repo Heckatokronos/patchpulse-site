@@ -26,7 +26,6 @@ export function ChangelogSection() {
           className="latest-note"
           sx={{
             bgcolor: "background.paper",
-            border: "1px solid var(--pp-line)",
             borderRadius: "var(--pp-corner)",
           }}
         >

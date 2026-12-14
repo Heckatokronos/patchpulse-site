@@ -27,7 +27,6 @@ export function TtsVoiceLab() {
       className="tts-lab-paper"
       sx={{
         bgcolor: "background.paper",
-        border: "1px solid var(--pp-line)",
         borderRadius: "var(--pp-corner)",
         overflow: "hidden",
       }}
@@ -47,28 +46,34 @@ export function TtsVoiceLab() {
               return (
                 <Button
                   key={opt.key}
-                  variant="outlined"
+                  variant="text"
                   onClick={() => setVoice(opt.key)}
                   sx={{
                     justifyContent: "flex-start",
                     textAlign: "left",
                     flexDirection: "column",
                     alignItems: "flex-start",
-                    px: 1.4,
-                    py: 1.1,
-                    borderColor: active ? "primary.main" : "var(--pp-line-hi)",
-                    bgcolor: active ? "var(--pp-teal-soft)" : "var(--pp-canvas)",
-                    color: "text.primary",
+                    borderRadius: "16px",
+                    px: 1.6,
+                    py: 1.25,
+                    bgcolor: active ? "var(--pp-primary-container)" : "var(--pp-surface-low)",
+                    color: active ? "var(--pp-on-primary-container)" : "text.primary",
                     "&:hover": {
-                      borderColor: "primary.main",
-                      bgcolor: active ? "var(--pp-teal-soft)" : "var(--pp-panel-hi)",
+                      bgcolor: active ? "var(--pp-primary-container)" : "var(--pp-panel-hi)",
                     },
                   }}
                 >
-                  <Box component="span" sx={{ fontSize: "0.84rem", fontWeight: 600 }}>
+                  <Box component="span" sx={{ fontSize: "0.86rem", fontWeight: 600 }}>
                     {locale === "ru" ? opt.titleRu : opt.titleEn}
                   </Box>
-                  <Box component="span" sx={{ fontSize: "0.73rem", color: "text.disabled" }}>
+                  <Box
+                    component="span"
+                    sx={{
+                      fontSize: "0.73rem",
+                      color: active ? "var(--pp-on-primary-container)" : "text.disabled",
+                      opacity: active ? 0.85 : 1,
+                    }}
+                  >
                     {locale === "ru" ? opt.subRu : opt.subEn}
                   </Box>
                 </Button>
@@ -87,20 +92,20 @@ export function TtsVoiceLab() {
           onChange={(e) => setInput(e.target.value)}
           sx={{
             "& .MuiOutlinedInput-root": {
-              bgcolor: "var(--pp-canvas)",
-              fontSize: "0.86rem",
-              "& fieldset": { borderColor: "var(--pp-line-hi)" },
+              bgcolor: "var(--pp-surface-low)",
+              borderRadius: "14px",
+              fontSize: "0.88rem",
+              "& fieldset": { borderColor: "var(--pp-line)" },
             },
           }}
         />
 
         <Box
           sx={{
-            p: "11px 13px",
-            borderRadius: "8px",
-            bgcolor: "var(--pp-canvas)",
-            border: "1px solid var(--pp-line)",
-            fontSize: "0.82rem",
+            p: "14px 16px",
+            borderRadius: "16px",
+            bgcolor: "var(--pp-surface-low)",
+            fontSize: "0.84rem",
             color: "text.secondary",
             lineHeight: 1.55,
             wordBreak: "break-word",

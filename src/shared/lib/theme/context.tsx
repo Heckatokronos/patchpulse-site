@@ -114,19 +114,23 @@ export function MaterialYouProvider({
 
   const muiTheme = useMemo(() => {
     const isLiquid = resolvedSurface === "liquid";
-    const glassOverlayStyles = isLiquid
+    const overlayStyles = isLiquid
       ? {
           backgroundColor: tokens.glassPanelHi,
           backdropFilter: "blur(24px) saturate(185%)",
           WebkitBackdropFilter: "blur(24px) saturate(185%)",
           border: `1px solid ${tokens.glassBorder}`,
           boxShadow: `${tokens.glassShadow}, inset 0 1px 0 ${tokens.glassHighlight}`,
-          borderRadius: 20,
+          borderRadius: 28,
         }
       : {
-          backgroundColor: tokens.panel,
-          border: `1px solid ${tokens.lineHi}`,
-          borderRadius: 12,
+          backgroundColor: tokens.panelHi,
+          border: "none",
+          boxShadow:
+            tokens.mode === "dark"
+              ? "0 18px 44px rgba(0, 0, 0, 0.42)"
+              : "0 14px 36px rgba(15, 23, 42, 0.12)",
+          borderRadius: 28,
         };
 
     return createTheme({
@@ -160,14 +164,15 @@ export function MaterialYouProvider({
         divider: tokens.line,
       },
       shape: {
-        borderRadius: isLiquid ? 16 : 10,
+        borderRadius: 20,
       },
       typography: {
         fontFamily:
           'var(--pp-font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
         button: {
           textTransform: "none",
-          fontWeight: 500,
+          fontWeight: 600,
+          letterSpacing: "-0.01em",
         },
       },
       components: {
@@ -180,7 +185,7 @@ export function MaterialYouProvider({
               backgroundColor: tokens.canvas,
               color: tokens.ink,
               overflowX: "clip",
-              transition: "background-color 0.2s ease, color 0.2s ease",
+              transition: "background-color 0.25s cubic-bezier(0.2, 0, 0, 1), color 0.2s ease",
             },
           },
         },
@@ -200,15 +205,17 @@ export function MaterialYouProvider({
           },
           styleOverrides: {
             root: {
-              borderRadius: isLiquid ? 999 : 8,
+              borderRadius: 999,
               whiteSpace: "nowrap",
+              transition:
+                "background-color 0.2s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease, transform 0.15s cubic-bezier(0.2, 0, 0, 1)",
             },
           },
         },
         MuiChip: {
           styleOverrides: {
             root: {
-              borderRadius: isLiquid ? 999 : 6,
+              borderRadius: 999,
               fontWeight: 500,
             },
           },
@@ -216,7 +223,7 @@ export function MaterialYouProvider({
         MuiTabs: {
           styleOverrides: {
             root: {
-              minHeight: 32,
+              minHeight: 36,
             },
             indicator: {
               display: "none",
@@ -226,27 +233,29 @@ export function MaterialYouProvider({
         MuiTab: {
           styleOverrides: {
             root: {
-              minHeight: 30,
+              minHeight: 34,
               minWidth: "auto",
-              padding: "4px 10px",
-              borderRadius: isLiquid ? 999 : 6,
-              fontSize: "0.75rem",
+              padding: "6px 14px",
+              borderRadius: 999,
+              fontSize: "0.78rem",
+              fontWeight: 500,
               color: tokens.inkSoft,
+              transition: "background-color 0.2s cubic-bezier(0.2, 0, 0, 1), color 0.18s ease",
               "&.Mui-selected": {
-                backgroundColor: tokens.panelHi,
-                color: tokens.ink,
+                backgroundColor: tokens.primaryContainer,
+                color: tokens.onPrimaryContainer,
               },
             },
           },
         },
         MuiDialog: {
           styleOverrides: {
-            paper: glassOverlayStyles,
+            paper: overlayStyles,
           },
         },
         MuiPopover: {
           styleOverrides: {
-            paper: glassOverlayStyles,
+            paper: overlayStyles,
           },
         },
         MuiAccordion: {
