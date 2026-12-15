@@ -49,9 +49,6 @@ export interface Dictionary {
     systemDetected: string;
     systemFallback: string;
     customColor: string;
-    altDesignLabel: string;
-    altDesignHint: string;
-    freshDesignLabel: string;
   };
   opening: {
     tagLivePrefix: string;
@@ -252,9 +249,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       systemDetected: "Определён системный цвет:",
       systemFallback: "Браузер не передал акцент - используется PatchPulse Teal",
       customColor: "Свой цвет",
-      altDesignLabel: "★ Постер-дизайн (/hero)",
-      altDesignHint: "Пасхальные альтернативные издания сайта",
-      freshDesignLabel: "✦ Свежий дизайн (/fresh)",
     },
     opening: {
       tagLivePrefix: "Онлайн · аптайм",
@@ -574,9 +568,6 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       systemDetected: "Detected OS accent:",
       systemFallback: "Browser didn't expose an OS accent - using PatchPulse Teal",
       customColor: "Custom color",
-      altDesignLabel: "★ Poster Edition (/hero)",
-      altDesignHint: "Easter-egg alternate site editions",
-      freshDesignLabel: "✦ Fresh Edition (/fresh)",
     },
     opening: {
       tagLivePrefix: "Online · uptime",
