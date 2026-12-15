@@ -422,15 +422,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     changelog: {
       heading: "Журнал обновлений",
       sub: "Что поменялось в последних релизах.",
-      latestDate: "14 дек 2026",
-      latestTag: "Последнее · Локализация",
-      latestTitle: "Выбор языка для каждого сервера (/language) и английская версия",
+      latestDate: "15 дек 2026",
+      latestTag: "Релиз 0.7.0 · Новые игры и рефакторинг",
+      latestTitle: "Dota 2, Overwatch 2, VALORANT, команда /game и обновление архитектуры",
       latestP1:
-        "Теперь бот по умолчанию работает на английском, а любой администратор может переключить свой сервер на русский командой /language или параметром в /setup.",
+        "Добавили новости и патчноуты сразу для трёх новых игр: Dota 2, VALORANT и Overwatch 2 (официальная страница патчей Blizzard вместе со Steam). Привязку игровых каналов вынесли в удобную команду /game, а в /setup остались только общие настройки сервера.",
       latestP2:
-        "При смене языка автоматически переключаются не только ответы бота, но и данные Riot API: лента новостей LoL, переводы статуса серверов и названия чемпионов в /rotation.",
+        "Заодно провели большой внутренний рефакторинг: объединили работу с сетью и источниками, убрали повторные запросы, перевели тексты ошибок на язык сервера и ускорили работу сайта. Поддерживать стабильность и подключать новые игры теперь заметно проще.",
       detailsBtn: "Детали →",
       archive: [
+        {
+          date: "14 дек 2026",
+          cat: "Локализация",
+          title: "Выбор языка для каждого сервера (/language) и английская версия",
+          summary:
+            "Бот по умолчанию работает на английском, а любой администратор может переключить свой сервер на русский командой /language или параметром в /setup.",
+          details:
+            "При смене языка автоматически переключаются ответы бота, ленты новостей, переводы статуса серверов Riot и названия чемпионов в /rotation.",
+        },
         {
           date: "13 дек 2026",
           cat: "Патчноуты",
@@ -742,15 +751,24 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     changelog: {
       heading: "Changelog",
       sub: "What shipped in recent releases.",
-      latestDate: "Dec 14, 2026",
-      latestTag: "Latest · Localization",
-      latestTitle: "Per-server language switching (/language) & English by default",
+      latestDate: "Dec 15, 2026",
+      latestTag: "Release 0.7.0 · New games & refactor",
+      latestTitle: "Dota 2, Overwatch 2, VALORANT, /game command & core refactoring",
       latestP1:
-        "PatchPulse now defaults to English out of the box, while any server admin can switch to Russian anytime via /language or the language option in /setup.",
+        "Added patch notes and news feeds for three more games: Dota 2, VALORANT, and Overwatch 2 (combining official Blizzard patch notes with Steam). Per-game channel binding moved to a dedicated /game command, keeping /setup focused on server-wide options.",
       latestP2:
-        "Switching the language updates not just bot replies, but also Riot API data: League of Legends news feeds, server status translations, and champion names in /rotation.",
+        "We also completed a broad under-the-hood refactor: unified network and feed handling, removed redundant requests, localized error replies per server, and sped up site loading. The bot is cleaner, faster, and ready for future games.",
       detailsBtn: "Details →",
       archive: [
+        {
+          date: "Dec 14, 2026",
+          cat: "Localization",
+          title: "Per-server language switching (/language) & English by default",
+          summary:
+            "PatchPulse defaults to English out of the box, while any server admin can switch to Russian anytime via /language or /setup.",
+          details:
+            "Switching the language updates bot replies, localized news feeds, Riot server status translations, and champion names in /rotation.",
+        },
         {
           date: "Dec 13, 2026",
           cat: "Patch Notes",
