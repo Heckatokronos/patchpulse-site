@@ -266,7 +266,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       factGuildsDemoCap: "Официальные новости",
       factSourcesOk: "Riot & Steam: OK",
       factSourcesFail: "Riot & Steam: сбой",
-      factSourcesDemo: "12 команд",
+      factSourcesDemo: "13 команд",
       factCyclesPrefix: "Проверок обновлений:",
       factCommandsDemoCap: "Команды и озвучка из ЛС",
       factNoLogsTitle: "Без истории",
@@ -386,7 +386,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     commands: {
       heading: "Команды",
-      sub: "12 slash-команд в меню Discord и прямая озвучка через личные сообщения.",
+      sub: "13 slash-команд в меню Discord и прямая озвучка через личные сообщения.",
       filterAria: "Фильтр команд по категориям",
       filters: {
         all: "Все",
@@ -402,7 +402,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       descriptions: {
         "/setup":
-          "Привязка каналов LoL, VALORANT, Overwatch 2, Deadlock, CS2 и Dota 2, войса Clash, ролей, фильтра новостей и языка сервера.",
+          "Общие настройки сервера: роли для пингов, доступ к TTS, авто-ветки и язык.",
+        "/game":
+          "Привязка каналов новостей по играм (/game lol, valorant, overwatch, deadlock, cs2, dota2, list) и войса Clash.",
         "/language":
           "Переключение языка бота и данных Riot API (English / Русский) для конкретного сервера.",
         "/news": "Ручная проверка или перевыгрузка последних новостей по выбранной игре.",
@@ -585,7 +587,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       factGuildsDemoCap: "Official game feeds",
       factSourcesOk: "Riot & Steam: OK",
       factSourcesFail: "Riot & Steam: issue",
-      factSourcesDemo: "12 commands",
+      factSourcesDemo: "13 commands",
       factCyclesPrefix: "Update checks:",
       factCommandsDemoCap: "Slash commands & DM voice",
       factNoLogsTitle: "No history",
@@ -704,7 +706,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     commands: {
       heading: "Commands",
-      sub: "12 slash commands in Discord plus direct voice playback through DMs.",
+      sub: "13 slash commands in Discord plus direct voice playback through DMs.",
       filterAria: "Filter commands by category",
       filters: {
         all: "All",
@@ -720,7 +722,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       descriptions: {
         "/setup":
-          "Bind channels for LoL, VALORANT, Overwatch 2, Deadlock, CS2, Dota 2, Clash voice, roles, news filter, and server language.",
+          "Server-wide settings: ping roles, TTS access role, auto-threads, and server language.",
+        "/game":
+          "Bind or unbind news channels per game (/game lol, valorant, overwatch, deadlock, cs2, dota2, list) and Clash voice.",
         "/language":
           "Switch bot language and Riot API locale (English / Russian) per Discord server.",
         "/news": "Manually poll or repost the latest updates for a specific game.",

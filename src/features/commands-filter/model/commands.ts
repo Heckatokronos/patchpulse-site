@@ -17,6 +17,7 @@ export const COMMAND_FILTER_KEYS: readonly CommandCategory[] = [
 
 export const BOT_COMMANDS: readonly BotCommand[] = [
   { name: "/setup", cat: "admin", roleKey: "admin" },
+  { name: "/game", cat: "admin", roleKey: "admin" },
   { name: "/language", cat: "admin", roleKey: "admin" },
   { name: "/news", cat: "admin", roleKey: "admin" },
   { name: "/health", cat: "admin", roleKey: "admin" },
