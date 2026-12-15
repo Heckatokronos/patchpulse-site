@@ -142,7 +142,7 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
     source: "live",
     fetched_at_unix: Math.floor(Date.now() / 1000),
     bot: {
-      version: clampString(botRec.version, 24, "0.6.0"),
+      version: clampString(botRec.version, 24, "0.7.0"),
       uptime_secs: clampInt(botRec.uptime_secs, 0, 1_000_000_000, 0),
       guilds_count: clampInt(botRec.guilds_count, 0, 1_000_000, 0),
       poll_cycles: clampInt(botRec.poll_cycles, 0, 1_000_000_000, 0),
@@ -186,7 +186,7 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
     source: "fallback",
     fetched_at_unix: now,
     bot: {
-      version: "0.6.0",
+      version: "0.7.0",
       uptime_secs: 0,
       guilds_count: 2,
       poll_cycles: 0,

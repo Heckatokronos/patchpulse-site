@@ -1,4 +1,4 @@
-# PatchPulse Site (Next.js 16 SSR · Material UI v9 · FSD · Docker)
+# PatchPulse Site `v0.7.0` (Next.js 16 SSR · Material UI v9 · FSD · Docker)
 
 **English** | [Русский](README.ru.md)
 
@@ -11,17 +11,18 @@ Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, 
 ---
 
 ## Features
-- **Live Read-Only Bot Preview:** streams real-time LoL / Deadlock / CS2 patch notes, League of Legends server status, free champion rotations, Clash schedules, and bot uptime from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with graceful demo fallback.
-- **Interactive Sandboxes:** try `/clash_lfg` role claiming and the TTS text-normalization / auto-language voice lab right in the browser.
-- **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`), localized Discord previews, and localized Riot API data.
+- **Live Read-Only Bot Preview (6 Games):** streams real-time patch notes for **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2**, and **Dota 2**, plus League of Legends server status, free champion rotations, Clash schedules, and bot uptime from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with graceful demo fallback.
+- **Interactive Sandboxes & Real Voice Audition:** try `/clash_lfg` 5-role claiming, filter all 13 slash commands (including `/game` and `/setup`), and listen to real cached neural TTS samples for all 4 bot voices (`Dmitry`, `Svetlana`, `Christopher`, `Jenny`) via `/api/tts-sample` (supports HTTP `Range` / `206 Partial Content`).
+- **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`), localized Discord previews, and localized Riot / Blizzard feeds.
 - **Android Material You & iOS Liquid Glass Theming:** automatically selects **Liquid Glass** on iPhone / iPad / Apple Safari (GPU-safe top-level `backdrop-filter` glass + specular highlights + `prefers-reduced-transparency` fallback) and **Material You** on Android / desktop (reads OS `AccentColor` + `prefers-color-scheme` to build Material Design 3 tonal palettes), with manual `Auto / Material / Liquid` + `Auto / Dark / Light` + presets + custom seed picker in the header.
+- **Fast SSR & Microcaching:** Stale-While-Revalidate (60s) server cache in `overview.ts`, bounded in-memory MUI theme caching across SSR renders, `React.cache()` request deduplication, `optimizePackageImports` for MUI, lazy image loading with local fallback, and ready-to-use Nginx 30s SSR microcaching (`proxy_cache_background_update on`).
 
 ---
 
 ## Architecture (Feature-Sliced Design)
 ```text
 src/
-├── app/                     # Next.js App Router (layout, page, globals.css, providers, /api/live)
+├── app/                     # Next.js App Router (layout, page, globals.css, providers, /api/live, /api/tts-sample)
 ├── views/home/              # Home page composition
 ├── widgets/                 # Self-contained sections (header, opening, discord-preview, features-showcase, tts-section, commands-section, changelog, install-section, footer)
 ├── features/                # Interactive flows (clash-lfg, tts-playground, commands-filter, invite-copy, legal-modal, locale-switcher, theme-switcher)
@@ -36,10 +37,10 @@ src/
 - **Hardened Docker Container:**
   - `output: "standalone"` + `images: { unoptimized: true }` (no `sharp` CPU spikes or `.next/cache/images` growth);
   - listens strictly on `127.0.0.1:3000/tcp` behind Nginx (`443/TCP`), leaving `443/UDP` and public interfaces untouched;
-  - strict resource caps: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "0.50"`, `pids_limit: 128`;
-  - non-root (`nextjs:1001`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`).
-- **Zero XSS / Injections:** `SafeMarkdown` renders patch notes strictly as React nodes without `dangerouslySetInnerHTML`; URLs are validated for `http:`/`https:`; remote cover images are restricted to Riot and Steam CDN allowlists.
-- **Abuse Protection:** per-locale 30s server cache + in-flight request deduplication + per-IP rate limiting on `/api/live` + strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`).
+  - strict resource caps: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "1.00"`, `pids_limit: 128`;
+  - non-root (`nextjs:1001`), `read_only: true`, `tmpfs` for `/tmp` and `/app/.next/cache`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`).
+- **Zero XSS / Injections:** `SafeMarkdown` renders patch notes strictly as React nodes without `dangerouslySetInnerHTML`; URLs are validated for `http:`/`https:`; remote cover images are restricted to Riot, Steam, and Blizzard CDN allowlists (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`).
+- **Abuse & Content Protection:** per-locale 60s SWR server cache + in-flight deduplication + per-IP rate limiting on `/api/live` & `/api/tts-sample` + strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) + client-side copy/selection guard.
 
 ---
 
@@ -63,7 +64,7 @@ mkdir -p /opt/patchpulse-site
 cat <<EOF > /opt/patchpulse-site/.env
 BOT_API_URL=http://127.0.0.1:8766
 BOT_API_TOKEN=$TOKEN
-BOT_CACHE_TTL_SECS=30
+BOT_CACHE_TTL_SECS=60
 EOF
 chmod 600 /opt/patchpulse-site/.env
 
@@ -82,7 +83,7 @@ chmod +x /opt/patchpulse-site/update.sh
 /opt/patchpulse-site/update.sh
 ```
 
-Configure Nginx using [`deploy/nginx-slatejournal.conf`](deploy/nginx-slatejournal.conf) (proxies `443/TCP` to `http://127.0.0.1:3000` without touching `443/UDP`), verify with `nginx -t`, and run `systemctl reload nginx`.
+Configure Nginx using [`deploy/nginx-slatejournal.conf`](deploy/nginx-slatejournal.conf) (proxies `443/TCP` to `http://127.0.0.1:3000` with optional 30s SSR microcaching, without touching `443/UDP`), verify with `nginx -t`, and run `systemctl reload nginx`.
 
 ### Subsequent Updates
 After pushing to `main` and waiting for the green GitHub Actions build:
