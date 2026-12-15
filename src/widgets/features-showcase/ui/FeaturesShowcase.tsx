@@ -63,6 +63,8 @@ export function FeaturesShowcase() {
               <img
                 src="/assets/patch-cover.svg"
                 alt={t.features.spotlightImgAlt}
+                width={800}
+                height={320}
                 loading="lazy"
                 decoding="async"
               />

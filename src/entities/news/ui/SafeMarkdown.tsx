@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { safeHttpUrl } from "@/shared";
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
@@ -45,15 +45,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   return nodes;
 }
 
-interface SafeMarkdownProps {
-  text: string;
-  maxLines?: number;
-}
-
-/**
- * Рендерит текст патчноутов строго через React-узлы (без HTML-инъекций и XSS).
- */
-export function SafeMarkdown({ text, maxLines = 80 }: SafeMarkdownProps) {
+function parseMarkdownBlocks(text: string, maxLines: number): React.ReactNode[] {
   const rawLines = text.split(/\r?\n/).slice(0, maxLines);
   const blocks: React.ReactNode[] = [];
   let listItems: { text: string; nested: boolean }[] = [];
@@ -129,6 +121,21 @@ export function SafeMarkdown({ text, maxLines = 80 }: SafeMarkdownProps) {
   }
 
   flushList();
-
-  return <div className="dc-text">{blocks}</div>;
+  return blocks;
 }
+
+interface SafeMarkdownProps {
+  text: string;
+  maxLines?: number;
+}
+
+/**
+ * Рендерит текст патчноутов строго через React-узлы (без HTML-инъекций и XSS).
+ */
+export const SafeMarkdown = React.memo(function SafeMarkdown({
+  text,
+  maxLines = 80,
+}: SafeMarkdownProps) {
+  const blocks = useMemo(() => parseMarkdownBlocks(text, maxLines), [text, maxLines]);
+  return <div className="dc-text">{blocks}</div>;
+});

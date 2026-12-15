@@ -34,7 +34,7 @@ export function SiteHeader() {
       >
         <a href="#top" className="brand">
           <span className="brand-logo">
-            <img src="/assets/logo.svg" alt="PatchPulse" />
+            <img src="/assets/logo.svg" alt="PatchPulse" width={28} height={28} decoding="async" />
           </span>
           <span>PatchPulse</span>
           <span className="ver-label">{version}</span>

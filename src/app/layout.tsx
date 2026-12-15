@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Onest } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { DICTIONARIES } from "@/shared/lib/i18n";
+import { DICTIONARIES } from "@/shared/lib/i18n/dictionary";
 import { detectServerLocale } from "@/shared/lib/i18n/server";
 import {
   buildMaterialYouTokens,
@@ -24,6 +24,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--pp-font-mono",
   display: "swap",
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AppRouterCacheProvider options={{ key: "pp" }}>
           <ThemeRegistry
             initialLocale={initialLocale}
+            initialDictionary={DICTIONARIES[initialLocale]}
             initialThemePrefs={initialThemePrefs}
             initialPlatformSurface={platformSurface}
           >

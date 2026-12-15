@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { LocaleProvider, type Locale } from "@/shared/lib/i18n";
+import { LocaleProvider, type Dictionary, type Locale } from "@/shared/lib/i18n";
 import {
   MaterialYouProvider,
   type ResolvedThemeSurface,
@@ -10,6 +10,7 @@ import {
 
 interface ThemeRegistryProps {
   initialLocale: Locale;
+  initialDictionary: Dictionary;
   initialThemePrefs: ThemePrefs;
   initialPlatformSurface: ResolvedThemeSurface;
   children: React.ReactNode;
@@ -59,12 +60,13 @@ function CopySelectionGuard() {
 
 export function ThemeRegistry({
   initialLocale,
+  initialDictionary,
   initialThemePrefs,
   initialPlatformSurface,
   children,
 }: ThemeRegistryProps) {
   return (
-    <LocaleProvider initialLocale={initialLocale}>
+    <LocaleProvider initialLocale={initialLocale} initialDictionary={initialDictionary}>
       <MaterialYouProvider
         initialPrefs={initialThemePrefs}
         initialPlatformSurface={initialPlatformSurface}

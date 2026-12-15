@@ -11,18 +11,25 @@ import { dcBtnSx, dcCardSx, dcDividerSx } from "../styles";
 
 export function StatusPreviewTab() {
   const { locale, t } = useLocale();
-  const { overview, refreshing, refresh } = useOverview();
+  const { overview, refresh } = useOverview();
+  const [refreshing, setRefreshing] = useState(false);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
 
   async function handleRefresh() {
+    if (refreshing) return;
+    setRefreshing(true);
     setRefreshNote(null);
-    const result = await refresh();
-    if (result === "rate_limited") {
-      setRefreshNote(t.preview.statusRateLimited);
-    } else if (result === "error") {
-      setRefreshNote(t.preview.statusFetchError);
-    } else if (result === "network") {
-      setRefreshNote(t.preview.statusNetworkError);
+    try {
+      const result = await refresh();
+      if (result === "rate_limited") {
+        setRefreshNote(t.preview.statusRateLimited);
+      } else if (result === "error") {
+        setRefreshNote(t.preview.statusFetchError);
+      } else if (result === "network") {
+        setRefreshNote(t.preview.statusNetworkError);
+      }
+    } finally {
+      setRefreshing(false);
     }
   }
 

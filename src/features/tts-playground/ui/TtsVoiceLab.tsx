@@ -110,7 +110,14 @@ export function TtsVoiceLab() {
       }}
     >
       <Box className="tts-wave">
-        <img src="/assets/banner.svg" alt={t.tts.waveAlt} loading="lazy" decoding="async" />
+        <img
+          src="/assets/banner.svg"
+          alt={t.tts.waveAlt}
+          width={1200}
+          height={420}
+          loading="lazy"
+          decoding="async"
+        />
       </Box>
 
       <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2.25 }}>

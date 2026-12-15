@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Tab from "@mui/material/Tab";
@@ -12,7 +12,10 @@ import { BOT_COMMANDS, COMMAND_FILTER_KEYS, type CommandCategory } from "../mode
 export function CommandsDirectory() {
   const { t } = useLocale();
   const [cat, setCat] = useState<CommandCategory>("all");
-  const visible = cat === "all" ? BOT_COMMANDS : BOT_COMMANDS.filter((c) => c.cat === cat);
+  const visible = useMemo(
+    () => (cat === "all" ? BOT_COMMANDS : BOT_COMMANDS.filter((c) => c.cat === cat)),
+    [cat],
+  );
 
   return (
     <>

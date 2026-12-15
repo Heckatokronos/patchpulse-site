@@ -1,3 +1,2 @@
-export type { Locale } from "./types";
-export { DICTIONARIES, type ChangelogArchiveEntry, type Dictionary } from "./dictionary";
+export type { ChangelogArchiveEntry, Dictionary, Locale } from "./types";
 export { LocaleProvider, useLocale } from "./context";

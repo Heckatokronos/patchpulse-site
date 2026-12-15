@@ -1,22 +1,28 @@
 "use client";
 
 import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { DISCORD_INVITE_URL, Modal } from "@/shared";
+import { DISCORD_INVITE_URL } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
+
+const LazyModal = dynamic(
+  () => import("@/shared/ui/Modal").then((mod) => mod.Modal),
+  { ssr: false },
+);
+
+const linkSx = {
+  p: 0,
+  minWidth: "auto",
+  fontSize: "0.84rem",
+  color: "text.secondary",
+  "&:hover": { color: "text.primary", bgcolor: "transparent" },
+};
 
 export function LegalFooterLinks() {
   const { t } = useLocale();
   const [modal, setModal] = useState<"terms" | "privacy" | null>(null);
-
-  const linkSx = {
-    p: 0,
-    minWidth: "auto",
-    fontSize: "0.84rem",
-    color: "text.secondary",
-    "&:hover": { color: "text.primary", bgcolor: "transparent" },
-  };
 
   return (
     <>
@@ -39,7 +45,7 @@ export function LegalFooterLinks() {
       </Stack>
 
       {modal && (
-        <Modal
+        <LazyModal
           title={modal === "terms" ? t.footer.termsTitle : t.footer.privacyTitle}
           onClose={() => setModal(null)}
         >
@@ -50,7 +56,7 @@ export function LegalFooterLinks() {
               </p>
             ),
           )}
-        </Modal>
+        </LazyModal>
       )}
     </>
   );

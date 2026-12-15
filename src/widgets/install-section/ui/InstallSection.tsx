@@ -56,7 +56,14 @@ export function InstallSection() {
           >
             <div className="invite-head">
               <div className="invite-avatar">
-                <img src="/assets/logo.svg" alt="PatchPulse" />
+                <img
+                  src="/assets/logo.svg"
+                  alt="PatchPulse"
+                  width={46}
+                  height={46}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div>
                 <div className="invite-name">

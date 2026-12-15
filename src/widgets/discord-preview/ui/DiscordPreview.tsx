@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -9,13 +10,34 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import { formatRelativeSeconds, useOverview, type PublicArticle } from "@/entities/bot";
 import { SafeMarkdown } from "@/entities/news";
-import { GAME_KEYS, Modal, safeHttpUrl, type GameKey } from "@/shared";
+import { GAME_KEYS, safeHttpUrl, type GameKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
-import { ClashPreviewTab } from "./tabs/ClashPreviewTab";
-import { LfgPreviewTab } from "./tabs/LfgPreviewTab";
 import { NewsPreviewTab } from "./tabs/NewsPreviewTab";
-import { RotationPreviewTab } from "./tabs/RotationPreviewTab";
-import { StatusPreviewTab } from "./tabs/StatusPreviewTab";
+
+const LazyModal = dynamic(
+  () => import("@/shared/ui/Modal").then((mod) => mod.Modal),
+  { ssr: false },
+);
+
+const LfgPreviewTab = dynamic(
+  () => import("./tabs/LfgPreviewTab").then((mod) => mod.LfgPreviewTab),
+  { ssr: false },
+);
+
+const StatusPreviewTab = dynamic(
+  () => import("./tabs/StatusPreviewTab").then((mod) => mod.StatusPreviewTab),
+  { ssr: false },
+);
+
+const RotationPreviewTab = dynamic(
+  () => import("./tabs/RotationPreviewTab").then((mod) => mod.RotationPreviewTab),
+  { ssr: false },
+);
+
+const ClashPreviewTab = dynamic(
+  () => import("./tabs/ClashPreviewTab").then((mod) => mod.ClashPreviewTab),
+  { ssr: false },
+);
 
 type PreviewTab = "news" | "lfg" | "status" | "rotation" | "clash";
 
@@ -118,7 +140,7 @@ export function DiscordPreview() {
 
           <div className="msg-head">
             <div className="msg-avatar">
-              <img src="/assets/logo.svg" alt="PatchPulse" />
+              <img src="/assets/logo.svg" alt="PatchPulse" width={34} height={34} decoding="async" />
             </div>
             <span className="msg-author">Patch Pulse</span>
             <span className="bot-badge">{t.common.botBadge}</span>
@@ -150,7 +172,7 @@ export function DiscordPreview() {
       </Paper>
 
       {modalArticle && (
-        <Modal title={modalArticle.title} onClose={() => setModalArticle(null)}>
+        <LazyModal title={modalArticle.title} onClose={() => setModalArticle(null)}>
           <SafeMarkdown text={modalArticle.full_description} maxLines={160} />
           {modalArticleHref && (
             <Box sx={{ mt: 1.5 }}>
@@ -166,7 +188,7 @@ export function DiscordPreview() {
               </Button>
             </Box>
           )}
-        </Modal>
+        </LazyModal>
       )}
     </>
   );

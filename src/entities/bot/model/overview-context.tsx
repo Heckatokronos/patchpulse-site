@@ -17,7 +17,6 @@ export type OverviewRefreshResult = "ok" | "rate_limited" | "error" | "network";
 interface OverviewContextValue {
   overview: PublicOverview;
   overviewLocale: Locale;
-  refreshing: boolean;
   refresh: () => Promise<OverviewRefreshResult>;
 }
 
@@ -34,7 +33,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
     locale,
     data: initialOverview,
   }));
-  const [refreshing, setRefreshing] = useState(false);
   const loadedLocaleRef = useRef<Locale>(locale);
   const refreshingRef = useRef(false);
 
@@ -64,7 +62,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
   const refresh = useCallback(async (): Promise<OverviewRefreshResult> => {
     if (refreshingRef.current) return "ok";
     refreshingRef.current = true;
-    setRefreshing(true);
     try {
       const res = await fetch(`/api/live?locale=${locale}`, {
         method: "GET",
@@ -81,7 +78,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
       return "network";
     } finally {
       refreshingRef.current = false;
-      setRefreshing(false);
     }
   }, [locale]);
 
@@ -89,10 +85,9 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
     () => ({
       overview: state.data,
       overviewLocale: state.locale,
-      refreshing,
       refresh,
     }),
-    [state, refreshing, refresh],
+    [state, refresh],
   );
 
   return <OverviewContext.Provider value={value}>{children}</OverviewContext.Provider>;

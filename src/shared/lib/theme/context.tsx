@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { createTheme, ThemeProvider, type Theme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { writeClientCookie } from "../cookies";
@@ -282,27 +282,27 @@ export function MaterialYouProvider({
     [tokens, resolvedSurface],
   );
 
-  const setMode = (mode: ThemeModePref) => {
+  const setMode = useCallback((mode: ThemeModePref) => {
     setPrefs((prev) => ({ ...prev, mode }));
     writeClientCookie("pp-theme-mode", mode);
-  };
+  }, []);
 
-  const setSurface = (surface: ThemeSurfacePref) => {
+  const setSurface = useCallback((surface: ThemeSurfacePref) => {
     setPrefs((prev) => ({ ...prev, surface }));
     writeClientCookie("pp-theme-surface", surface);
-  };
+  }, []);
 
-  const setSeedId = (seedId: ThemeSeedId) => {
+  const setSeedId = useCallback((seedId: ThemeSeedId) => {
     setPrefs((prev) => ({ ...prev, seedId }));
     writeClientCookie("pp-theme-seed", seedId);
-  };
+  }, []);
 
-  const setCustomHex = (hex: string) => {
+  const setCustomHex = useCallback((hex: string) => {
     if (!isValidHexColor(hex)) return;
     setPrefs((prev) => ({ ...prev, seedId: "custom", customHex: hex }));
     writeClientCookie("pp-theme-seed", "custom");
     writeClientCookie("pp-theme-hex", hex);
-  };
+  }, []);
 
   const value = useMemo<ThemeSettingsContextValue>(
     () => ({
@@ -318,7 +318,19 @@ export function MaterialYouProvider({
       setSeedId,
       setCustomHex,
     }),
-    [prefs, resolvedMode, resolvedSurface, platformSurface, systemAccentHex, activeSeedHex, tokens],
+    [
+      prefs,
+      resolvedMode,
+      resolvedSurface,
+      platformSurface,
+      systemAccentHex,
+      activeSeedHex,
+      tokens,
+      setMode,
+      setSurface,
+      setSeedId,
+      setCustomHex,
+    ],
   );
 
   return (

@@ -1,9 +1,16 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { writeClientCookie } from "../cookies";
-import { DICTIONARIES, type Dictionary } from "./dictionary";
-import type { Locale } from "./types";
+import type { Dictionary, Locale } from "./types";
 
 interface LocaleContextValue {
   locale: Locale;
@@ -13,32 +20,65 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
+const loadedDicts: Partial<Record<Locale, Dictionary>> = {};
+
+async function loadDictionary(locale: Locale): Promise<Dictionary> {
+  const cached = loadedDicts[locale];
+  if (cached) return cached;
+  const dict =
+    locale === "ru"
+      ? (await import("./locales/ru")).ruDictionary
+      : (await import("./locales/en")).enDictionary;
+  loadedDicts[locale] = dict;
+  return dict;
+}
+
 export function LocaleProvider({
   initialLocale,
+  initialDictionary,
   children,
 }: {
   initialLocale: Locale;
+  initialDictionary: Dictionary;
   children: React.ReactNode;
 }) {
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  loadedDicts[initialLocale] = initialDictionary;
+
+  const [state, setState] = useState<{ locale: Locale; dict: Dictionary }>(() => ({
+    locale: initialLocale,
+    dict: initialDictionary,
+  }));
+  const seqRef = useRef(0);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
-    document.title = DICTIONARIES[locale].meta.title;
-  }, [locale]);
+    document.documentElement.lang = state.locale;
+    document.title = state.dict.meta.title;
+  }, [state]);
 
-  const setLocale = (next: Locale) => {
-    setLocaleState(next);
+  const setLocale = useCallback((next: Locale) => {
     writeClientCookie("pp-locale", next);
-  };
+    const cached = loadedDicts[next];
+    if (cached) {
+      seqRef.current += 1;
+      setState({ locale: next, dict: cached });
+      return;
+    }
+
+    const seq = ++seqRef.current;
+    void loadDictionary(next).then((dict) => {
+      if (seqRef.current === seq) {
+        setState({ locale: next, dict });
+      }
+    });
+  }, []);
 
   const value = useMemo<LocaleContextValue>(
     () => ({
-      locale,
-      t: DICTIONARIES[locale],
+      locale: state.locale,
+      t: state.dict,
       setLocale,
     }),
-    [locale],
+    [state, setLocale],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

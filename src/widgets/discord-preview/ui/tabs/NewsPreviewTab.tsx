@@ -63,6 +63,9 @@ export function NewsPreviewTab({
         <img
           src={safeArticleImg ?? "/assets/patch-cover.svg"}
           alt={article?.title ?? t.preview.coverAltFallback}
+          width={480}
+          height={94}
+          fetchPriority="high"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => {
