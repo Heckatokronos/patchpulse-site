@@ -3,6 +3,7 @@ export type {
   NewsCategory,
   PublicArticle,
   PublicBotStats,
+  PublicChangelogEntry,
   PublicClashEvent,
   PublicOverview,
   PublicRotation,

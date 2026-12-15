@@ -31,6 +31,14 @@ export interface PublicClashEvent {
   start_unix: number;
 }
 
+export interface PublicChangelogEntry {
+  version: string;
+  date: string;
+  tag: string;
+  title: string;
+  paragraphs: string[];
+}
+
 export interface PublicBotStats {
   version: string;
   uptime_secs: number;
@@ -64,4 +72,5 @@ export interface PublicOverview {
     overwatch2: PublicArticle[];
     valorant: PublicArticle[];
   };
+  changelog: PublicChangelogEntry[];
 }

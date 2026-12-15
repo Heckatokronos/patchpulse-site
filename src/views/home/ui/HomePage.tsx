@@ -26,7 +26,7 @@ export function HomePage({ overview }: HomePageProps) {
         <FeaturesShowcase overview={overview} />
         <TtsSection />
         <CommandsSection />
-        <ChangelogSection />
+        <ChangelogSection initialChangelog={overview.changelog} />
         <InstallSection />
       </main>
       <SiteFooter version={overview.bot.version} />

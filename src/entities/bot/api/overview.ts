@@ -4,6 +4,7 @@ import type { Locale } from "@/shared/lib/i18n";
 import type {
   NewsCategory,
   PublicArticle,
+  PublicChangelogEntry,
   PublicClashEvent,
   PublicOverview,
   PublicRotation,
@@ -128,6 +129,32 @@ function parseClash(raw: unknown): PublicClashEvent[] {
   return out;
 }
 
+function parseChangelog(raw: unknown): PublicChangelogEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PublicChangelogEntry[] = [];
+  for (const item of raw.slice(0, 12)) {
+    const rec = asRecord(item);
+    if (!rec) continue;
+    const title = clampString(rec.title, 180).trim();
+    if (!title) continue;
+    const paragraphs = Array.isArray(rec.paragraphs)
+      ? rec.paragraphs
+          .filter((p): p is string => typeof p === "string")
+          .map((p) => clampString(p, 600).trim())
+          .filter(Boolean)
+          .slice(0, 4)
+      : [];
+    out.push({
+      version: clampString(rec.version, 24).trim(),
+      date: clampString(rec.date, 40).trim(),
+      tag: clampString(rec.tag, 80).trim(),
+      title,
+      paragraphs,
+    });
+  }
+  return out;
+}
+
 function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | null {
   const root = asRecord(raw);
   if (!root) return null;
@@ -176,6 +203,7 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
       overwatch2: parseArticleList(newsRec?.overwatch2),
       valorant: parseArticleList(newsRec?.valorant),
     },
+    changelog: parseChangelog(root.changelog),
   };
 }
 
@@ -347,6 +375,7 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
         },
       ],
     },
+    changelog: [],
   };
 }
 
