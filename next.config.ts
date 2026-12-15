@@ -4,7 +4,7 @@ const cspHeader = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://clan.fastly.steamstatic.com https://cmsassets.rgpub.io https://images.contentstack.io",
+  "img-src 'self' data: https://clan.fastly.steamstatic.com https://cmsassets.rgpub.io https://images.contentstack.io https://blz-contentstack-images.akamaized.net",
   "font-src 'self'",
   "media-src 'self' blob:",
   "connect-src 'self'",

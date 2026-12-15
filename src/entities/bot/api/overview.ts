@@ -173,6 +173,8 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
       deadlock: parseArticleList(newsRec?.deadlock),
       cs2: parseArticleList(newsRec?.cs2),
       dota2: parseArticleList(newsRec?.dota2),
+      overwatch2: parseArticleList(newsRec?.overwatch2),
+      valorant: parseArticleList(newsRec?.valorant),
     },
   };
 }
@@ -309,6 +311,38 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
             ? "### GENERAL\n- Демо-режим: задайте BOT_API_TOKEN в .env для живых патчей Dota 2."
             : "### GENERAL\n- Demo mode: set BOT_API_TOKEN in .env to stream live Dota 2 patch notes.",
           url: "https://store.steampowered.com/news/app/570",
+          image_url: null,
+        },
+      ],
+      overwatch2: [
+        {
+          category: "patch_notes",
+          title: "Overwatch Retail Patch Notes",
+          description: isRu
+            ? "Демо-режим: задайте BOT_API_TOKEN в .env для живых патчноутов Overwatch 2 с Blizzard и Steam."
+            : "Demo mode: set BOT_API_TOKEN in .env to stream live Overwatch 2 patch notes from Blizzard and Steam.",
+          full_description: isRu
+            ? "Демо-режим: задайте BOT_API_TOKEN в .env для живых патчноутов Overwatch 2 с Blizzard и Steam."
+            : "Demo mode: set BOT_API_TOKEN in .env to stream live Overwatch 2 patch notes from Blizzard and Steam.",
+          url: isRu
+            ? "https://overwatch.blizzard.com/ru-ru/news/patch-notes/"
+            : "https://overwatch.blizzard.com/en-us/news/patch-notes/",
+          image_url: null,
+        },
+      ],
+      valorant: [
+        {
+          category: "patch_notes",
+          title: isRu ? "Список изменений VALORANT" : "VALORANT Patch Notes",
+          description: isRu
+            ? "Демо-режим: задайте BOT_API_TOKEN в .env для живых новостей и патчей VALORANT."
+            : "Demo mode: set BOT_API_TOKEN in .env to stream live VALORANT news and patch notes.",
+          full_description: isRu
+            ? "Демо-режим: задайте BOT_API_TOKEN в .env для живых новостей и патчей VALORANT."
+            : "Demo mode: set BOT_API_TOKEN in .env to stream live VALORANT news and patch notes.",
+          url: isRu
+            ? "https://playvalorant.com/ru-ru/news/"
+            : "https://playvalorant.com/en-us/news/",
           image_url: null,
         },
       ],

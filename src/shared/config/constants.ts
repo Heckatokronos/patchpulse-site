@@ -5,4 +5,5 @@ export const ALLOWED_IMAGE_HOSTS = new Set([
   "clan.fastly.steamstatic.com",
   "cmsassets.rgpub.io",
   "images.contentstack.io",
+  "blz-contentstack-images.akamaized.net",
 ]);

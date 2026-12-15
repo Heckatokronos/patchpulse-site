@@ -29,6 +29,18 @@ export const GAME_META: Record<
     borderVar: "var(--pp-dota2)",
     defaultUrl: "https://store.steampowered.com/news/app/570",
   },
+  overwatch2: {
+    label: "OW2",
+    badge: "Overwatch 2 • Blizzard",
+    borderVar: "var(--pp-overwatch2)",
+    defaultUrl: "https://overwatch.blizzard.com/en-us/news/patch-notes/",
+  },
+  valorant: {
+    label: "VALORANT",
+    badge: "VALORANT • Riot",
+    borderVar: "var(--pp-valorant)",
+    defaultUrl: "https://playvalorant.com/en-us/news/",
+  },
 };
 
 export function formatCategoryBadge(cat: NewsCategory, locale: Locale = "ru"): string {

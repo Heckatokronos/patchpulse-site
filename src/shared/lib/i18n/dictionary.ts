@@ -211,7 +211,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     meta: {
       title: "PatchPulse - Патчноуты, Clash и голос для Discord",
       description:
-        "PatchPulse - Discord-бот для патчноутов League of Legends, Deadlock, Counter-Strike 2 и Dota 2, сбора команд на Clash и быстрой голосовой озвучки.",
+        "PatchPulse - Discord-бот для патчноутов League of Legends, VALORANT, Overwatch 2, Deadlock, Counter-Strike 2 и Dota 2, сбора команд на Clash и быстрой голосовой озвучки.",
     },
     common: {
       close: "Закрыть",
@@ -254,14 +254,14 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       tagLivePrefix: "Онлайн · аптайм",
       tagDemo: "Бесплатный Discord-бот",
       h1: "Discord-бот для обновлений игр, сбора команд и озвучки в войсе",
-      copy: "Сам присылает короткие карточки с обновлениями League of Legends, Deadlock, CS2 и Dota 2, помогает собрать команду на турниры и читает ваши сообщения голосом в войс-канале, если нет микрофона.",
+      copy: "Сам присылает короткие карточки с обновлениями League of Legends, VALORANT, Overwatch 2, Deadlock, CS2 и Dota 2, помогает собрать команду на турниры и читает ваши сообщения голосом в войс-канале, если нет микрофона.",
       addDiscord: "Добавить в Discord",
       commandsBtn: "Все команды",
       setupHint: "Настройка за минуту командой /setup, без регистрации на сайте.",
       factUptimeDemo: "~1.2 сек",
       factUptimeLiveCap: "Работает без сбоев",
       factUptimeDemoCap: "Скорость голосовой озвучки",
-      factGuildsDemo: "4 игры",
+      factGuildsDemo: "6 игр",
       factGuildsLiveCap: "Серверов подключено",
       factGuildsDemoCap: "Официальные новости",
       factSourcesOk: "Riot & Steam: OK",
@@ -324,7 +324,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       sub: "Три повседневные задачи игрового Discord-сервера: без спама, рекламы и сложных веб-панелей.",
       spotlightTitle: "Обновления игр в коротких понятных карточках",
       spotlightCopy:
-        "Когда в League of Legends, Deadlock, CS2 или Dota 2 выходит обновление, бот сам присылает в канал аккуратную сводку изменений вместо полотна сырого текста. Длинные списки правок не забивают чат, полный текст открывается по кнопке «Подробнее».",
+        "Когда в League of Legends, VALORANT, Overwatch 2, Deadlock, CS2 или Dota 2 выходит обновление, бот сам присылает в канал аккуратную сводку изменений вместо полотна сырого текста. Длинные списки правок не забивают чат, полный текст открывается по кнопке «Подробнее».",
       spotlightMuted:
         "Можно оставить только важные игровые обновления, включить авто-ветки для обсуждения и упоминание нужной роли.",
       spotlightImgAlt: "Структура карточки обновления",
@@ -402,7 +402,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       descriptions: {
         "/setup":
-          "Привязка каналов LoL, Deadlock, CS2 и Dota 2, войса Clash, ролей, фильтра новостей и языка сервера.",
+          "Привязка каналов LoL, VALORANT, Overwatch 2, Deadlock, CS2 и Dota 2, войса Clash, ролей, фильтра новостей и языка сервера.",
         "/language":
           "Переключение языка бота и данных Riot API (English / Русский) для конкретного сервера.",
         "/news": "Ручная проверка или перевыгрузка последних новостей по выбранной игре.",
@@ -497,7 +497,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         },
         {
           strong: "2. Назначение Бота.",
-          text: "Бот предоставляет уведомления об обновлениях League of Legends, Counter-Strike 2, Deadlock и Dota 2, расписании турниров Clash, статусе игровых серверов, а также голосовую озвучку текста (TTS).",
+          text: "Бот предоставляет уведомления об обновлениях League of Legends, VALORANT, Overwatch 2, Counter-Strike 2, Deadlock и Dota 2, расписании турниров Clash, статусе игровых серверов, а также голосовую озвучку текста (TTS).",
         },
         {
           strong: "3. Ограничения.",
@@ -530,7 +530,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     meta: {
       title: "PatchPulse - Patch notes, Clash & voice TTS for Discord",
       description:
-        "PatchPulse is a Discord bot for League of Legends, Deadlock, Counter-Strike 2, and Dota 2 patch notes, interactive Clash LFG cards, and instant voice TTS.",
+        "PatchPulse is a Discord bot for League of Legends, VALORANT, Overwatch 2, Deadlock, Counter-Strike 2, and Dota 2 patch notes, interactive Clash LFG cards, and instant voice TTS.",
     },
     common: {
       close: "Close",
@@ -573,14 +573,14 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       tagLivePrefix: "Online · uptime",
       tagDemo: "Free Discord Bot",
       h1: "A Discord bot for game updates, squad signups, and voice chat TTS",
-      copy: "Automatically posts clean update cards for League of Legends, Deadlock, CS2, and Dota 2, organizes 5-player Clash tournament teams in one click, and speaks your messages in voice when your mic is off.",
+      copy: "Automatically posts clean update cards for League of Legends, VALORANT, Overwatch 2, Deadlock, CS2, and Dota 2, organizes 5-player Clash tournament teams in one click, and speaks your messages in voice when your mic is off.",
       addDiscord: "Add to Discord",
       commandsBtn: "All commands",
       setupHint: "1-minute setup via /setup, no external dashboard or login required.",
       factUptimeDemo: "~1.2s",
       factUptimeLiveCap: "Current bot uptime",
       factUptimeDemoCap: "Voice speech start speed",
-      factGuildsDemo: "4 games",
+      factGuildsDemo: "6 games",
       factGuildsLiveCap: "Connected servers",
       factGuildsDemoCap: "Official game feeds",
       factSourcesOk: "Riot & Steam: OK",
@@ -642,7 +642,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       sub: "Three everyday jobs for a gaming Discord server: zero spam, zero ads, and no clunky web dashboards.",
       spotlightTitle: "Game updates turned into clean, readable cards",
       spotlightCopy:
-        "Whenever League of Legends, Deadlock, CS2, or Dota 2 drops an update, the bot posts a structured summary instead of a raw wall of text. Long changelogs stay compact with a «Read more» popup.",
+        "Whenever League of Legends, VALORANT, Overwatch 2, Deadlock, CS2, or Dota 2 drops an update, the bot posts a structured summary instead of a raw wall of text. Long changelogs stay compact with a «Read more» popup.",
       spotlightMuted:
         "Filter League news to major patches & dev blogs, enable auto-threads for discussion, and ping a role.",
       spotlightImgAlt: "Update card layout structure",
@@ -720,7 +720,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       descriptions: {
         "/setup":
-          "Bind channels for LoL, Deadlock, CS2, Dota 2, Clash voice, roles, news filter, and server language.",
+          "Bind channels for LoL, VALORANT, Overwatch 2, Deadlock, CS2, Dota 2, Clash voice, roles, news filter, and server language.",
         "/language":
           "Switch bot language and Riot API locale (English / Russian) per Discord server.",
         "/news": "Manually poll or repost the latest updates for a specific game.",
