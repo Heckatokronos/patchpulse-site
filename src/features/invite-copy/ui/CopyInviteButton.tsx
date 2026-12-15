@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import { DISCORD_INVITE_URL } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
@@ -8,12 +8,28 @@ import { useLocale } from "@/shared/lib/i18n";
 export function CopyInviteButton() {
   const { t } = useLocale();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   async function handleCopy() {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     try {
       await navigator.clipboard.writeText(DISCORD_INVITE_URL);
       setStatus("copied");
-      setTimeout(() => setStatus("idle"), 1800);
+      timerRef.current = setTimeout(() => {
+        setStatus("idle");
+        timerRef.current = null;
+      }, 1800);
     } catch {
       setStatus("error");
     }

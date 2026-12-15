@@ -10,6 +10,39 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useLocale } from "@/shared/lib/i18n";
 
+interface MiniRoleRow {
+  code: string;
+  label: string;
+  user: string | null;
+  interactive?: boolean;
+}
+
+const MINI_ROWS: readonly MiniRoleRow[] = [
+  { code: "top", label: "🛡️ Top", user: "@AevaStyleLol" },
+  { code: "mid", label: "⚡ Mid", user: null, interactive: true },
+  { code: "bot", label: "🏹 Bot", user: "@JinxEnjoyer" },
+];
+
+const slotBtnBaseSx = {
+  minWidth: 74,
+  py: 0.25,
+  px: 1.2,
+  fontSize: "0.74rem",
+  borderRadius: "5px",
+};
+
+const disabledTakenBtnSx = {
+  ...slotBtnBaseSx,
+  "&.Mui-disabled": { bgcolor: "#248046", color: "#f2f3f5", opacity: 0.92 },
+};
+
+const openSlotBtnSx = {
+  ...slotBtnBaseSx,
+  bgcolor: "#383c47",
+  color: "#f2f3f5",
+  "&:hover": { bgcolor: "#464b59" },
+};
+
 export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
   const { t } = useLocale();
   const [midTaken, setMidTaken] = useState(false);
@@ -58,94 +91,49 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
       <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
 
       <Stack spacing={0.8}>
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography sx={{ fontSize: "0.8rem", color: "#dbdee1" }}>
-            <strong>🛡️ Top</strong> · <span className="dc-mention">@AevaStyleLol</span>
-          </Typography>
-          <Button
-            size="small"
-            variant="contained"
-            color="success"
-            disabled
-            sx={{
-              minWidth: 74,
-              py: 0.25,
-              px: 1.2,
-              fontSize: "0.74rem",
-              borderRadius: "5px",
-              "&.Mui-disabled": { bgcolor: "#248046", color: "#f2f3f5", opacity: 0.92 },
-            }}
-          >
-            {t.common.taken}
-          </Button>
-        </Stack>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography sx={{ fontSize: "0.8rem", color: "#dbdee1" }}>
-            <strong>⚡ Mid</strong> ·{" "}
-            {midTaken ? (
-              <span className="dc-mention">{t.common.youMention}</span>
-            ) : (
-              <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
-            )}
-          </Typography>
-          <Button
-            size="small"
-            variant="contained"
-            color={midTaken ? "success" : "inherit"}
-            onClick={() => setMidTaken((v) => !v)}
-            sx={{
-              minWidth: 74,
-              py: 0.25,
-              px: 1.2,
-              fontSize: "0.74rem",
-              borderRadius: "5px",
-              ...(midTaken
-                ? {}
-                : {
-                    bgcolor: "#383c47",
-                    color: "#f2f3f5",
-                    "&:hover": { bgcolor: "#464b59" },
-                  }),
-            }}
-          >
-            {midTaken ? t.common.release : t.common.claim}
-          </Button>
-        </Stack>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography sx={{ fontSize: "0.8rem", color: "#dbdee1" }}>
-            <strong>🏹 Bot</strong> · <span className="dc-mention">@JinxEnjoyer</span>
-          </Typography>
-          <Button
-            size="small"
-            variant="contained"
-            color="success"
-            disabled
-            sx={{
-              minWidth: 74,
-              py: 0.25,
-              px: 1.2,
-              fontSize: "0.74rem",
-              borderRadius: "5px",
-              "&.Mui-disabled": { bgcolor: "#248046", color: "#f2f3f5", opacity: 0.92 },
-            }}
-          >
-            {t.common.taken}
-          </Button>
-        </Stack>
+        {MINI_ROWS.map((row) => {
+          const isInteractive = Boolean(row.interactive);
+          const taken = isInteractive ? midTaken : row.user !== null;
+          const displayUser = isInteractive ? (midTaken ? t.common.youMention : null) : row.user;
+          return (
+            <Stack
+              key={row.code}
+              direction="row"
+              spacing={1}
+              sx={{ alignItems: "center", justifyContent: "space-between" }}
+            >
+              <Typography sx={{ fontSize: "0.8rem", color: "#dbdee1" }}>
+                <strong>{row.label}</strong> ·{" "}
+                {displayUser ? (
+                  <span className="dc-mention">{displayUser}</span>
+                ) : (
+                  <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
+                )}
+              </Typography>
+              {isInteractive ? (
+                <Button
+                  size="small"
+                  variant="contained"
+                  color={taken ? "success" : "inherit"}
+                  onClick={() => setMidTaken((v) => !v)}
+                  sx={taken ? slotBtnBaseSx : openSlotBtnSx}
+                >
+                  {taken ? t.common.release : t.common.claim}
+                </Button>
+              ) : (
+                <Button
+                  size="small"
+                  variant="contained"
+                  color="success"
+                  disabled
+                  sx={disabledTakenBtnSx}
+                >
+                  {t.common.taken}
+                </Button>
+              )}
+            </Stack>
+          );
+        })}
       </Stack>
 
       <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />

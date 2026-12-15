@@ -1,6 +1,16 @@
 import "server-only";
-import { asRecord, clampInt, clampString, safeHttpUrl, safeImageUrl } from "@/shared";
+import {
+  APP_FALLBACK_VERSION,
+  asRecord,
+  clampInt,
+  clampString,
+  GAME_KEYS,
+  safeHttpUrl,
+  safeImageUrl,
+  type GameKey,
+} from "@/shared";
 import type { Locale } from "@/shared/lib/i18n";
+import { isLoopbackUrl } from "@/shared/lib/server/http";
 import type {
   NewsCategory,
   PublicArticle,
@@ -22,17 +32,6 @@ interface CacheEntry {
 
 const cachedByLocale = new Map<Locale, CacheEntry>();
 const inFlightByLocale = new Map<Locale, Promise<PublicOverview>>();
-
-function isLoopbackUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
-    return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
-  } catch {
-    return false;
-  }
-}
 
 function parseCategory(raw: unknown): NewsCategory {
   if (raw === "patch_notes" || raw === "dev_blog" || raw === "general") return raw;
@@ -169,7 +168,7 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
     source: "live",
     fetched_at_unix: Math.floor(Date.now() / 1000),
     bot: {
-      version: clampString(botRec.version, 24, "0.7.0"),
+      version: clampString(botRec.version, 24, APP_FALLBACK_VERSION),
       uptime_secs: clampInt(botRec.uptime_secs, 0, 1_000_000_000, 0),
       guilds_count: clampInt(botRec.guilds_count, 0, 1_000_000, 0),
       poll_cycles: clampInt(botRec.poll_cycles, 0, 1_000_000_000, 0),
@@ -195,14 +194,9 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
     },
     rotation: parseRotation(root.rotation),
     clash: parseClash(root.clash),
-    news: {
-      lol: parseArticleList(newsRec?.lol),
-      deadlock: parseArticleList(newsRec?.deadlock),
-      cs2: parseArticleList(newsRec?.cs2),
-      dota2: parseArticleList(newsRec?.dota2),
-      overwatch2: parseArticleList(newsRec?.overwatch2),
-      valorant: parseArticleList(newsRec?.valorant),
-    },
+    news: Object.fromEntries(
+      GAME_KEYS.map((key) => [key, parseArticleList(newsRec?.[key])]),
+    ) as Record<GameKey, PublicArticle[]>,
     changelog: parseChangelog(root.changelog),
   };
 }
@@ -214,7 +208,7 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
     source: "fallback",
     fetched_at_unix: now,
     bot: {
-      version: "0.7.0",
+      version: APP_FALLBACK_VERSION,
       uptime_secs: 0,
       guilds_count: 2,
       poll_cycles: 0,

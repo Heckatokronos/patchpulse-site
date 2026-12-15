@@ -3,8 +3,9 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import {
   DEFAULT_THEME_PREFS,
-  detectAppleFromUserAgent,
+  detectPlatformSurfaceFromUA,
   isValidHexColor,
+  THEME_PRESETS,
   type ResolvedThemeSurface,
   type ThemeModePref,
   type ThemePrefs,
@@ -16,13 +17,8 @@ const VALID_MODES = new Set<ThemeModePref>(["system", "dark", "light"]);
 const VALID_SURFACES = new Set<ThemeSurfacePref>(["auto", "material", "liquid"]);
 const VALID_SEEDS = new Set<ThemeSeedId>([
   "system",
-  "patchpulse",
-  "sage",
-  "ocean",
-  "violet",
-  "amber",
-  "rose",
   "custom",
+  ...THEME_PRESETS.map((preset) => preset.id),
 ]);
 
 export interface ServerThemeContext {
@@ -38,14 +34,7 @@ export const readServerThemePrefs = cache(async (): Promise<ServerThemeContext> 
     const rawSeed = store.get("pp-theme-seed")?.value as ThemeSeedId | undefined;
     const rawHex = store.get("pp-theme-hex")?.value ?? "";
 
-    const ua = hdrs.get("user-agent") ?? "";
-    const isAppleMobile = /iPhone|iPad|iPod/i.test(ua);
-    const isAppleSafari =
-      detectAppleFromUserAgent(ua) &&
-      /Safari/i.test(ua) &&
-      !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
-    const platformSurface: ResolvedThemeSurface =
-      isAppleMobile || isAppleSafari ? "liquid" : "material";
+    const platformSurface = detectPlatformSurfaceFromUA(hdrs.get("user-agent"));
 
     return {
       prefs: {

@@ -4,17 +4,17 @@ import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { formatUptime, type PublicOverview } from "@/entities/bot";
+import { formatUptime, useOverview } from "@/entities/bot";
 import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 interface OpeningSectionProps {
-  overview: PublicOverview;
   previewSlot: React.ReactNode;
 }
 
-export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
+export function OpeningSection({ previewSlot }: OpeningSectionProps) {
   const { locale, t } = useLocale();
+  const { overview } = useOverview();
   const isLive = overview.source === "live";
   const sourcesOk =
     overview.bot.riot_key_ok &&
@@ -23,9 +23,7 @@ export function OpeningSection({ overview, previewSlot }: OpeningSectionProps) {
       overview.bot.deadlock_steam_ok);
 
   const liveSummary = isLive
-    ? locale === "ru"
-      ? `Серверов: ${overview.bot.guilds_count} · ${sourcesOk ? t.opening.factSourcesOk : t.opening.factSourcesFail} · ${t.opening.factNoLogsCap.toLowerCase()}.`
-      : `Servers: ${overview.bot.guilds_count} · ${sourcesOk ? t.opening.factSourcesOk : t.opening.factSourcesFail} · ${t.opening.factNoLogsCap.toLowerCase()}.`
+    ? `${t.opening.serversLabel} ${overview.bot.guilds_count} · ${sourcesOk ? t.opening.factSourcesOk : t.opening.factSourcesFail} · ${t.opening.factNoLogsCap.toLowerCase()}.`
     : t.opening.setupHint;
 
   return (

@@ -23,17 +23,8 @@ export function InstallSection() {
           }}
         >
           <div>
-            <h2
-              style={{
-                fontSize: "clamp(1.35rem, 2.2vw, 1.7rem)",
-                fontWeight: 600,
-                letterSpacing: "-0.025em",
-                marginBottom: 8,
-              }}
-            >
-              {t.install.heading}
-            </h2>
-            <p style={{ fontSize: "0.92rem", color: "var(--pp-ink-soft)" }}>{t.install.sub}</p>
+            <h2 className="install-heading">{t.install.heading}</h2>
+            <p className="install-sub">{t.install.sub}</p>
             <ol className="install-steps">
               <li>
                 <span className="install-num">01</span>
@@ -78,7 +69,7 @@ export function InstallSection() {
 
             <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
 
-            <ul className="invite-perms" style={{ borderTop: "none", paddingTop: 0 }}>
+            <ul className="invite-perms">
               <li>
                 <span className="perm-ok">✓</span> {t.install.perm1}
               </li>

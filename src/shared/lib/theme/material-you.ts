@@ -83,21 +83,23 @@ export function isValidHexColor(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value);
 }
 
-export function detectAppleFromUserAgent(ua: string | null | undefined): boolean {
-  if (!ua) return false;
-  return /iPhone|iPad|iPod|Macintosh/i.test(ua);
-}
-
-export function detectClientPlatformSurface(): ResolvedThemeSurface {
-  if (typeof navigator === "undefined") return "material";
-  const ua = navigator.userAgent ?? "";
+export function detectPlatformSurfaceFromUA(
+  ua: string | null | undefined,
+  maxTouchPoints = 0,
+): ResolvedThemeSurface {
+  if (!ua) return "material";
   if (/iPhone|iPad|iPod/i.test(ua)) return "liquid";
   if (/Macintosh/i.test(ua)) {
-    const isIpadTouch = navigator.maxTouchPoints > 1;
+    const isIpadTouch = maxTouchPoints > 1;
     const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
     if (isIpadTouch || isSafari) return "liquid";
   }
   return "material";
+}
+
+export function detectClientPlatformSurface(): ResolvedThemeSurface {
+  if (typeof navigator === "undefined") return "material";
+  return detectPlatformSurfaceFromUA(navigator.userAgent, navigator.maxTouchPoints ?? 0);
 }
 
 function clamp(n: number, min: number, max: number): number {

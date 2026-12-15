@@ -1,5 +1,5 @@
 import React from "react";
-import type { PublicOverview } from "@/entities/bot";
+import { OverviewProvider, type PublicOverview } from "@/entities/bot";
 import { ChangelogSection } from "@/widgets/changelog";
 import { CommandsSection } from "@/widgets/commands-section";
 import { DiscordPreview } from "@/widgets/discord-preview";
@@ -16,20 +16,17 @@ interface HomePageProps {
 
 export function HomePage({ overview }: HomePageProps) {
   return (
-    <>
-      <SiteHeader version={overview.bot.version} />
+    <OverviewProvider initialOverview={overview}>
+      <SiteHeader />
       <main id="top">
-        <OpeningSection
-          overview={overview}
-          previewSlot={<DiscordPreview initialOverview={overview} />}
-        />
-        <FeaturesShowcase overview={overview} />
+        <OpeningSection previewSlot={<DiscordPreview />} />
+        <FeaturesShowcase />
         <TtsSection />
         <CommandsSection />
-        <ChangelogSection initialChangelog={overview.changelog} />
+        <ChangelogSection />
         <InstallSection />
       </main>
-      <SiteFooter version={overview.bot.version} />
-    </>
+      <SiteFooter />
+    </OverviewProvider>
   );
 }

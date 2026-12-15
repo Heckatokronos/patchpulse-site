@@ -1,74 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isVoiceKey, VOICE_OPTION_BY_KEY, type VoiceKey } from "@/shared/config/voices";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
+import {
+  extractClientKey,
+  isLoopbackUrl,
+  rateLimitJsonResponse,
+} from "@/shared/lib/server/http";
 
 export const dynamic = "force-dynamic";
-
-type SampleVoiceKey = "ru-male" | "ru-female" | "en-male" | "en-female";
-
-interface VoiceSampleSpec {
-  edgeVoice: string;
-  text: string;
-}
-
-const VOICE_SAMPLES: Record<SampleVoiceKey, VoiceSampleSpec> = {
-  "ru-male": {
-    edgeVoice: "ru-RU-DmitryNeural",
-    text: "Привет! Я Патч Пульс, читаю сообщения в войсе.",
-  },
-  "ru-female": {
-    edgeVoice: "ru-RU-SvetlanaNeural",
-    text: "Привет! Напиши мне в личку, и я озвучу в канале.",
-  },
-  "en-male": {
-    edgeVoice: "en-US-ChristopherNeural",
-    text: "Hey! I'm PatchPulse, reading your messages in voice.",
-  },
-  "en-female": {
-    edgeVoice: "en-US-JennyNeural",
-    text: "Hi! Send me a DM and I'll speak for you in voice.",
-  },
-};
 
 const MAX_AUDIO_BYTES = 256 * 1024;
 const FETCH_TIMEOUT_MS = 22_000;
 
-const audioCache = new Map<SampleVoiceKey, Uint8Array>();
-const inFlight = new Map<SampleVoiceKey, Promise<Uint8Array | null>>();
+const audioCache = new Map<VoiceKey, Uint8Array>();
+const inFlight = new Map<VoiceKey, Promise<Uint8Array | null>>();
 
-function isSampleVoiceKey(raw: string | null): raw is SampleVoiceKey {
-  return raw === "ru-male" || raw === "ru-female" || raw === "en-male" || raw === "en-female";
-}
-
-function isLoopbackUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-    const host = parsed.hostname.toLowerCase();
-    return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
-  } catch {
-    return false;
-  }
-}
-
-function extractClientKey(req: NextRequest): string {
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return `tts:${realIp.slice(0, 64)}`;
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (forwarded) return `tts:${forwarded.slice(0, 64)}`;
-  return "tts:anonymous";
-}
-
-async function fetchSampleFromDaemon(key: SampleVoiceKey): Promise<Uint8Array | null> {
+async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> {
   const daemonUrl = (process.env.TTS_DAEMON_URL ?? "http://127.0.0.1:8765/tts").trim();
   if (!isLoopbackUrl(daemonUrl)) {
     console.error("[tts-sample] Rejected non-loopback TTS_DAEMON_URL:", daemonUrl);
     return null;
   }
 
-  const spec = VOICE_SAMPLES[key];
+  const spec = VOICE_OPTION_BY_KEY[key];
   const payload = JSON.stringify({
-    text: spec.text,
-    voice: spec.edgeVoice,
+    text: spec.sampleText,
+    voice: spec.edgeId,
     rate: "+0%",
   });
   const payloadBytes = new TextEncoder().encode(payload);
@@ -106,7 +63,7 @@ async function fetchSampleFromDaemon(key: SampleVoiceKey): Promise<Uint8Array | 
   }
 }
 
-async function getCachedSample(key: SampleVoiceKey): Promise<Uint8Array | null> {
+async function getCachedSample(key: VoiceKey): Promise<Uint8Array | null> {
   const cached = audioCache.get(key);
   if (cached) return cached;
 
@@ -128,26 +85,16 @@ async function getCachedSample(key: SampleVoiceKey): Promise<Uint8Array | null> 
 
 export async function GET(req: NextRequest) {
   const voiceParam = req.nextUrl.searchParams.get("voice");
-  if (!isSampleVoiceKey(voiceParam)) {
+  if (!isVoiceKey(voiceParam)) {
     return NextResponse.json(
       { error: "invalid_voice" },
       { status: 400, headers: { "X-Content-Type-Options": "nosniff" } },
     );
   }
 
-  const limit = checkRateLimit(extractClientKey(req));
+  const limit = checkRateLimit(extractClientKey(req, "tts"));
   if (!limit.allowed) {
-    return NextResponse.json(
-      { error: "rate_limited" },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(limit.retryAfterSecs),
-          "Cache-Control": "no-store",
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
-    );
+    return rateLimitJsonResponse(limit.retryAfterSecs);
   }
 
   const audio = await getCachedSample(voiceParam);
@@ -171,7 +118,13 @@ export async function GET(req: NextRequest) {
     if (match) {
       const start = match[1] ? Number.parseInt(match[1], 10) : 0;
       const end = match[2] ? Math.min(Number.parseInt(match[2], 10), total - 1) : total - 1;
-      if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && end < total) {
+      if (
+        Number.isFinite(start) &&
+        Number.isFinite(end) &&
+        start >= 0 &&
+        start <= end &&
+        end < total
+      ) {
         const slice = audio.slice(start, end + 1);
         const body = new Blob([slice], { type: "audio/mpeg" });
         return new NextResponse(body, {

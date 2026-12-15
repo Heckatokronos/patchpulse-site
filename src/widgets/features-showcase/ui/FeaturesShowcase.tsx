@@ -2,16 +2,13 @@
 
 import React from "react";
 import Paper from "@mui/material/Paper";
-import type { PublicOverview } from "@/entities/bot";
+import { useOverview } from "@/entities/bot";
 import { MiniClashPreview } from "@/features/clash-lfg";
 import { useLocale } from "@/shared/lib/i18n";
 
-interface FeaturesShowcaseProps {
-  overview: PublicOverview;
-}
-
-export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
+export function FeaturesShowcase() {
   const { t } = useLocale();
+  const { overview } = useOverview();
   const nextCupTitle = overview.clash[0]?.cup_title ?? t.features.defaultMiniCup;
 
   return (
@@ -69,26 +66,6 @@ export function FeaturesShowcase({ overview }: FeaturesShowcaseProps) {
                 loading="lazy"
                 decoding="async"
               />
-              <div className="spotlight-caption">
-                <span>
-                  LoL · {overview.news.lol.length} {t.features.cachedWord}
-                </span>
-                <span>
-                  Deadlock · {overview.news.deadlock.length} {t.features.cachedWord}
-                </span>
-                <span>
-                  CS2 · {overview.news.cs2.length} {t.features.cachedWord}
-                </span>
-                <span>
-                  Dota 2 · {overview.news.dota2.length} {t.features.cachedWord}
-                </span>
-                <span>
-                  VALORANT · {overview.news.valorant.length} {t.features.cachedWord}
-                </span>
-                <span>
-                  OW2 · {overview.news.overwatch2.length} {t.features.cachedWord}
-                </span>
-              </div>
             </div>
           </Paper>
 

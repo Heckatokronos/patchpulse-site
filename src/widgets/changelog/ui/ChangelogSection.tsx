@@ -1,48 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo } from "react";
 import Paper from "@mui/material/Paper";
-import type { PublicChangelogEntry, PublicOverview } from "@/entities/bot";
-import { useLocale, type Locale } from "@/shared/lib/i18n";
+import { useOverview, type PublicChangelogEntry } from "@/entities/bot";
+import { useLocale } from "@/shared/lib/i18n";
 
-interface ChangelogSectionProps {
-  initialChangelog?: PublicChangelogEntry[];
-}
-
-export function ChangelogSection({ initialChangelog = [] }: ChangelogSectionProps) {
+export function ChangelogSection() {
   const { locale, t } = useLocale();
-  const [liveState, setLiveState] = useState<{
-    locale: Locale;
-    items: PublicChangelogEntry[];
-  }>(() => ({
-    locale,
-    items: initialChangelog,
-  }));
-  const loadedLocaleRef = useRef<Locale>(locale);
-
-  useEffect(() => {
-    if (loadedLocaleRef.current === locale) return;
-    loadedLocaleRef.current = locale;
-    let cancelled = false;
-    fetch(`/api/live?locale=${locale}`, { method: "GET", cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<PublicOverview>) : null))
-      .then((next) => {
-        if (cancelled) return;
-        if (next && Array.isArray(next.changelog)) {
-          setLiveState({ locale, items: next.changelog });
-        } else {
-          setLiveState({ locale, items: [] });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLiveState({ locale, items: [] });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [locale]);
+  const { overview, overviewLocale } = useOverview();
 
   const fallbackEntries = useMemo<PublicChangelogEntry[]>(() => {
     const latest: PublicChangelogEntry = {
@@ -63,8 +28,8 @@ export function ChangelogSection({ initialChangelog = [] }: ChangelogSectionProp
   }, [t]);
 
   const entries =
-    liveState.locale === locale && liveState.items.length > 0
-      ? liveState.items
+    overviewLocale === locale && overview.changelog.length > 0
+      ? overview.changelog
       : fallbackEntries;
 
   const latest = entries[0];

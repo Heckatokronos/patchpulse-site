@@ -1,9 +1,9 @@
 export {
   buildMaterialYouTokens,
   DEFAULT_THEME_PREFS,
-  detectAppleFromUserAgent,
   detectBrowserAccentHex,
   detectClientPlatformSurface,
+  detectPlatformSurfaceFromUA,
   isValidHexColor,
   resolveSeedHex,
   THEME_PRESETS,

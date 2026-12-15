@@ -16,6 +16,64 @@ import {
   type ThemeSurfacePref,
 } from "@/shared/lib/theme";
 
+interface SegmentedOption<T extends string> {
+  key: T;
+  label: string;
+}
+
+interface SegmentedPillControlProps<T extends string> {
+  options: readonly SegmentedOption<T>[];
+  value: T;
+  onChange: (next: T) => void;
+  mb?: number;
+}
+
+function SegmentedPillControl<T extends string>({
+  options,
+  value,
+  onChange,
+  mb = 1.5,
+}: SegmentedPillControlProps<T>) {
+  return (
+    <Stack
+      direction="row"
+      spacing={0.5}
+      sx={{
+        p: "4px",
+        borderRadius: "999px",
+        bgcolor: "var(--pp-surface-low)",
+        mb,
+      }}
+    >
+      {options.map((opt) => {
+        const active = value === opt.key;
+        return (
+          <Button
+            key={opt.key}
+            size="small"
+            fullWidth
+            variant="text"
+            onClick={() => onChange(opt.key)}
+            sx={{
+              py: 0.5,
+              px: 1,
+              fontSize: "0.75rem",
+              ...(active
+                ? {
+                    bgcolor: "var(--pp-primary-container)",
+                    color: "var(--pp-on-primary-container)",
+                  }
+                : { color: "text.secondary" }),
+            }}
+          >
+            {opt.label}
+          </Button>
+        );
+      })}
+    </Stack>
+  );
+}
+
 export function ThemeSwitcher() {
   const { locale, t } = useLocale();
   const {
@@ -32,13 +90,13 @@ export function ThemeSwitcher() {
 
   const open = Boolean(anchorEl);
 
-  const surfaces: { key: ThemeSurfacePref; label: string }[] = [
+  const surfaces: readonly SegmentedOption<ThemeSurfacePref>[] = [
     { key: "auto", label: t.theme.surfaceAuto },
     { key: "material", label: t.theme.surfaceMaterial },
     { key: "liquid", label: t.theme.surfaceLiquid },
   ];
 
-  const modes: { key: ThemeModePref; label: string }[] = [
+  const modes: readonly SegmentedOption<ThemeModePref>[] = [
     { key: "system", label: t.theme.modeAuto },
     { key: "dark", label: t.theme.modeDark },
     { key: "light", label: t.theme.modeLight },
@@ -97,44 +155,16 @@ export function ThemeSwitcher() {
         <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
           {t.theme.surfaceLabel}
         </Typography>
-        <Stack
-          direction="row"
-          spacing={0.5}
-          sx={{
-            p: "4px",
-            borderRadius: "999px",
-            bgcolor: "var(--pp-surface-low)",
-            mb: prefs.surface === "auto" ? 0.75 : 1.5,
-          }}
-        >
-          {surfaces.map((s) => {
-            const active = prefs.surface === s.key;
-            return (
-              <Button
-                key={s.key}
-                size="small"
-                fullWidth
-                variant="text"
-                onClick={() => setSurface(s.key)}
-                sx={{
-                  py: 0.5,
-                  px: 1,
-                  fontSize: "0.75rem",
-                  ...(active
-                    ? {
-                        bgcolor: "var(--pp-primary-container)",
-                        color: "var(--pp-on-primary-container)",
-                      }
-                    : { color: "text.secondary" }),
-                }}
-              >
-                {s.label}
-              </Button>
-            );
-          })}
-        </Stack>
+        <SegmentedPillControl
+          options={surfaces}
+          value={prefs.surface}
+          onChange={setSurface}
+          mb={prefs.surface === "auto" ? 0.75 : 1.5}
+        />
         {prefs.surface === "auto" && (
-          <Typography sx={{ fontSize: "0.7rem", color: "text.disabled", mb: 1.5, lineHeight: 1.35 }}>
+          <Typography
+            sx={{ fontSize: "0.7rem", color: "text.disabled", mb: 1.5, lineHeight: 1.35 }}
+          >
             {platformSurface === "liquid"
               ? t.theme.surfaceAutoLiquidHint
               : t.theme.surfaceAutoMaterialHint}
@@ -146,42 +176,7 @@ export function ThemeSwitcher() {
         <Typography sx={{ fontSize: "0.74rem", color: "text.secondary", mb: 0.75 }}>
           {t.theme.modeLabel}
         </Typography>
-        <Stack
-          direction="row"
-          spacing={0.5}
-          sx={{
-            p: "4px",
-            borderRadius: "999px",
-            bgcolor: "var(--pp-surface-low)",
-            mb: 1.5,
-          }}
-        >
-          {modes.map((m) => {
-            const active = prefs.mode === m.key;
-            return (
-              <Button
-                key={m.key}
-                size="small"
-                fullWidth
-                variant="text"
-                onClick={() => setMode(m.key)}
-                sx={{
-                  py: 0.5,
-                  px: 1,
-                  fontSize: "0.75rem",
-                  ...(active
-                    ? {
-                        bgcolor: "var(--pp-primary-container)",
-                        color: "var(--pp-on-primary-container)",
-                      }
-                    : { color: "text.secondary" }),
-                }}
-              >
-                {m.label}
-              </Button>
-            );
-          })}
-        </Stack>
+        <SegmentedPillControl options={modes} value={prefs.mode} onChange={setMode} />
 
         <Divider sx={{ borderColor: "var(--pp-line)", mb: 1.5 }} />
 

@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
+import { ALLOWED_IMAGE_HOST_LIST } from "./src/shared/config/constants";
+
+const allowedImgOrigins = ALLOWED_IMAGE_HOST_LIST.map((host) => `https://${host}`).join(" ");
 
 const cspHeader = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://clan.fastly.steamstatic.com https://cmsassets.rgpub.io https://images.contentstack.io https://blz-contentstack-images.akamaized.net",
+  `img-src 'self' data: ${allowedImgOrigins}`,
   "font-src 'self'",
   "media-src 'self' blob:",
   "connect-src 'self'",

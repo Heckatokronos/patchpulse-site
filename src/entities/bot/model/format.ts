@@ -15,7 +15,7 @@ export function formatUptime(secs: number, locale: Locale = "ru"): string {
   return `${Math.max(1, mins)} мин`;
 }
 
-export function formatDateTimeRu(unixSecs: number, locale: Locale = "ru"): string {
+export function formatDateTime(unixSecs: number, locale: Locale = "ru"): string {
   try {
     return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ru-RU", {
       day: "2-digit",

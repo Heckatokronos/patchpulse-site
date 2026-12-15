@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { writeClientCookie } from "../cookies";
 import { DICTIONARIES, type Dictionary } from "./dictionary";
 import type { Locale } from "./types";
 
@@ -28,9 +29,7 @@ export function LocaleProvider({
 
   const setLocale = (next: Locale) => {
     setLocaleState(next);
-    if (typeof document !== "undefined") {
-      document.cookie = `pp-locale=${next}; path=/; max-age=31536000; SameSite=Lax`;
-    }
+    writeClientCookie("pp-locale", next);
   };
 
   const value = useMemo<LocaleContextValue>(

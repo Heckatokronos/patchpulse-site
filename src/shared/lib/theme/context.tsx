@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { createTheme, ThemeProvider, type Theme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
+import { writeClientCookie } from "../cookies";
 import {
   buildMaterialYouTokens,
   detectBrowserAccentHex,
@@ -191,18 +192,6 @@ function getOrCreateMuiTheme(
           paper: overlayStyles,
         },
       },
-      MuiAccordion: {
-        defaultProps: {
-          disableGutters: true,
-          elevation: 0,
-        },
-        styleOverrides: {
-          root: {
-            backgroundColor: "transparent",
-            "&::before": { display: "none" },
-          },
-        },
-      },
     },
   });
 
@@ -214,11 +203,6 @@ function getOrCreateMuiTheme(
   }
   muiThemeCache.set(cacheKey, built);
   return built;
-}
-
-function writeCookie(name: string, value: string) {
-  if (typeof document === "undefined") return;
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax`;
 }
 
 export function MaterialYouProvider({
@@ -300,24 +284,24 @@ export function MaterialYouProvider({
 
   const setMode = (mode: ThemeModePref) => {
     setPrefs((prev) => ({ ...prev, mode }));
-    writeCookie("pp-theme-mode", mode);
+    writeClientCookie("pp-theme-mode", mode);
   };
 
   const setSurface = (surface: ThemeSurfacePref) => {
     setPrefs((prev) => ({ ...prev, surface }));
-    writeCookie("pp-theme-surface", surface);
+    writeClientCookie("pp-theme-surface", surface);
   };
 
   const setSeedId = (seedId: ThemeSeedId) => {
     setPrefs((prev) => ({ ...prev, seedId }));
-    writeCookie("pp-theme-seed", seedId);
+    writeClientCookie("pp-theme-seed", seedId);
   };
 
   const setCustomHex = (hex: string) => {
     if (!isValidHexColor(hex)) return;
     setPrefs((prev) => ({ ...prev, seedId: "custom", customHex: hex }));
-    writeCookie("pp-theme-seed", "custom");
-    writeCookie("pp-theme-hex", hex);
+    writeClientCookie("pp-theme-seed", "custom");
+    writeClientCookie("pp-theme-hex", hex);
   };
 
   const value = useMemo<ThemeSettingsContextValue>(

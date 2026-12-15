@@ -6,17 +6,16 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Toolbar from "@mui/material/Toolbar";
+import { useOverview } from "@/entities/bot";
 import { LocaleSwitcher } from "@/features/locale-switcher";
 import { ThemeSwitcher } from "@/features/theme-switcher";
 import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
-interface SiteHeaderProps {
-  version: string;
-}
-
-export function SiteHeader({ version }: SiteHeaderProps) {
+export function SiteHeader() {
   const { t } = useLocale();
+  const { overview } = useOverview();
+  const version = overview.bot.version;
 
   return (
     <AppBar

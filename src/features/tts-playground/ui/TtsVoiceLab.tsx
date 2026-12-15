@@ -6,16 +6,23 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { VOICE_OPTIONS, type VoiceKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
-import { VOICE_OPTIONS, type VoiceKey } from "../model/normalize";
 
 export function TtsVoiceLab() {
   const { locale, t } = useLocale();
   const [voice, setVoice] = useState<VoiceKey>(locale === "en" ? "en-female" : "ru-male");
+  const userPickedVoiceRef = useRef(false);
   const [playState, setPlayState] = useState<"idle" | "loading" | "playing">("idle");
   const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
   const [playError, setPlayError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!userPickedVoiceRef.current) {
+      setVoice(locale === "en" ? "en-female" : "ru-male");
+    }
+  }, [locale]);
 
   const selectedOption = VOICE_OPTIONS.find((o) => o.key === voice) ?? VOICE_OPTIONS[0];
   const selectedName = selectedOption
@@ -87,6 +94,7 @@ export function TtsVoiceLab() {
   }
 
   function handleSelectVoice(next: VoiceKey) {
+    userPickedVoiceRef.current = true;
     if (playState !== "idle") stopAudio();
     setPlayError(null);
     setVoice(next);

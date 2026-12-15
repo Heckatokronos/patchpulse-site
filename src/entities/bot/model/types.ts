@@ -64,13 +64,6 @@ export interface PublicOverview {
   };
   rotation: PublicRotation | null;
   clash: PublicClashEvent[];
-  news: {
-    lol: PublicArticle[];
-    deadlock: PublicArticle[];
-    cs2: PublicArticle[];
-    dota2: PublicArticle[];
-    overwatch2: PublicArticle[];
-    valorant: PublicArticle[];
-  };
+  news: Record<GameKey, PublicArticle[]>;
   changelog: PublicChangelogEntry[];
 }
