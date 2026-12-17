@@ -17,6 +17,7 @@ export function TtsVoiceLab() {
   const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
   const [playError, setPlayError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playSeqRef = useRef(0);
 
   useEffect(() => {
     if (!userPickedVoiceRef.current) {
@@ -32,6 +33,7 @@ export function TtsVoiceLab() {
     : voice;
 
   function stopAudio() {
+    playSeqRef.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -43,6 +45,7 @@ export function TtsVoiceLab() {
 
   useEffect(() => {
     return () => {
+      playSeqRef.current += 1;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -58,36 +61,45 @@ export function TtsVoiceLab() {
     if (playState !== "idle") {
       stopAudio();
     }
+    const seq = ++playSeqRef.current;
     setPlayError(null);
     setPlayingKey(targetKey);
     setPlayState("loading");
 
+    const audio = new Audio(`/api/tts-sample?voice=${targetKey}`);
+    audioRef.current = audio;
+
+    audio.addEventListener("ended", () => {
+      if (audioRef.current === audio && playSeqRef.current === seq) {
+        audioRef.current = null;
+        setPlayState("idle");
+        setPlayingKey(null);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      if (audioRef.current === audio && playSeqRef.current === seq) {
+        audioRef.current = null;
+        setPlayState("idle");
+        setPlayingKey(null);
+        setPlayError(t.tts.sampleUnavailable);
+      }
+    });
+
     try {
-      const audio = new Audio(`/api/tts-sample?voice=${targetKey}`);
-      audioRef.current = audio;
-
-      audio.addEventListener("ended", () => {
-        if (audioRef.current === audio) {
-          audioRef.current = null;
-          setPlayState("idle");
-          setPlayingKey(null);
-        }
-      });
-
-      audio.addEventListener("error", () => {
-        if (audioRef.current === audio) {
-          audioRef.current = null;
-          setPlayState("idle");
-          setPlayingKey(null);
-          setPlayError(t.tts.sampleUnavailable);
-        }
-      });
-
       await audio.play();
-      if (audioRef.current === audio) {
+      if (audioRef.current === audio && playSeqRef.current === seq) {
         setPlayState("playing");
       }
-    } catch {
+    } catch (err) {
+      // Отмена старого воспроизведения при переключении голоса не считается ошибкой нового голоса
+      if (audioRef.current !== audio || playSeqRef.current !== seq) {
+        return;
+      }
+      if (err instanceof DOMException && err.name === "AbortError") {
+        stopAudio();
+        return;
+      }
       stopAudio();
       setPlayError(t.tts.sampleUnavailable);
     }
@@ -122,7 +134,9 @@ export function TtsVoiceLab() {
 
       <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2.25 }}>
         <Box>
-          <Typography sx={{ fontSize: "0.8rem", fontWeight: 500, color: "text.secondary", mb: 1.25 }}>
+          <Typography
+            sx={{ fontSize: "0.8rem", fontWeight: 500, color: "text.secondary", mb: 1.25 }}
+          >
             {t.tts.baseVoiceLabel}
           </Typography>
 
@@ -133,6 +147,7 @@ export function TtsVoiceLab() {
                 <Button
                   key={opt.key}
                   variant="text"
+                  aria-pressed={active}
                   onClick={() => handleSelectVoice(opt.key)}
                   sx={{
                     justifyContent: "flex-start",
@@ -156,8 +171,8 @@ export function TtsVoiceLab() {
                     component="span"
                     sx={{
                       fontSize: "0.74rem",
-                      color: active ? "var(--pp-on-primary-container)" : "text.disabled",
-                      opacity: active ? 0.85 : 1,
+                      color: active ? "var(--pp-on-primary-container)" : "text.secondary",
+                      opacity: active ? 0.9 : 1,
                     }}
                   >
                     {locale === "ru" ? opt.subRu : opt.subEn}
@@ -227,7 +242,7 @@ export function TtsVoiceLab() {
                 sx={{
                   fontFamily: "var(--pp-font-mono), monospace",
                   fontSize: "0.72rem",
-                  color: "text.disabled",
+                  color: "text.secondary",
                 }}
               >
                 {selectedOption.edgeId}

@@ -5,6 +5,7 @@ node_modules
 .next
 dist
 deploy
+tests
 .env
 .env.*
 README.md

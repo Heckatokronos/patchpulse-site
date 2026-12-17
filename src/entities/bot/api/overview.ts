@@ -10,7 +10,7 @@ import {
   type GameKey,
 } from "@/shared";
 import type { Locale } from "@/shared/lib/i18n";
-import { isLoopbackUrl } from "@/shared/lib/server/http";
+import { isLoopbackUrl, readResponseBytesBounded } from "@/shared/lib/server/http";
 import type {
   NewsCategory,
   PublicArticle,
@@ -22,16 +22,35 @@ import type {
 } from "../model/types";
 
 const DEFAULT_CACHE_TTL_SECS = 60;
+const MAX_STALE_AGE_MS = 15 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 1200;
 const MAX_RESPONSE_BYTES = 256 * 1024;
 
 interface CacheEntry {
   data: PublicOverview;
+  lastSuccessAtMs: number;
   expiresAtMs: number;
 }
 
-const cachedByLocale = new Map<Locale, CacheEntry>();
-const inFlightByLocale = new Map<Locale, Promise<PublicOverview>>();
+interface OverviewStore {
+  cachedByLocale: Map<Locale, CacheEntry>;
+  inFlightByLocale: Map<Locale, Promise<PublicOverview>>;
+}
+
+const OVERVIEW_STORE_KEY = Symbol.for("patchpulse.overviewStore.v1");
+
+function getOverviewStore(): OverviewStore {
+  const g = globalThis as unknown as Record<symbol, OverviewStore | undefined>;
+  let store = g[OVERVIEW_STORE_KEY];
+  if (!store) {
+    store = {
+      cachedByLocale: new Map<Locale, CacheEntry>(),
+      inFlightByLocale: new Map<Locale, Promise<PublicOverview>>(),
+    };
+    g[OVERVIEW_STORE_KEY] = store;
+  }
+  return store;
+}
 
 function parseCategory(raw: unknown): NewsCategory {
   if (raw === "patch_notes" || raw === "dev_blog" || raw === "general") return raw;
@@ -47,11 +66,13 @@ function parseArticleList(raw: unknown): PublicArticle[] {
     const title = clampString(rec.title, 240).trim();
     const url = safeHttpUrl(rec.url);
     if (!title || !url) continue;
+    const description = clampString(rec.description, 2600);
+    const fullDescription = clampString(rec.full_description, 4000) || description;
     out.push({
       category: parseCategory(rec.category),
       title,
-      description: clampString(rec.description, 2600),
-      full_description: clampString(rec.full_description, 4000),
+      description,
+      full_description: fullDescription,
       url,
       image_url: safeImageUrl(rec.image_url),
     });
@@ -154,48 +175,67 @@ function parseChangelog(raw: unknown): PublicChangelogEntry[] {
   return out;
 }
 
+function isFiniteNumber(v: unknown): v is number {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
 function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | null {
   const root = asRecord(raw);
   if (!root) return null;
   const botRec = asRecord(root.bot);
   const statusRec = asRecord(root.status);
   const newsRec = asRecord(root.news);
-  if (!botRec) return null;
+  if (!botRec || !statusRec || !newsRec) return null;
+
+  // Строгая валидация обязательных полей bot, чтобы неполный/битый ответ не считался live
+  if (
+    typeof botRec.version !== "string" ||
+    !botRec.version.trim() ||
+    !isFiniteNumber(botRec.uptime_secs) ||
+    !isFiniteNumber(botRec.guilds_count) ||
+    !isFiniteNumber(botRec.poll_cycles) ||
+    !isFiniteNumber(botRec.poll_errors) ||
+    typeof botRec.riot_platform !== "string" ||
+    typeof botRec.riot_key_ok !== "boolean" ||
+    typeof botRec.deadlock_checked !== "boolean" ||
+    typeof botRec.deadlock_rss_ok !== "boolean" ||
+    typeof botRec.deadlock_steam_ok !== "boolean"
+  ) {
+    return null;
+  }
 
   const platform = clampString(botRec.riot_platform, 16, "ru").toLowerCase();
 
   return {
     source: "live",
+    stale: false,
     fetched_at_unix: Math.floor(Date.now() / 1000),
     bot: {
-      version: clampString(botRec.version, 24, APP_FALLBACK_VERSION),
+      version: clampString(botRec.version.trim(), 24, APP_FALLBACK_VERSION),
       uptime_secs: clampInt(botRec.uptime_secs, 0, 1_000_000_000, 0),
       guilds_count: clampInt(botRec.guilds_count, 0, 1_000_000, 0),
       poll_cycles: clampInt(botRec.poll_cycles, 0, 1_000_000_000, 0),
       poll_errors: clampInt(botRec.poll_errors, 0, 1_000_000_000, 0),
-      last_poll_unix:
-        typeof botRec.last_poll_unix === "number" && Number.isFinite(botRec.last_poll_unix)
-          ? clampInt(botRec.last_poll_unix, 0, 9_999_999_999, 0)
-          : null,
+      last_poll_unix: isFiniteNumber(botRec.last_poll_unix)
+        ? clampInt(botRec.last_poll_unix, 0, 9_999_999_999, 0)
+        : null,
       riot_platform: platform,
-      riot_key_ok: Boolean(botRec.riot_key_ok),
-      deadlock_checked: Boolean(botRec.deadlock_checked),
-      deadlock_rss_ok: Boolean(botRec.deadlock_rss_ok),
-      deadlock_steam_ok: Boolean(botRec.deadlock_steam_ok),
+      riot_key_ok: botRec.riot_key_ok,
+      deadlock_checked: botRec.deadlock_checked,
+      deadlock_rss_ok: botRec.deadlock_rss_ok,
+      deadlock_steam_ok: botRec.deadlock_steam_ok,
     },
     status: {
-      platform: clampString(statusRec?.platform, 16, platform).toLowerCase(),
-      alerts: parseAlerts(statusRec?.alerts, locale),
-      updated_at_unix:
-        typeof statusRec?.updated_at_unix === "number" &&
-        Number.isFinite(statusRec.updated_at_unix)
-          ? clampInt(statusRec.updated_at_unix, 0, 9_999_999_999, 0)
-          : null,
+      platform: clampString(statusRec.platform, 16, platform).toLowerCase(),
+      alerts: parseAlerts(statusRec.alerts, locale),
+      updated_at_unix: isFiniteNumber(statusRec.updated_at_unix)
+        ? clampInt(statusRec.updated_at_unix, 0, 9_999_999_999, 0)
+        : null,
     },
     rotation: parseRotation(root.rotation),
     clash: parseClash(root.clash),
     news: Object.fromEntries(
-      GAME_KEYS.map((key) => [key, parseArticleList(newsRec?.[key])]),
+      GAME_KEYS.map((key) => [key, parseArticleList(newsRec[key])]),
     ) as Record<GameKey, PublicArticle[]>,
     changelog: parseChangelog(root.changelog),
   };
@@ -206,6 +246,7 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
   const isRu = locale === "ru";
   return {
     source: "fallback",
+    stale: false,
     fetched_at_unix: now,
     bot: {
       version: APP_FALLBACK_VERSION,
@@ -216,14 +257,14 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
       last_poll_unix: null,
       riot_platform: "ru",
       riot_key_ok: true,
-      deadlock_checked: true,
-      deadlock_rss_ok: true,
-      deadlock_steam_ok: true,
+      deadlock_checked: false,
+      deadlock_rss_ok: false,
+      deadlock_steam_ok: false,
     },
     status: {
       platform: "ru",
       alerts: [],
-      updated_at_unix: now,
+      updated_at_unix: null,
     },
     rotation: isRu
       ? {
@@ -373,13 +414,20 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
   };
 }
 
-async function fetchFromLocalBot(locale: Locale): Promise<PublicOverview> {
+type FetchOutcome =
+  | { ok: true; data: PublicOverview }
+  | { ok: false; demoMode: boolean; reason: string };
+
+async function fetchFromLocalBot(locale: Locale): Promise<FetchOutcome> {
   const baseUrl = (process.env.BOT_API_URL ?? "http://127.0.0.1:8766").trim().replace(/\/+$/, "");
   const token = (process.env.BOT_API_TOKEN ?? "").trim();
-  const cached = cachedByLocale.get(locale)?.data;
 
-  if (!token || !isLoopbackUrl(baseUrl)) {
-    return buildFallbackOverview(locale);
+  if (!token) {
+    return { ok: false, demoMode: true, reason: "no_token" };
+  }
+  if (!isLoopbackUrl(baseUrl)) {
+    console.error("[overview] Rejected non-loopback BOT_API_URL");
+    return { ok: false, demoMode: false, reason: "non_loopback" };
   }
 
   try {
@@ -390,48 +438,103 @@ async function fetchFromLocalBot(locale: Locale): Promise<PublicOverview> {
         Accept: "application/json",
       },
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
-    if (!resp.ok) return cached ?? buildFallbackOverview(locale);
-
-    const contentLength = Number(resp.headers.get("content-length") ?? "0");
-    if (Number.isFinite(contentLength) && contentLength > MAX_RESPONSE_BYTES) {
-      return cached ?? buildFallbackOverview(locale);
+    if (!resp.ok) {
+      console.error(`[overview] Bot API returned HTTP ${resp.status} for locale=${locale}`);
+      return { ok: false, demoMode: false, reason: `http_${resp.status}` };
     }
 
-    const rawText = await resp.text();
-    if (rawText.length > MAX_RESPONSE_BYTES) {
-      return cached ?? buildFallbackOverview(locale);
+    const bytes = await readResponseBytesBounded(resp, MAX_RESPONSE_BYTES);
+    if (!bytes) {
+      console.error(`[overview] Bot API response exceeded ${MAX_RESPONSE_BYTES} bytes`);
+      return { ok: false, demoMode: false, reason: "payload_too_large" };
     }
 
+    const rawText = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
     const validated = parseOverviewPayload(JSON.parse(rawText) as unknown, locale);
-    return validated ?? cached ?? buildFallbackOverview(locale);
-  } catch {
-    return cached ?? buildFallbackOverview(locale);
+    if (!validated) {
+      console.error(`[overview] Bot API returned invalid schema for locale=${locale}`);
+      return { ok: false, demoMode: false, reason: "invalid_schema" };
+    }
+
+    return { ok: true, data: validated };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "unknown_error";
+    console.error(`[overview] Bot API fetch failed (${name}) for locale=${locale}`);
+    return { ok: false, demoMode: false, reason: name };
   }
 }
 
 function startRefresh(locale: Locale, ttlSecs: number): Promise<PublicOverview> {
-  const existing = inFlightByLocale.get(locale);
+  const store = getOverviewStore();
+  const existing = store.inFlightByLocale.get(locale);
   if (existing) return existing;
 
   const promise = fetchFromLocalBot(locale)
-    .then((data) => {
-      cachedByLocale.set(locale, { data, expiresAtMs: Date.now() + ttlSecs * 1000 });
-      return data;
+    .then((outcome) => {
+      const nowMs = Date.now();
+      const nextExpiresMs = nowMs + ttlSecs * 1000;
+      const nextRefreshUnix = Math.floor(nextExpiresMs / 1000);
+
+      if (outcome.ok) {
+        const fresh: PublicOverview = {
+          ...outcome.data,
+          stale: false,
+          next_refresh_unix: nextRefreshUnix,
+        };
+        store.cachedByLocale.set(locale, {
+          data: fresh,
+          lastSuccessAtMs: nowMs,
+          expiresAtMs: nextExpiresMs,
+        });
+        return fresh;
+      }
+
+      const prev = store.cachedByLocale.get(locale);
+      if (
+        !outcome.demoMode &&
+        prev &&
+        prev.data.source === "live" &&
+        nowMs - prev.lastSuccessAtMs <= MAX_STALE_AGE_MS
+      ) {
+        const staleData: PublicOverview = {
+          ...prev.data,
+          stale: true,
+          next_refresh_unix: nextRefreshUnix,
+        };
+        store.cachedByLocale.set(locale, {
+          data: staleData,
+          lastSuccessAtMs: prev.lastSuccessAtMs,
+          expiresAtMs: nextExpiresMs,
+        });
+        return staleData;
+      }
+
+      const fallback: PublicOverview = {
+        ...buildFallbackOverview(locale),
+        next_refresh_unix: nextRefreshUnix,
+      };
+      store.cachedByLocale.set(locale, {
+        data: fallback,
+        lastSuccessAtMs: 0,
+        expiresAtMs: nextExpiresMs,
+      });
+      return fallback;
     })
     .finally(() => {
-      inFlightByLocale.delete(locale);
+      store.inFlightByLocale.delete(locale);
     });
 
-  inFlightByLocale.set(locale, promise);
+  store.inFlightByLocale.set(locale, promise);
   return promise;
 }
 
 export async function getPublicOverview(
   locale: Locale = "en",
-  forceRefresh = false,
+  waitIfExpired = false,
 ): Promise<PublicOverview> {
   const ttlSecs = Math.max(
     5,
@@ -441,13 +544,17 @@ export async function getPublicOverview(
     ),
   );
   const nowMs = Date.now();
-  const cached = cachedByLocale.get(locale);
+  const store = getOverviewStore();
+  const cached = store.cachedByLocale.get(locale);
 
-  if (!forceRefresh && cached) {
+  if (cached) {
     if (cached.expiresAtMs > nowMs) {
       return cached.data;
     }
-    // Stale-While-Revalidate: return cached data in 0ms and refresh asynchronously
+    if (waitIfExpired) {
+      return startRefresh(locale, ttlSecs);
+    }
+    // Stale-While-Revalidate: return cached data immediately and refresh asynchronously
     void startRefresh(locale, ttlSecs);
     return cached.data;
   }

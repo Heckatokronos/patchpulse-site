@@ -55,7 +55,9 @@ export interface PublicBotStats {
 
 export interface PublicOverview {
   source: "live" | "fallback";
+  stale?: boolean;
   fetched_at_unix: number;
+  next_refresh_unix?: number;
   bot: PublicBotStats;
   status: {
     platform: string;

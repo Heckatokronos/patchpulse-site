@@ -15,28 +15,43 @@ interface OpeningSectionProps {
 export function OpeningSection({ previewSlot }: OpeningSectionProps) {
   const { locale, t } = useLocale();
   const { overview } = useOverview();
-  const isLive = overview.source === "live";
-  const sourcesOk =
-    overview.bot.riot_key_ok &&
-    (!overview.bot.deadlock_checked ||
-      overview.bot.deadlock_rss_ok ||
-      overview.bot.deadlock_steam_ok);
+  const isStale = overview.source === "live" && Boolean(overview.stale);
+  const isLive = overview.source === "live" && !isStale;
+  const hasPolled = overview.bot.poll_cycles > 0 && overview.bot.last_poll_unix !== null;
+  const riotVerified = hasPolled && overview.status.updated_at_unix !== null;
+  const steamVerified = hasPolled && overview.bot.deadlock_checked;
 
-  const liveSummary = isLive
-    ? `${t.opening.serversLabel} ${overview.bot.guilds_count} · ${sourcesOk ? t.opening.factSourcesOk : t.opening.factSourcesFail} · ${t.opening.factNoLogsCap.toLowerCase()}.`
-    : t.opening.setupHint;
+  const sourcesLabel =
+    !riotVerified || !steamVerified
+      ? t.opening.factSourcesPending
+      : overview.bot.riot_key_ok &&
+          (overview.bot.deadlock_steam_ok || overview.bot.deadlock_rss_ok)
+        ? t.opening.factSourcesOk
+        : t.opening.factSourcesFail;
+
+  const pillLabel = isStale
+    ? t.opening.tagStale
+    : isLive
+      ? overview.bot.uptime_secs > 0
+        ? `${t.opening.tagLivePrefix} ${formatUptime(overview.bot.uptime_secs, locale)}`
+        : t.opening.tagLiveOnline
+      : t.opening.tagDemo;
+
+  const liveSummary =
+    overview.source === "live"
+      ? `${t.opening.serversLabel} ${overview.bot.guilds_count} · ${sourcesLabel} · ${t.opening.factNoLogsCap.toLowerCase()}.`
+      : t.opening.setupHint;
 
   return (
     <section className="opening">
       <div className="wrap opening-grid">
         <div>
           <Box className="opening-pill">
-            <span className={`opening-pill-dot${isLive ? " is-live" : ""}`} aria-hidden="true" />
-            <span>
-              {isLive
-                ? `${t.opening.tagLivePrefix} ${formatUptime(overview.bot.uptime_secs, locale)}`
-                : t.opening.tagDemo}
-            </span>
+            <span
+              className={`opening-pill-dot${isLive ? " is-live" : isStale ? " is-stale" : ""}`}
+              aria-hidden="true"
+            />
+            <span>{pillLabel}</span>
           </Box>
           <h1>{t.opening.h1}</h1>
           <p className="opening-copy">{t.opening.copy}</p>

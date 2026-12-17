@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 import { ALLOWED_IMAGE_HOST_LIST } from "./src/shared/config/constants";
 
 const allowedImgOrigins = ALLOWED_IMAGE_HOST_LIST.map((host) => `https://${host}`).join(" ");
+const isDev = process.env.NODE_ENV !== "production";
 
 const cspHeader = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  isDev ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'" : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: ${allowedImgOrigins}`,
   "font-src 'self'",
@@ -34,7 +35,10 @@ const nextConfig: NextConfig = {
       {
         source: "/assets/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
+          },
         ],
       },
       {
@@ -46,7 +50,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],

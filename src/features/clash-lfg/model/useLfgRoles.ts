@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 
 export const SELF_MARKER = "__SELF__";
 
@@ -18,10 +18,19 @@ const INITIAL_ROLES: LfgRole[] = [
   { code: "sup", label: "✨ Support", user: null },
 ];
 
-export function useLfgRoles() {
+interface ClashLfgContextValue {
+  roles: LfgRole[];
+  filledCount: number;
+  toggleRole: (code: string) => void;
+  leaveRoster: () => void;
+}
+
+const ClashLfgContext = createContext<ClashLfgContextValue | null>(null);
+
+function useLocalLfgState(): ClashLfgContextValue {
   const [roles, setRoles] = useState<LfgRole[]>(INITIAL_ROLES);
 
-  function toggleRole(code: string) {
+  const toggleRole = useCallback((code: string) => {
     setRoles((prev) => {
       const target = prev.find((r) => r.code === code);
       if (!target) return prev;
@@ -37,13 +46,27 @@ export function useLfgRoles() {
       }
       return prev;
     });
-  }
+  }, []);
 
-  function leaveRoster() {
+  const leaveRoster = useCallback(() => {
     setRoles((prev) => prev.map((r) => (r.user === SELF_MARKER ? { ...r, user: null } : r)));
-  }
+  }, []);
 
-  const filledCount = roles.filter((r) => r.user !== null).length;
+  const filledCount = useMemo(() => roles.filter((r) => r.user !== null).length, [roles]);
 
-  return { roles, filledCount, toggleRole, leaveRoster };
+  return useMemo(
+    () => ({ roles, filledCount, toggleRole, leaveRoster }),
+    [roles, filledCount, toggleRole, leaveRoster],
+  );
+}
+
+export function ClashLfgProvider({ children }: { children: React.ReactNode }) {
+  const value = useLocalLfgState();
+  return <ClashLfgContext.Provider value={value}>{children}</ClashLfgContext.Provider>;
+}
+
+export function useLfgRoles(): ClashLfgContextValue {
+  const ctx = useContext(ClashLfgContext);
+  const fallback = useLocalLfgState();
+  return ctx ?? fallback;
 }

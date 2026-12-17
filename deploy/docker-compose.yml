@@ -1,6 +1,6 @@
 services:
   patchpulse-site:
-    image: ghcr.io/heckatokronos/patchpulse-site:latest
+    image: ghcr.io/heckatokronos/patchpulse-site:${IMAGE_TAG:-latest}
     container_name: patchpulse-site
     restart: unless-stopped
 

@@ -5,15 +5,43 @@ import {
   extractClientKey,
   isLoopbackUrl,
   rateLimitJsonResponse,
+  readErrorSnippetBounded,
+  readResponseBytesBounded,
 } from "@/shared/lib/server/http";
 
 export const dynamic = "force-dynamic";
 
 const MAX_AUDIO_BYTES = 256 * 1024;
 const FETCH_TIMEOUT_MS = 22_000;
+const AUDIO_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
-const audioCache = new Map<VoiceKey, Uint8Array>();
+interface CachedAudio {
+  bytes: Uint8Array;
+  expiresAtMs: number;
+}
+
+const audioCache = new Map<VoiceKey, CachedAudio>();
 const inFlight = new Map<VoiceKey, Promise<Uint8Array | null>>();
+
+/** Проверяет базовую сигнатуру MP3-потока (ID3v2 тег или MPEG frame sync word). */
+function looksLikeMp3(buf: Uint8Array): boolean {
+  if (buf.byteLength < 256) return false;
+  // ID3v2 header: "ID3"
+  if (buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
+    return true;
+  }
+  // MPEG audio frame sync: 11 set bits (0xFF followed by 0xE0 mask)
+  if (buf[0] === 0xff && ((buf[1] ?? 0) & 0xe0) === 0xe0) {
+    return true;
+  }
+  return false;
+}
+
+function isAudioContentType(raw: string | null): boolean {
+  if (!raw) return false;
+  const mediaType = raw.split(";")[0]?.trim().toLowerCase() ?? "";
+  return mediaType === "audio/mpeg" || mediaType === "audio/mp3" || mediaType === "application/octet-stream";
+}
 
 async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> {
   const daemonUrl = (process.env.TTS_DAEMON_URL ?? "http://127.0.0.1:8765/tts").trim();
@@ -40,39 +68,53 @@ async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> 
       },
       body: payloadBytes,
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     if (!resp.ok) {
-      const errText = await resp.text().catch(() => "");
+      const errText = await readErrorSnippetBounded(resp, 512);
+      console.error(`[tts-sample] Daemon returned HTTP ${resp.status} for ${key}: ${errText}`);
+      return null;
+    }
+
+    const contentType = resp.headers.get("content-type");
+    if (!isAudioContentType(contentType)) {
+      await resp.body?.cancel().catch(() => {});
       console.error(
-        `[tts-sample] Daemon returned HTTP ${resp.status} for ${key}: ${errText.slice(0, 200)}`,
+        `[tts-sample] Rejected unexpected Content-Type "${contentType ?? ""}" for ${key}`,
       );
       return null;
     }
 
-    const buf = new Uint8Array(await resp.arrayBuffer());
-    if (buf.byteLength < 256 || buf.byteLength > MAX_AUDIO_BYTES) {
-      console.error(`[tts-sample] Unexpected audio size for ${key}: ${buf.byteLength} bytes`);
+    const buf = await readResponseBytesBounded(resp, MAX_AUDIO_BYTES);
+    if (!buf || !looksLikeMp3(buf)) {
+      console.error(
+        `[tts-sample] Rejected invalid or oversized MP3 payload for ${key} (${buf ? buf.byteLength : "overflow"} bytes)`,
+      );
       return null;
     }
     return buf;
   } catch (err) {
-    console.error(`[tts-sample] Failed to reach daemon (${daemonUrl}) for ${key}:`, err);
+    const name = err instanceof Error ? err.name : "unknown_error";
+    console.error(`[tts-sample] Failed to reach daemon for ${key} (${name})`);
     return null;
   }
 }
 
 async function getCachedSample(key: VoiceKey): Promise<Uint8Array | null> {
+  const now = Date.now();
   const cached = audioCache.get(key);
-  if (cached) return cached;
+  if (cached && cached.expiresAtMs > now) return cached.bytes;
 
   const existing = inFlight.get(key);
   if (existing) return existing;
 
   const promise = fetchSampleFromDaemon(key)
     .then((audio) => {
-      if (audio) audioCache.set(key, audio);
+      if (audio) {
+        audioCache.set(key, { bytes: audio, expiresAtMs: Date.now() + AUDIO_CACHE_TTL_MS });
+      }
       return audio;
     })
     .finally(() => {
@@ -81,6 +123,62 @@ async function getCachedSample(key: VoiceKey): Promise<Uint8Array | null> {
 
   inFlight.set(key, promise);
   return promise;
+}
+
+type ParsedByteRange =
+  | { kind: "none" }
+  | { kind: "ok"; start: number; end: number }
+  | { kind: "unsatisfiable" };
+
+/** Разбор одного диапазона Range по RFC 9110 (включая суффиксный bytes=-N). */
+function parseByteRange(rangeHeader: string | null, total: number): ParsedByteRange {
+  if (!rangeHeader) return { kind: "none" };
+  const trimmed = rangeHeader.trim();
+  if (!trimmed.toLowerCase().startsWith("bytes=")) return { kind: "none" };
+  const spec = trimmed.slice(6).trim();
+  // Мульти-диапазоны не поддерживаются - игнорируем заголовок целиком по RFC 9110
+  if (!spec || spec.includes(",")) return { kind: "none" };
+
+  const match = /^(\d*)-(\d*)$/.exec(spec);
+  if (!match) return { kind: "none" };
+
+  const startStr = match[1] ?? "";
+  const endStr = match[2] ?? "";
+
+  if (!startStr && !endStr) {
+    return { kind: "none" };
+  }
+
+  if (total <= 0) {
+    return { kind: "unsatisfiable" };
+  }
+
+  // Суффиксный диапазон: bytes=-N (последние N байт)
+  if (!startStr && endStr) {
+    const suffixLen = Number.parseInt(endStr, 10);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
+      return { kind: "unsatisfiable" };
+    }
+    const start = Math.max(0, total - suffixLen);
+    return { kind: "ok", start, end: total - 1 };
+  }
+
+  // Обычный диапазон: bytes=start- или bytes=start-end
+  const start = Number.parseInt(startStr, 10);
+  if (!Number.isFinite(start) || start < 0 || start >= total) {
+    return { kind: "unsatisfiable" };
+  }
+
+  if (!endStr) {
+    return { kind: "ok", start, end: total - 1 };
+  }
+
+  const end = Number.parseInt(endStr, 10);
+  if (!Number.isFinite(end) || end < start) {
+    return { kind: "none" };
+  }
+
+  return { kind: "ok", start, end: Math.min(end, total - 1) };
 }
 
 export async function GET(req: NextRequest) {
@@ -112,34 +210,33 @@ export async function GET(req: NextRequest) {
   }
 
   const total = audio.byteLength;
-  const rangeHeader = req.headers.get("range");
-  if (rangeHeader) {
-    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
-    if (match) {
-      const start = match[1] ? Number.parseInt(match[1], 10) : 0;
-      const end = match[2] ? Math.min(Number.parseInt(match[2], 10), total - 1) : total - 1;
-      if (
-        Number.isFinite(start) &&
-        Number.isFinite(end) &&
-        start >= 0 &&
-        start <= end &&
-        end < total
-      ) {
-        const slice = audio.slice(start, end + 1);
-        const body = new Blob([slice], { type: "audio/mpeg" });
-        return new NextResponse(body, {
-          status: 206,
-          headers: {
-            "Content-Type": "audio/mpeg",
-            "Content-Length": String(slice.byteLength),
-            "Content-Range": `bytes ${start}-${end}/${total}`,
-            "Accept-Ranges": "bytes",
-            "Cache-Control": "public, max-age=86400, immutable",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
-      }
-    }
+  const parsedRange = parseByteRange(req.headers.get("range"), total);
+
+  if (parsedRange.kind === "unsatisfiable") {
+    return new NextResponse(null, {
+      status: 416,
+      headers: {
+        "Content-Range": `bytes */${total}`,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+  if (parsedRange.kind === "ok") {
+    const slice = audio.slice(parsedRange.start, parsedRange.end + 1);
+    const body = new Blob([slice], { type: "audio/mpeg" });
+    return new NextResponse(body, {
+      status: 206,
+      headers: {
+        "Content-Type": "audio/mpeg",
+        "Content-Length": String(slice.byteLength),
+        "Content-Range": `bytes ${parsedRange.start}-${parsedRange.end}/${total}`,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
   }
 
   const body = new Blob([audio.slice()], { type: "audio/mpeg" });
@@ -149,7 +246,7 @@ export async function GET(req: NextRequest) {
       "Content-Type": "audio/mpeg",
       "Content-Length": String(total),
       "Accept-Ranges": "bytes",
-      "Cache-Control": "public, max-age=86400, immutable",
+      "Cache-Control": "public, max-age=3600",
       "X-Content-Type-Options": "nosniff",
     },
   });

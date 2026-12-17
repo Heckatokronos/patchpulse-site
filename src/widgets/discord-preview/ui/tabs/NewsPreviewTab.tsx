@@ -30,33 +30,39 @@ export function NewsPreviewTab({
   const gameInfo = GAME_META[game];
   const safeArticleHref = article ? safeHttpUrl(article.url) : null;
   const safeArticleImg = article ? safeImageUrl(article.image_url) : null;
+  const fullBody = article ? article.full_description || article.description : "";
   const isPreviewClamped =
     article !== null &&
     (article.description.length > 180 || article.description.split("\n").length > 4);
   const hasMoreDetails =
     article !== null &&
-    (isPreviewClamped || article.full_description.length > article.description.length + 40);
+    fullBody.trim().length > 0 &&
+    (isPreviewClamped || fullBody.length > article.description.length + 40);
 
   return (
     <Paper className="dc-card" sx={dcCardSx(gameInfo.borderVar)}>
       <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
-        {GAME_KEYS.map((g) => (
-          <Chip
-            key={g}
-            size="small"
-            label={GAME_META[g].label}
-            onClick={() => onSelectGame(g)}
-            variant={game === g ? "filled" : "outlined"}
-            sx={{
-              height: 24,
-              fontFamily: "var(--pp-font-mono), monospace",
-              fontSize: "0.7rem",
-              bgcolor: game === g ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.03)",
-              color: game === g ? "#f2f3f5" : "#949ba4",
-              borderColor: game === g ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)",
-            }}
-          />
-        ))}
+        {GAME_KEYS.map((g) => {
+          const active = game === g;
+          return (
+            <Chip
+              key={g}
+              size="small"
+              label={GAME_META[g].label}
+              onClick={() => onSelectGame(g)}
+              aria-pressed={active}
+              variant={active ? "filled" : "outlined"}
+              sx={{
+                height: 24,
+                fontFamily: "var(--pp-font-mono), monospace",
+                fontSize: "0.7rem",
+                bgcolor: active ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.03)",
+                color: active ? "#f2f3f5" : "#b5bac1",
+                borderColor: active ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.1)",
+              }}
+            />
+          );
+        })}
       </Stack>
 
       <div className="dc-cover">

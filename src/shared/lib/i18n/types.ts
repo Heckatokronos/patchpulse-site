@@ -52,6 +52,8 @@ export interface Dictionary {
   };
   opening: {
     tagLivePrefix: string;
+    tagLiveOnline: string;
+    tagStale: string;
     tagDemo: string;
     h1: string;
     copy: string;
@@ -60,6 +62,7 @@ export interface Dictionary {
     setupHint: string;
     serversLabel: string;
     factSourcesOk: string;
+    factSourcesPending: string;
     factSourcesFail: string;
     factNoLogsCap: string;
   };
@@ -70,7 +73,10 @@ export interface Dictionary {
     hintAutoPost: string;
     slashUsedBy: string;
     botDataPrefix: string;
+    staleMode: string;
     demoMode: string;
+    localeSyncError: string;
+    retryBtn: string;
     truncatedHint: string;
     readMore: string;
     openOriginal: string;
@@ -87,6 +93,12 @@ export interface Dictionary {
     statusRegionPrefix: string;
     statusAlertsPrefix: string;
     statusAllOk: string;
+    statusPending: string;
+    statusPendingDesc: string;
+    statusDemo: string;
+    statusDemoDesc: string;
+    statusStale: string;
+    statusStaleNote: string;
     statusRiotLink: string;
     statusNoIncidents: string;
     statusUpdated: string;

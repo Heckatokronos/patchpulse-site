@@ -268,13 +268,17 @@ export function MaterialYouProvider({
       root.style.setProperty(key, val);
     }
 
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (!meta) {
-      meta = document.createElement("meta");
+    const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+    if (metas.length === 0) {
+      const meta = document.createElement("meta");
       meta.name = "theme-color";
+      meta.content = tokens.canvas;
       document.head.appendChild(meta);
+    } else {
+      metas.forEach((meta) => {
+        meta.content = tokens.canvas;
+      });
     }
-    meta.content = tokens.canvas;
   }, [tokens, resolvedMode, resolvedSurface]);
 
   const muiTheme = useMemo(

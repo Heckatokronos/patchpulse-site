@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -9,19 +9,9 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useLocale } from "@/shared/lib/i18n";
+import { SELF_MARKER, useLfgRoles } from "../model/useLfgRoles";
 
-interface MiniRoleRow {
-  code: string;
-  label: string;
-  user: string | null;
-  interactive?: boolean;
-}
-
-const MINI_ROWS: readonly MiniRoleRow[] = [
-  { code: "top", label: "🛡️ Top", user: "@AevaStyleLol" },
-  { code: "mid", label: "⚡ Mid", user: null, interactive: true },
-  { code: "bot", label: "🏹 Bot", user: "@JinxEnjoyer" },
-];
+const MINI_ROLE_CODES = ["top", "mid", "bot"] as const;
 
 const slotBtnBaseSx = {
   minWidth: 74,
@@ -45,11 +35,20 @@ const openSlotBtnSx = {
 
 export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
   const { t } = useLocale();
-  const [midTaken, setMidTaken] = useState(false);
+  const { roles, filledCount, toggleRole } = useLfgRoles();
+
+  const visibleRows = MINI_ROLE_CODES.map((code) => roles.find((r) => r.code === code)).filter(
+    (r): r is NonNullable<typeof r> => r !== undefined,
+  );
 
   function jumpToLfg() {
     window.dispatchEvent(new CustomEvent("pp:switch-preview-tab", { detail: "lfg" }));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const target = document.getElementById("live-preview");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   return (
@@ -91,10 +90,10 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
       <Divider sx={{ borderColor: "rgba(255,255,255,0.07)" }} />
 
       <Stack spacing={0.8}>
-        {MINI_ROWS.map((row) => {
-          const isInteractive = Boolean(row.interactive);
-          const taken = isInteractive ? midTaken : row.user !== null;
-          const displayUser = isInteractive ? (midTaken ? t.common.youMention : null) : row.user;
+        {visibleRows.map((row) => {
+          const isMine = row.user === SELF_MARKER;
+          const isOtherTaken = row.user !== null && !isMine;
+          const displayUser = isMine ? t.common.youMention : row.user;
           return (
             <Stack
               key={row.code}
@@ -110,17 +109,7 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
                   <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
                 )}
               </Typography>
-              {isInteractive ? (
-                <Button
-                  size="small"
-                  variant="contained"
-                  color={taken ? "success" : "inherit"}
-                  onClick={() => setMidTaken((v) => !v)}
-                  sx={taken ? slotBtnBaseSx : openSlotBtnSx}
-                >
-                  {taken ? t.common.release : t.common.claim}
-                </Button>
-              ) : (
+              {isOtherTaken ? (
                 <Button
                   size="small"
                   variant="contained"
@@ -129,6 +118,17 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
                   sx={disabledTakenBtnSx}
                 >
                   {t.common.taken}
+                </Button>
+              ) : (
+                <Button
+                  size="small"
+                  variant="contained"
+                  color={isMine ? "success" : "inherit"}
+                  aria-pressed={isMine}
+                  onClick={() => toggleRole(row.code)}
+                  sx={isMine ? slotBtnBaseSx : openSlotBtnSx}
+                >
+                  {isMine ? t.common.release : t.common.claim}
                 </Button>
               )}
             </Stack>
@@ -148,14 +148,14 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
         }}
       >
         <Typography sx={{ fontSize: "0.74rem", color: "#949ba4" }}>
-          {t.features.miniClashCountPrefix} {midTaken ? 4 : 3}
+          {t.features.miniClashCountPrefix} {filledCount}
           {t.features.miniClashCountSuffix}
         </Typography>
         <Button
           size="small"
           variant="text"
           onClick={jumpToLfg}
-          sx={{ p: 0, minWidth: "auto", fontSize: "0.74rem", color: "primary.main" }}
+          sx={{ p: 0, minWidth: "auto", fontSize: "0.74rem", color: "#7cc4fa" }}
         >
           {t.features.miniClashOpenFull}
         </Button>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { DISCORD_INVITE_URL } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
@@ -43,22 +44,45 @@ export function CopyInviteButton() {
         : t.install.copyBtn;
 
   return (
-    <Button
-      variant="outlined"
-      onClick={handleCopy}
-      sx={{
-        borderColor: "rgba(255,255,255,0.16)",
-        color: "#edf0f5",
-        px: 2,
-        py: 1,
-        fontSize: "0.86rem",
-        "&:hover": {
-          borderColor: "rgba(255,255,255,0.34)",
-          bgcolor: "rgba(255,255,255,0.06)",
-        },
-      }}
-    >
-      {label}
-    </Button>
+    <>
+      <Button
+        variant="outlined"
+        onClick={handleCopy}
+        sx={{
+          borderColor: "rgba(255,255,255,0.22)",
+          color: "#edf0f5",
+          px: 2,
+          py: 1,
+          fontSize: "0.86rem",
+          "&:hover": {
+            borderColor: "rgba(255,255,255,0.4)",
+            bgcolor: "rgba(255,255,255,0.08)",
+          },
+        }}
+      >
+        {label}
+      </Button>
+      {status === "error" && (
+        <Box sx={{ width: "100%", mt: 0.75 }} data-allow-copy="true">
+          <input
+            type="text"
+            readOnly
+            value={DISCORD_INVITE_URL}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label={t.install.copyBtn}
+            style={{
+              width: "100%",
+              padding: "6px 10px",
+              borderRadius: "6px",
+              border: "1px solid rgba(255,255,255,0.2)",
+              background: "rgba(0,0,0,0.28)",
+              color: "#edf0f5",
+              fontFamily: "var(--pp-font-mono), monospace",
+              fontSize: "0.74rem",
+            }}
+          />
+        </Box>
+      )}
+    </>
   );
 }

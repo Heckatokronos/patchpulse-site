@@ -52,6 +52,7 @@ function SegmentedPillControl<T extends string>({
             size="small"
             fullWidth
             variant="text"
+            aria-pressed={active}
             onClick={() => onChange(opt.key)}
             sx={{
               py: 0.5,
@@ -158,6 +159,7 @@ export function ThemePopover({ anchorEl, onClose }: ThemePopoverProps) {
         fullWidth
         size="small"
         variant="outlined"
+        aria-pressed={prefs.seedId === "system"}
         onClick={() => setSeedId("system")}
         sx={{
           justifyContent: "flex-start",
@@ -206,6 +208,7 @@ export function ThemePopover({ anchorEl, onClose }: ThemePopoverProps) {
               key={preset.id}
               size="small"
               variant="outlined"
+              aria-pressed={active}
               onClick={() => setSeedId(preset.id)}
               sx={{
                 justifyContent: "flex-start",

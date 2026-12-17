@@ -32,11 +32,11 @@ export function SiteHeader() {
         className="wrap topbar-inner"
         sx={{ minHeight: { xs: "56px !important", sm: "60px !important" } }}
       >
-        <a href="#top" className="brand">
+        <a href="#top" className="brand" aria-label="PatchPulse">
           <span className="brand-logo">
             <img src="/assets/logo.svg" alt="PatchPulse" width={28} height={28} decoding="async" />
           </span>
-          <span>PatchPulse</span>
+          <span className="brand-name">PatchPulse</span>
           <span className="ver-label">{version}</span>
         </a>
 

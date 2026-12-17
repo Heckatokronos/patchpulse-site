@@ -9,8 +9,8 @@
   --pp-line: rgba(182, 206, 212, 0.12);
   --pp-line-hi: rgba(182, 206, 212, 0.24);
   --pp-ink: #e4edef;
-  --pp-ink-soft: #a5b7bc;
-  --pp-ink-faint: #788b91;
+  --pp-ink-soft: #b0c2c7;
+  --pp-ink-faint: #94a9b0;
   --pp-teal: #6ee0d4;
   --pp-on-teal: #003733;
   --pp-primary-container: #0c4f49;
@@ -114,6 +114,13 @@ a {
   font-size: 0.98rem;
   letter-spacing: -0.015em;
   min-width: 0;
+  overflow: hidden;
+}
+
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand-logo {
@@ -197,6 +204,11 @@ a {
   box-shadow: 0 0 0 3px rgba(94, 225, 138, 0.22);
 }
 
+.opening-pill-dot.is-stale {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+}
+
 .opening h1 {
   font-size: clamp(2.05rem, 3.6vw, 2.95rem);
   font-weight: 700;
@@ -275,8 +287,24 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 .chat-body {
   padding: 16px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
+}
+
+.dc-sync-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  font-size: 0.74rem;
+  color: #fde68a;
 }
 
 .slash-ctx {
@@ -339,7 +367,7 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 
 .msg-time {
   font-size: 0.72rem;
-  color: #7d8696;
+  color: #a3acb9;
 }
 
 .dc-card {
@@ -355,7 +383,7 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
 
 .dc-sub {
   font-size: 0.73rem;
-  color: #949ba4;
+  color: #aeb5be;
 }
 
 .dc-title {
@@ -1057,6 +1085,12 @@ footer {
 
   .topbar-inner {
     gap: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-name {
+    display: none;
   }
 }
 

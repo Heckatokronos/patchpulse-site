@@ -18,13 +18,21 @@ export async function GET(req: NextRequest) {
     return rateLimitJsonResponse(limit.retryAfterSecs);
   }
 
-  const locale =
-    parseLocaleParam(req.nextUrl.searchParams.get("locale")) ?? (await detectServerLocale());
-  const overview = await getPublicOverview(locale, false);
+  const explicitLocale = parseLocaleParam(req.nextUrl.searchParams.get("locale"));
+  const waitIfExpired = req.nextUrl.searchParams.get("fresh") === "1";
+  const locale = explicitLocale ?? (await detectServerLocale());
+  const overview = await getPublicOverview(locale, waitIfExpired);
+
+  // Публично кэшируем только однозначные URL с явным ?locale= и не-stale ответом
+  const cacheControl =
+    explicitLocale && !waitIfExpired && !overview.stale
+      ? "public, max-age=15, s-maxage=30"
+      : "private, no-store";
+
   return NextResponse.json(overview, {
     status: 200,
     headers: {
-      "Cache-Control": "public, max-age=15, s-maxage=30",
+      "Cache-Control": cacheControl,
       "X-Content-Type-Options": "nosniff",
     },
   });

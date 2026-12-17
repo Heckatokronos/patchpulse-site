@@ -28,9 +28,19 @@ export function formatDateTime(unixSecs: number, locale: Locale = "ru"): string 
   }
 }
 
-export function formatRelativeSeconds(unixSecs: number | null, locale: Locale = "ru"): string {
-  if (!unixSecs) return locale === "en" ? "just now" : "только что";
-  const diff = Math.max(1, Math.floor(Date.now() / 1000) - unixSecs);
+export function formatRelativeSeconds(
+  unixSecs: number | null,
+  locale: Locale = "ru",
+  nowUnix?: number,
+): string {
+  if (unixSecs === null || unixSecs <= 0) {
+    return locale === "en" ? "not checked yet" : "ещё не проверялось";
+  }
+  const refNow = nowUnix ?? Math.floor(Date.now() / 1000);
+  const diff = Math.max(0, refNow - unixSecs);
+  if (diff < 5) {
+    return locale === "en" ? "just now" : "только что";
+  }
   if (locale === "en") {
     if (diff < 60) return `${diff}s ago`;
     const mins = Math.floor(diff / 60);

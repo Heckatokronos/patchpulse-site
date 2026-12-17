@@ -41,6 +41,7 @@ export function LfgPreviewTab({ cupTitle }: LfgPreviewTabProps) {
 
       {roles.map((r) => {
         const isMine = r.user === SELF_MARKER;
+        const isOtherTaken = r.user !== null && !isMine;
         const displayUser = isMine ? t.common.youMention : r.user;
         return (
           <div className="dc-row-split" key={r.code}>
@@ -49,13 +50,15 @@ export function LfgPreviewTab({ cupTitle }: LfgPreviewTabProps) {
               {displayUser ? (
                 <span className="dc-mention">{displayUser}</span>
               ) : (
-                <em style={{ color: "#949ba4" }}>{t.common.freeSlot}</em>
+                <em style={{ color: "#b5bac1" }}>{t.common.freeSlot}</em>
               )}
             </div>
             <Button
               size="small"
               variant="contained"
               color={r.user ? "success" : "inherit"}
+              aria-pressed={isMine}
+              disabled={isOtherTaken}
               onClick={() => toggleRole(r.code)}
               sx={
                 r.user
@@ -65,6 +68,7 @@ export function LfgPreviewTab({ cupTitle }: LfgPreviewTabProps) {
                       fontSize: "0.75rem",
                       minWidth: 78,
                       borderRadius: "5px",
+                      "&.Mui-disabled": { bgcolor: "#248046", color: "#ffffff", opacity: 0.92 },
                     }
                   : dcBtnSx
               }

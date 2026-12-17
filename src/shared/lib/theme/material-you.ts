@@ -181,6 +181,48 @@ export function resolveSeedHex(prefs: ThemePrefs, systemAccentHex: string | null
   return { hex: "#18c2b4", isDefaultPatchPulse: true };
 }
 
+function srgbChannelToLinear(c: number): number {
+  const n = c / 255;
+  return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+}
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex);
+  return (
+    0.2126 * srgbChannelToLinear(r) +
+    0.7152 * srgbChannelToLinear(g) +
+    0.0722 * srgbChannelToLinear(b)
+  );
+}
+
+function contrastRatio(hexA: string, hexB: string): number {
+  const l1 = relativeLuminance(hexA);
+  const l2 = relativeLuminance(hexB);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Подбирает светлоту цвета, чтобы контраст к targetHex соответствовал minRatio (WCAG AA >= 4.5). */
+function ensureContrastHsl(
+  h: number,
+  s: number,
+  startL: number,
+  targetHex: string,
+  minRatio: number,
+  direction: "darker" | "lighter",
+): string {
+  let l = clamp(startL, 0.04, 0.96);
+  for (let step = 0; step < 30; step++) {
+    const candidate = hslToHex(h, s, l);
+    if (contrastRatio(candidate, targetHex) >= minRatio) {
+      return candidate;
+    }
+    l = clamp(direction === "darker" ? l - 0.02 : l + 0.02, 0.04, 0.96);
+  }
+  return hslToHex(h, s, l);
+}
+
 /**
  * Generates a full Material Design 3 tonal palette (Surface Container hierarchy,
  * Primary / PrimaryContainer / SecondaryContainer, OutlineVariant) from any seed hex.
@@ -201,8 +243,8 @@ export function buildMaterialYouTokens(
       line: "rgba(182, 206, 212, 0.12)",
       lineHi: "rgba(182, 206, 212, 0.24)",
       ink: "#e4edef",
-      inkSoft: "#a5b7bc",
-      inkFaint: "#788b91",
+      inkSoft: "#b0c2c7",
+      inkFaint: "#94a9b0",
       primary: "#6ee0d4",
       onPrimary: "#003733",
       primaryContainer: "#0c4f49",
@@ -252,8 +294,8 @@ export function buildMaterialYouTokens(
     const surfaceHighest = hslToHex(hue, 0.2, 0.2);
 
     const ink = hslToHex(hue, 0.15, 0.93);
-    const inkSoft = hslToHex(hue, 0.13, 0.7);
-    const inkFaint = hslToHex(hue, 0.11, 0.52);
+    const inkSoft = hslToHex(hue, 0.13, 0.74);
+    const inkFaint = ensureContrastHsl(hue, 0.11, 0.62, panelHi, 4.7, "lighter");
     const ctaHover = hslToHex(hue, clamp(chroma, 0.52, 0.78), 0.82);
 
     return {
@@ -294,26 +336,48 @@ export function buildMaterialYouTokens(
     };
   }
 
-  // Material Design 3 Light Dynamic Tonal Palette
-  const primary = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.35);
-  const onPrimary = "#ffffff";
-  const primaryContainer = hslToHex(hue, clamp(chroma * 0.76, 0.38, 0.68), 0.86);
-  const onPrimaryContainer = hslToHex(hue, clamp(chroma, 0.5, 0.78), 0.16);
-  const secondary = hslToHex(secHue, clamp(chroma * 0.64, 0.34, 0.58), 0.38);
-  const onSecondary = "#ffffff";
-  const secondaryContainer = hslToHex(secHue, clamp(chroma * 0.6, 0.3, 0.54), 0.87);
-  const onSecondaryContainer = hslToHex(secHue, clamp(chroma * 0.65, 0.34, 0.58), 0.18);
-
+  // Material Design 3 Light Dynamic Tonal Palette (WCAG AA >= 4.5:1)
   const canvas = hslToHex(hue, 0.22, 0.978);
   const surfaceLow = hslToHex(hue, 0.24, 0.952);
   const panel = hslToHex(hue, 0.25, 0.928);
   const panelHi = hslToHex(hue, 0.24, 0.892);
   const surfaceHighest = hslToHex(hue, 0.23, 0.855);
 
+  const onPrimary = "#ffffff";
+  const primarySat = clamp(chroma, 0.48, 0.78);
+  const primary = ensureContrastHsl(hue, primarySat, 0.3, onPrimary, 4.8, "darker");
+  const ctaHover = ensureContrastHsl(hue, primarySat, 0.24, onPrimary, 6.0, "darker");
+  const primaryContainer = hslToHex(hue, clamp(chroma * 0.76, 0.38, 0.68), 0.86);
+  const onPrimaryContainer = ensureContrastHsl(
+    hue,
+    clamp(chroma, 0.5, 0.78),
+    0.16,
+    primaryContainer,
+    7.0,
+    "darker",
+  );
+  const onSecondary = "#ffffff";
+  const secondary = ensureContrastHsl(
+    secHue,
+    clamp(chroma * 0.64, 0.34, 0.58),
+    0.32,
+    onSecondary,
+    4.8,
+    "darker",
+  );
+  const secondaryContainer = hslToHex(secHue, clamp(chroma * 0.6, 0.3, 0.54), 0.87);
+  const onSecondaryContainer = ensureContrastHsl(
+    secHue,
+    clamp(chroma * 0.65, 0.34, 0.58),
+    0.18,
+    secondaryContainer,
+    7.0,
+    "darker",
+  );
+
   const ink = hslToHex(hue, 0.22, 0.12);
-  const inkSoft = hslToHex(hue, 0.14, 0.34);
-  const inkFaint = hslToHex(hue, 0.11, 0.48);
-  const ctaHover = hslToHex(hue, clamp(chroma, 0.48, 0.78), 0.29);
+  const inkSoft = ensureContrastHsl(hue, 0.14, 0.32, panel, 5.5, "darker");
+  const inkFaint = ensureContrastHsl(hue, 0.11, 0.38, panel, 4.7, "darker");
 
   return {
     mode: "light",

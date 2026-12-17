@@ -1,5 +1,6 @@
 import React from "react";
 import { OverviewProvider, type PublicOverview } from "@/entities/bot";
+import { ClashLfgProvider } from "@/features/clash-lfg";
 import { ChangelogSection } from "@/widgets/changelog";
 import { CommandsSection } from "@/widgets/commands-section";
 import { DiscordPreview } from "@/widgets/discord-preview";
@@ -17,16 +18,18 @@ interface HomePageProps {
 export function HomePage({ overview }: HomePageProps) {
   return (
     <OverviewProvider initialOverview={overview}>
-      <SiteHeader />
-      <main id="top">
-        <OpeningSection previewSlot={<DiscordPreview />} />
-        <FeaturesShowcase />
-        <TtsSection />
-        <CommandsSection />
-        <ChangelogSection />
-        <InstallSection />
-      </main>
-      <SiteFooter />
+      <ClashLfgProvider>
+        <SiteHeader />
+        <main id="top">
+          <OpeningSection previewSlot={<DiscordPreview />} />
+          <FeaturesShowcase />
+          <TtsSection />
+          <CommandsSection />
+          <ChangelogSection />
+          <InstallSection />
+        </main>
+        <SiteFooter />
+      </ClashLfgProvider>
     </OverviewProvider>
   );
 }
