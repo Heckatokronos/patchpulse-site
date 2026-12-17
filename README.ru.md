@@ -1,8 +1,8 @@
-# PatchPulse Site `v0.7.0` (Next.js 16 SSR · Material UI v9 · FSD · Docker)
+# PatchPulse Site `v0.8.0` (Next.js 16.5 SSR · Material UI v9 · Node.js 26 LTS · FSD · Docker)
 
 [English](README.md) | **Русский**
 
-Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** на **Next.js `latest` (16)**, **React 19**, **Material UI (MUI v9)** и архитектуре **Feature-Sliced Design (FSD)**.
+Серверный (SSR) сайт-витрина для Discord-бота **PatchPulse** на **Next.js 16.5**, **React 19**, **Material UI (MUI v9)**, **Node.js 26 LTS** и архитектуре **Feature-Sliced Design (FSD)**.
 
 - **Сайт:** [slatejournal.xyz](https://slatejournal.xyz)
 - **Репозиторий бота:** [Heckatokronos/patchpulse-bot](https://github.com/Heckatokronos/patchpulse-bot)
@@ -11,11 +11,11 @@
 ---
 
 ## Возможности
-- **Живое read-only превью бота (6 игр):** отображает реальные патчи **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2** и **Dota 2**, статус серверов League of Legends, бесплатную ротацию чемпионов, расписание Clash и аптайм из локального API Rust-бота (`/api/v1/public/overview?locale=en|ru`) с безопасным демо-фолбэком.
-- **Интерактивные песочницы и реальная озвучка:** локальный тест `/clash_lfg` по ролям, каталог всех 13 slash-команд (включая `/game` и `/setup`), а также прослушивание реальных нейросетевых голосов бота (`Дмитрий`, `Светлана`, `Christopher`, `Jenny`) через кэшируемый `/api/tts-sample` с поддержкой HTTP `Range` (`206 Partial Content`).
-- **Локализация RU / EN:** SSR-автоопределение по cookie `pp-locale` и заголовку `Accept-Language`, мгновенный переключатель в шапке (`RU` / `EN`), локализованный интерфейс и локализованные ленты Riot / Blizzard.
-- **Android Material You и iOS Liquid Glass:** автоматически включает **Liquid Glass** на iPhone / iPad / Apple Safari (стекло с `backdrop-filter` только на верхнеуровневых контейнерах без просадок FPS, спекулярные блики и поддержка «Уменьшения прозрачности») и **Material You** на Android / desktop (`prefers-color-scheme` + `AccentColor` из обоев), плюс ручной переключатель `Авто / Material / Liquid`, `Авто / Тёмная / Светлая`, пресеты и свой цвет в шапке.
-- **Быстрый SSR и микрокэш:** Stale-While-Revalidate (60 сек) кэш в `overview.ts`, in-memory кэш собранных тем MUI между SSR-запросами, дедупликация заголовков через `React.cache()`, `optimizePackageImports` для MUI, ленивая загрузка картинок с локальным фолбэком и готовый 30-секундный микрокэш Nginx (`proxy_cache_background_update on`).
+- **Живое read-only превью бота (6 игр) и динамический changelog:** отображает реальные патчи **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2** и **Dota 2**, статус серверов League of Legends, бесплатную ротацию чемпионов, расписание Clash, актуальную версию, аптайм и авто-архивируемый журнал изменений из локального API Rust-бота (`/api/v1/public/overview?locale=en|ru`) с отслеживанием `stale` и безопасным демо-фолбэком.
+- **Интерактивные песочницы и реальная озвучка:** общий локальный тест `/clash_lfg` по ролям, каталог всех 13 slash-команд (включая `/game` и `/setup`), а также прослушивание реальных нейросетевых голосов бота (`Дмитрий`, `Светлана`, `Christopher`, `Jenny`) через кэшируемый `/api/tts-sample` (полный RFC 9110 `Range`, включая `bytes=-N` / `416`, и валидация MP3-сигнатуры).
+- **Локализация RU / EN:** SSR-автоопределение по cookie `pp-locale` и заголовку `Accept-Language`, мгновенный переключатель в шапке (`RU` / `EN`) с динамической подгрузкой словаря, локализованный интерфейс и локализованные ленты Riot / Blizzard.
+- **Android Material You и iOS Liquid Glass:** автоматически включает **Liquid Glass** на iPhone / iPad / Apple Safari (стекло с `backdrop-filter` только на верхнеуровневых контейнерах без просадок FPS, спекулярные блики и поддержка «Уменьшения прозрачности») и **Material You** на Android / desktop (`prefers-color-scheme` + `AccentColor` с гарантированным контрастом WCAG AA >= 4.5:1), плюс ручной переключатель `Авто / Material / Liquid`, `Авто / Тёмная / Светлая`, пресеты и свой цвет в шапке.
+- **Быстрый SSR, ленивые чанки и микрокэш:** единый `globalThis` SWR-кэш (60 сек) со строгой проверкой схемы и потоковым лимитом 256 КиБ UTF-8, `next/dynamic` для модалок, поповера темы и неактивных вкладок превью, in-memory кэш собранных тем MUI между SSR-запросами, дедупликация заголовков через `React.cache()`, `optimizePackageImports` для MUI и готовый 30-секундный микрокэш Nginx (с обходом при кастомных cookie темы/языка).
 
 ---
 
@@ -46,7 +46,7 @@ src/
 
 ## Первичная установка на VPS (Docker + Nginx)
 
-Сборка образа происходит в **GitHub Actions** (`.github/workflows/deploy.yml`) и публикуется в `ghcr.io/heckatokronos/patchpulse-site:latest` — на VPS не нужен Node.js и не расходуется CPU на сборку.
+Тестирование (`tsc --noEmit`, `next build`, `node --test tests/review.test.cjs`) и сборка образа (`node:26-alpine`) происходят в **GitHub Actions** (`.github/workflows/deploy.yml`) с публикацией в `ghcr.io/heckatokronos/patchpulse-site:latest` — на VPS не нужен Node.js и не расходуется CPU на сборку.
 
 ### 1. Включить локальный API в Rust-боте
 ```bash

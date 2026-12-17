@@ -205,14 +205,23 @@ export const enDictionary: Dictionary = {
   changelog: {
     heading: "Changelog",
     sub: "What shipped in recent releases.",
-    latestDate: "Dec 15, 2026",
-    latestTag: "Release 0.7.0 · New games & refactor",
-    latestTitle: "Dota 2, Overwatch 2, VALORANT, /game command & core refactoring",
+    latestDate: "Dec 17, 2026",
+    latestTag: "Release 0.8.0 · Rust 2024 & stability",
+    latestTitle: "Rust 2024 upgrade, cleaner feeds & resilient status",
     latestP1:
-      "Added patch notes and news feeds for three more games: Dota 2, VALORANT, and Overwatch 2 (combining official Blizzard patch notes with Steam). Per-game channel binding moved to a dedicated /game command, keeping /setup focused on server-wide options.",
+      "Upgraded the bot to Rust Edition 2024 and switched TLS to the aws-lc-rs provider with post-quantum cipher support. Removed the broken Deadlock forum RSS feed, filtered archived Riot status alerts, and cleaned up VALORANT promo blocks.",
     latestP2:
-      "We also completed a broad under-the-hood refactor: unified network and feed handling, removed redundant requests, localized error replies per server, and sped up site loading. The bot is cleaner, faster, and ready for future games.",
+      "Fixed rotating Discord presence after WebSocket reconnects, and upgraded the companion site to Node.js 26 LTS and Next.js 16.5 with automated regression tests, strict API validation, and faster loading.",
     archive: [
+      {
+        date: "Dec 15, 2026",
+        cat: "Release 0.7.0",
+        title: "Dota 2, Overwatch 2, VALORANT, /game command & core refactoring",
+        summary:
+          "Added patch notes and news feeds for Dota 2, VALORANT, and Overwatch 2, and moved per-game channel binding into a dedicated /game command.",
+        details:
+          "Unified network and feed handling, removed redundant requests, localized error replies per server, and sped up site loading.",
+      },
       {
         date: "Dec 14, 2026",
         cat: "Localization",

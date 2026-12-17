@@ -1,5 +1,5 @@
-// PatchPulse Site 0.7.0. Запуск из корня проекта после npm run build.
-// node --test "<путь к review.test.cjs>". Нужен Node 22. Дополнительных пакетов нет.
+// PatchPulse Site 0.8.0. Запуск из корня проекта после npm run build.
+// node --test "<путь к review.test.cjs>". Нужен Node 22+ (CI использует Node 26 LTS). Дополнительных пакетов нет.
 'use strict';
 const {test, before, after} = require('node:test');
 const assert = require('node:assert/strict');
@@ -22,7 +22,7 @@ function snapshot(lang, cold=false) {
   const now = Math.floor(Date.now()/1000);
   return {
     locale:lang,
-    bot:{version:'0.7.0', uptime_secs:cold ? 0 : 90, guilds_count:2, poll_cycles:cold ? 0 : 1,
+    bot:{version:'0.8.0', uptime_secs:cold ? 0 : 90, guilds_count:2, poll_cycles:cold ? 0 : 1,
          poll_errors:0,last_poll_unix:cold ? null : now,riot_platform:'ru',riot_key_ok:true,
          deadlock_checked:!cold,deadlock_rss_ok:false,deadlock_steam_ok:!cold},
     status:{platform:'ru',alerts:[],updated_at_unix:cold ? null : now},

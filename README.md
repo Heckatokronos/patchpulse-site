@@ -1,8 +1,8 @@
-# PatchPulse Site `v0.7.0` (Next.js 16 SSR · Material UI v9 · FSD · Docker)
+# PatchPulse Site `v0.8.0` (Next.js 16.5 SSR · Material UI v9 · Node.js 26 LTS · FSD · Docker)
 
 **English** | [Русский](README.ru.md)
 
-Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, built with **Next.js `latest` (16)**, **React 19**, **Material UI (MUI v9)**, and **Feature-Sliced Design (FSD)**.
+Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, built with **Next.js 16.5**, **React 19**, **Material UI (MUI v9)**, **Node.js 26 LTS**, and **Feature-Sliced Design (FSD)**.
 
 - **Live Site:** [slatejournal.xyz](https://slatejournal.xyz)
 - **Bot Repository:** [Heckatokronos/patchpulse-bot](https://github.com/Heckatokronos/patchpulse-bot)
@@ -11,11 +11,11 @@ Server-side rendered (SSR) showcase website for the **PatchPulse** Discord bot, 
 ---
 
 ## Features
-- **Live Read-Only Bot Preview (6 Games):** streams real-time patch notes for **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2**, and **Dota 2**, plus League of Legends server status, free champion rotations, Clash schedules, and bot uptime from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with graceful demo fallback.
-- **Interactive Sandboxes & Real Voice Audition:** try `/clash_lfg` 5-role claiming, filter all 13 slash commands (including `/game` and `/setup`), and listen to real cached neural TTS samples for all 4 bot voices (`Dmitry`, `Svetlana`, `Christopher`, `Jenny`) via `/api/tts-sample` (supports HTTP `Range` / `206 Partial Content`).
-- **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`), localized Discord previews, and localized Riot / Blizzard feeds.
-- **Android Material You & iOS Liquid Glass Theming:** automatically selects **Liquid Glass** on iPhone / iPad / Apple Safari (GPU-safe top-level `backdrop-filter` glass + specular highlights + `prefers-reduced-transparency` fallback) and **Material You** on Android / desktop (reads OS `AccentColor` + `prefers-color-scheme` to build Material Design 3 tonal palettes), with manual `Auto / Material / Liquid` + `Auto / Dark / Light` + presets + custom seed picker in the header.
-- **Fast SSR & Microcaching:** Stale-While-Revalidate (60s) server cache in `overview.ts`, bounded in-memory MUI theme caching across SSR renders, `React.cache()` request deduplication, `optimizePackageImports` for MUI, lazy image loading with local fallback, and ready-to-use Nginx 30s SSR microcaching (`proxy_cache_background_update on`).
+- **Live Read-Only Bot Preview (6 Games) & Dynamic Changelog:** streams real-time patch notes for **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2**, and **Dota 2**, plus League of Legends server status, free champion rotations, Clash schedules, bot version/uptime, and auto-archived release notes from the local Rust bot API (`/api/v1/public/overview?locale=en|ru`) with `stale` tracking and graceful demo fallback.
+- **Interactive Sandboxes & Real Voice Audition:** shared `/clash_lfg` 5-role claiming, filterable directory of all 13 slash commands (including `/game` and `/setup`), and real cached neural TTS samples for all 4 bot voices (`Dmitry`, `Svetlana`, `Christopher`, `Jenny`) via `/api/tts-sample` (full RFC 9110 `Range` including `bytes=-N` / `416` and MP3 header validation).
+- **RU / EN Localization:** SSR auto-detection via `pp-locale` cookie and `Accept-Language` header, instant header switcher (`RU` / `EN`) with dynamic secondary locale chunks, localized Discord previews, and localized Riot / Blizzard feeds.
+- **Android Material You & iOS Liquid Glass Theming:** automatically selects **Liquid Glass** on iPhone / iPad / Apple Safari (GPU-safe top-level `backdrop-filter` glass + specular highlights + `prefers-reduced-transparency` fallback) and **Material You** on Android / desktop (reads OS `AccentColor` + `prefers-color-scheme` to generate WCAG AA >= 4.5:1 Material Design 3 tonal palettes), with manual `Auto / Material / Liquid` + `Auto / Dark / Light` + presets + custom seed picker in the header.
+- **Fast SSR, Lazy Chunks & Microcaching:** shared `globalThis` Stale-While-Revalidate (60s) server cache with strict schema & 256 KiB UTF-8 byte-cap validation, `next/dynamic` lazy loading for modals, theme popover, and inactive preview tabs, bounded in-memory MUI theme caching across SSR renders, `React.cache()` request deduplication, `optimizePackageImports` for MUI, and ready-to-use Nginx 30s SSR microcaching (with cookie bypass for personalized theme/locale).
 
 ---
 
@@ -46,7 +46,7 @@ src/
 
 ## VPS Deployment (Docker + Nginx)
 
-Docker images are built automatically in **GitHub Actions** (`.github/workflows/deploy.yml`) and published to `ghcr.io/heckatokronos/patchpulse-site:latest` — no Node.js installation or build CPU is needed on the VPS.
+Docker images (`node:26-alpine`) are tested (`tsc --noEmit`, `next build`, and `node --test tests/review.test.cjs`) and built automatically in **GitHub Actions** (`.github/workflows/deploy.yml`), then published to `ghcr.io/heckatokronos/patchpulse-site:latest` — no Node.js installation or build CPU is needed on the VPS.
 
 ### 1. Enable the local read-only API in the Rust bot
 ```bash
