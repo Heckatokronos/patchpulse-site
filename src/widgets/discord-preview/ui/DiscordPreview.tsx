@@ -24,6 +24,11 @@ const LfgPreviewTab = dynamic(
   { ssr: false },
 );
 
+const ProfilePreviewTab = dynamic(
+  () => import("./tabs/ProfilePreviewTab").then((mod) => mod.ProfilePreviewTab),
+  { ssr: false },
+);
+
 const StatusPreviewTab = dynamic(
   () => import("./tabs/StatusPreviewTab").then((mod) => mod.StatusPreviewTab),
   { ssr: false },
@@ -39,10 +44,11 @@ const ClashPreviewTab = dynamic(
   { ssr: false },
 );
 
-type PreviewTab = "news" | "lfg" | "status" | "rotation" | "clash";
+type PreviewTab = "news" | "profile" | "lfg" | "status" | "rotation" | "clash";
 
 const SLASH_CMD_BY_TAB: Record<PreviewTab, string | null> = {
   news: null,
+  profile: "/profile lol",
   lfg: "/clash_lfg",
   status: "/status",
   rotation: "/rotation",
@@ -136,6 +142,7 @@ export function DiscordPreview() {
             }}
           >
             <Tab value="news" label={t.preview.tabNews} />
+            <Tab value="profile" label="/profile" />
             <Tab value="lfg" label="/clash_lfg" />
             <Tab value="status" label="/status" />
             <Tab value="rotation" label="/rotation" />
@@ -192,6 +199,7 @@ export function DiscordPreview() {
               onOpenArticle={setModalArticle}
             />
           )}
+          {tab === "profile" && <ProfilePreviewTab profile={overview.featured_profile} />}
           {tab === "lfg" && <LfgPreviewTab cupTitle={nextCupTitle} />}
           {tab === "status" && <StatusPreviewTab />}
           {tab === "rotation" && <RotationPreviewTab rotation={overview.rotation} />}

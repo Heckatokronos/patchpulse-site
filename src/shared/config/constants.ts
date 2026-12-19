@@ -8,6 +8,7 @@ export const ALLOWED_IMAGE_HOST_LIST = [
   "cmsassets.rgpub.io",
   "images.contentstack.io",
   "blz-contentstack-images.akamaized.net",
+  "ddragon.leagueoflegends.com",
 ] as const;
 
 export const ALLOWED_IMAGE_HOSTS = new Set<string>(ALLOWED_IMAGE_HOST_LIST);

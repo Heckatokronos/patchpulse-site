@@ -3,11 +3,15 @@ export type {
   NewsCategory,
   PublicArticle,
   PublicBotStats,
+  PublicChallengeSummary,
   PublicChangelogEntry,
   PublicClashEvent,
+  PublicLolProfile,
   PublicOverview,
+  PublicRankedEntry,
   PublicRotation,
   PublicStatusAlert,
+  PublicTopChampion,
 } from "./model/types";
 export { formatDateTime, formatRelativeSeconds, formatUptime } from "./model/format";
 export {

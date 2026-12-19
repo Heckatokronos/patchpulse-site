@@ -39,7 +39,7 @@ src/
   - слушает строго `127.0.0.1:3000/tcp` за Nginx (`443/TCP`), не трогая `443/UDP` и внешние интерфейсы;
   - жёсткие лимиты: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "1.00"`, `pids_limit: 128`;
   - non-root (`nextjs:1001`), `read_only: true`, `tmpfs` для `/tmp` и `/app/.next/cache`, `cap_drop: [ALL]`, `no-new-privileges:true`, ротация логов (`10m × 3`).
-- **Ноль XSS / инъекций:** `SafeMarkdown` рендерит текст патчноутов строго через React-узлы без `dangerouslySetInnerHTML`, ссылки проверяются на `http:`/`https:`, обложки ограничены белым списком CDN Riot, Steam и Blizzard (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`).
+- **Ноль XSS / инъекций:** `SafeMarkdown` рендерит текст патчноутов строго через React-узлы без `dangerouslySetInnerHTML`, ссылки проверяются на `http:`/`https:`, обложки ограничены белым списком CDN Riot, Steam и Blizzard (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`, `ddragon.leagueoflegends.com`).
 - **Защита от спама и копирования:** раздельный 60с SWR-кэш на каждую локаль + дедупликация запросов + per-IP rate-limit на `/api/live` и `/api/tts-sample` + строгие заголовки (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) + запрет выделения и копирования текста.
 
 ---

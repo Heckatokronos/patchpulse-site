@@ -14,11 +14,15 @@ import { isLoopbackUrl, readResponseBytesBounded } from "@/shared/lib/server/htt
 import type {
   NewsCategory,
   PublicArticle,
+  PublicChallengeSummary,
   PublicChangelogEntry,
   PublicClashEvent,
+  PublicLolProfile,
   PublicOverview,
+  PublicRankedEntry,
   PublicRotation,
   PublicStatusAlert,
+  PublicTopChampion,
 } from "../model/types";
 
 const DEFAULT_CACHE_TTL_SECS = 60;
@@ -131,6 +135,89 @@ function parseRotation(raw: unknown): PublicRotation | null {
   };
 }
 
+function parseRankedEntry(raw: unknown): PublicRankedEntry | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const label = clampString(rec.label, 48).trim();
+  if (!label) return null;
+  return {
+    tier: clampString(rec.tier, 24).trim().toUpperCase(),
+    division: clampString(rec.division, 8).trim(),
+    label,
+    emoji: clampString(rec.emoji, 8).trim() || "🎮",
+    lp: clampInt(rec.lp, -100, 10_000, 0),
+    wins: clampInt(rec.wins, 0, 100_000, 0),
+    losses: clampInt(rec.losses, 0, 100_000, 0),
+    winrate_pct: clampInt(rec.winrate_pct, 0, 100, 0),
+    hot_streak: Boolean(rec.hot_streak),
+  };
+}
+
+function parseChallengeSummary(raw: unknown): PublicChallengeSummary | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const label = clampString(rec.label, 32).trim();
+  const current = clampInt(rec.current, 0, 10_000_000, 0);
+  if (!label || current <= 0) return null;
+  return {
+    level: clampString(rec.level, 24).trim().toUpperCase(),
+    label,
+    emoji: clampString(rec.emoji, 8).trim() || "🏅",
+    current,
+  };
+}
+
+function parseFeaturedProfile(raw: unknown): PublicLolProfile | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const gameName = clampString(rec.game_name, 40).trim();
+  const tagLine = clampString(rec.tag_line, 16).trim();
+  if (!gameName || !tagLine) return null;
+
+  const rawColor = typeof rec.accent_color === "string" ? rec.accent_color.trim() : "";
+  const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#0ac8b9";
+
+  const topChampions: PublicTopChampion[] = [];
+  if (Array.isArray(rec.top_champions)) {
+    for (const item of rec.top_champions.slice(0, 4)) {
+      const c = asRecord(item);
+      if (!c) continue;
+      const name = clampString(c.name, 48).trim();
+      if (!name) continue;
+      topChampions.push({
+        name,
+        level: clampInt(c.level, 1, 10_000, 1),
+        points: clampInt(c.points, 0, 1_000_000_000, 0),
+        last_play_unix: isFiniteNumber(c.last_play_unix)
+          ? clampInt(c.last_play_unix, 0, 9_999_999_999, 0)
+          : null,
+        icon_url: safeImageUrl(c.icon_url),
+      });
+    }
+  }
+
+  return {
+    game_name: gameName,
+    tag_line: tagLine,
+    region: clampString(rec.region, 12, "RU").trim().toUpperCase(),
+    accent_color: accentColor,
+    summoner_level: clampInt(rec.summoner_level, 0, 100_000, 0),
+    profile_icon_url: safeImageUrl(rec.profile_icon_url),
+    splash_url: safeImageUrl(rec.splash_url),
+    solo_rank: parseRankedEntry(rec.solo_rank),
+    flex_rank: parseRankedEntry(rec.flex_rank),
+    total_mastery_score: isFiniteNumber(rec.total_mastery_score)
+      ? clampInt(rec.total_mastery_score, 0, 1_000_000, 0)
+      : null,
+    challenges: parseChallengeSummary(rec.challenges),
+    top_champions: topChampions,
+    opgg_url:
+      safeHttpUrl(rec.opgg_url) ??
+      `https://www.op.gg/summoners/ru/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`,
+    fetched_at_unix: clampInt(rec.fetched_at_unix, 0, 9_999_999_999, Math.floor(Date.now() / 1000)),
+  };
+}
+
 function parseClash(raw: unknown): PublicClashEvent[] {
   if (!Array.isArray(raw)) return [];
   const out: PublicClashEvent[] = [];
@@ -233,6 +320,7 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
         : null,
     },
     rotation: parseRotation(root.rotation),
+    featured_profile: parseFeaturedProfile(root.featured_profile),
     clash: parseClash(root.clash),
     news: Object.fromEntries(
       GAME_KEYS.map((key) => [key, parseArticleList(newsRec[key])]),
@@ -295,6 +383,22 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
           max_new_player_level: 10,
           updated_at_unix: now,
         },
+    featured_profile: {
+      game_name: "AevaStyleLol",
+      tag_line: "Hecka",
+      region: "RU",
+      accent_color: "#0ac8b9",
+      summoner_level: 0,
+      profile_icon_url: null,
+      splash_url: null,
+      solo_rank: null,
+      flex_rank: null,
+      total_mastery_score: null,
+      challenges: null,
+      top_champions: [],
+      opgg_url: "https://www.op.gg/summoners/ru/AevaStyleLol-Hecka",
+      fetched_at_unix: now,
+    },
     clash: [],
     news: {
       deadlock: [

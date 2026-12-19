@@ -486,6 +486,121 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
   display: block;
 }
 
+.dc-profile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dc-profile-head-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dc-profile-tag {
+  color: #9ba3b0;
+  font-weight: 500;
+}
+
+.dc-profile-stats {
+  color: #d1d5db;
+  margin-top: 2px;
+}
+
+.dc-profile-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--pp-panel);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dc-profile-thumb img,
+.dc-champ-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dc-profile-splash {
+  height: 86px;
+}
+
+.dc-profile-splash img {
+  object-position: center 22%;
+}
+
+.dc-profile-section-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f2f3f5;
+  margin-bottom: 4px;
+}
+
+.dc-profile-rank-row {
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.dc-profile-muted {
+  color: #9ba3b0;
+  font-style: italic;
+}
+
+.dc-profile-champ-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dc-profile-champ-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.dc-champ-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.dc-champ-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dc-champ-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f2f3f5;
+}
+
+.dc-champ-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--pp-panel);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .dc-ts {
   background: rgba(255, 255, 255, 0.07);
   padding: 1px 5px;

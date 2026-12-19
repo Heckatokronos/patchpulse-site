@@ -39,7 +39,7 @@ src/
   - listens strictly on `127.0.0.1:3000/tcp` behind Nginx (`443/TCP`), leaving `443/UDP` and public interfaces untouched;
   - strict resource caps: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "1.00"`, `pids_limit: 128`;
   - non-root (`nextjs:1001`), `read_only: true`, `tmpfs` for `/tmp` and `/app/.next/cache`, `cap_drop: [ALL]`, `no-new-privileges:true`, log rotation (`10m × 3`).
-- **Zero XSS / Injections:** `SafeMarkdown` renders patch notes strictly as React nodes without `dangerouslySetInnerHTML`; URLs are validated for `http:`/`https:`; remote cover images are restricted to Riot, Steam, and Blizzard CDN allowlists (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`).
+- **Zero XSS / Injections:** `SafeMarkdown` renders patch notes strictly as React nodes without `dangerouslySetInnerHTML`; URLs are validated for `http:`/`https:`; remote cover images are restricted to Riot, Steam, and Blizzard CDN allowlists (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`, `ddragon.leagueoflegends.com`).
 - **Abuse & Content Protection:** per-locale 60s SWR server cache + in-flight deduplication + per-IP rate limiting on `/api/live` & `/api/tts-sample` + strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) + client-side copy/selection guard.
 
 ---

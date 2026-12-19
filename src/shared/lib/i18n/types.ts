@@ -118,6 +118,23 @@ export interface Dictionary {
     clashReg: string;
     clashStart: string;
     clashEmpty: string;
+    profileServerPrefix: string;
+    profileLevel: string;
+    profileMastery: string;
+    profileChallenges: string;
+    profileRankedTitle: string;
+    profileSoloLabel: string;
+    profileFlexLabel: string;
+    profileUnranked: string;
+    profileTopChampsTitle: string;
+    profileNoChamps: string;
+    profileLvShort: string;
+    profilePointsLabel: string;
+    profileLastPlayed: string;
+    profileTabOverview: string;
+    profileTabChampions: string;
+    profileDemoHint: string;
+    profilePendingHint: string;
     composerPlaceholder: string;
   };
   features: {

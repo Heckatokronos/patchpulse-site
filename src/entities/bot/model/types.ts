@@ -25,6 +25,50 @@ export interface PublicRotation {
   updated_at_unix: number;
 }
 
+export interface PublicRankedEntry {
+  tier: string;
+  division: string;
+  label: string;
+  emoji: string;
+  lp: number;
+  wins: number;
+  losses: number;
+  winrate_pct: number;
+  hot_streak: boolean;
+}
+
+export interface PublicTopChampion {
+  name: string;
+  level: number;
+  points: number;
+  last_play_unix: number | null;
+  icon_url: string | null;
+}
+
+export interface PublicChallengeSummary {
+  level: string;
+  label: string;
+  emoji: string;
+  current: number;
+}
+
+export interface PublicLolProfile {
+  game_name: string;
+  tag_line: string;
+  region: string;
+  accent_color: string;
+  summoner_level: number;
+  profile_icon_url: string | null;
+  splash_url: string | null;
+  solo_rank: PublicRankedEntry | null;
+  flex_rank: PublicRankedEntry | null;
+  total_mastery_score: number | null;
+  challenges: PublicChallengeSummary | null;
+  top_champions: PublicTopChampion[];
+  opgg_url: string;
+  fetched_at_unix: number;
+}
+
 export interface PublicClashEvent {
   cup_title: string;
   registration_unix: number;
@@ -65,6 +109,7 @@ export interface PublicOverview {
     updated_at_unix: number | null;
   };
   rotation: PublicRotation | null;
+  featured_profile: PublicLolProfile | null;
   clash: PublicClashEvent[];
   news: Record<GameKey, PublicArticle[]>;
   changelog: PublicChangelogEntry[];
