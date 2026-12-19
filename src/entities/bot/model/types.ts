@@ -52,6 +52,39 @@ export interface PublicChallengeSummary {
   current: number;
 }
 
+export interface PublicRecentForm {
+  games: number;
+  wins: number;
+  losses: number;
+  winrate_pct: number;
+  avg_kills: number;
+  avg_deaths: number;
+  avg_assists: number;
+  kda_ratio: number;
+  avg_dpm: number;
+  avg_cs_per_min: number;
+  avg_kp_pct: number;
+  avg_vision: number;
+  main_role_label: string | null;
+}
+
+export interface PublicRecentMatch {
+  queue_label: string;
+  champion_name: string;
+  champion_icon_url: string | null;
+  win: boolean;
+  remake: boolean;
+  kills: number;
+  deaths: number;
+  assists: number;
+  kda_ratio: number;
+  cs_per_min: number;
+  dpm: number;
+  kp_pct: number;
+  duration_secs: number;
+  end_unix: number;
+}
+
 export interface PublicLolProfile {
   game_name: string;
   tag_line: string;
@@ -64,8 +97,11 @@ export interface PublicLolProfile {
   flex_rank: PublicRankedEntry | null;
   total_mastery_score: number | null;
   challenges: PublicChallengeSummary | null;
+  recent_form: PublicRecentForm | null;
+  recent_matches: PublicRecentMatch[];
   top_champions: PublicTopChampion[];
-  opgg_url: string;
+  dpm_url: string;
+  log_url: string;
   fetched_at_unix: number;
 }
 

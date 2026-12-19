@@ -9,6 +9,8 @@ export type {
   PublicLolProfile,
   PublicOverview,
   PublicRankedEntry,
+  PublicRecentForm,
+  PublicRecentMatch,
   PublicRotation,
   PublicStatusAlert,
   PublicTopChampion,

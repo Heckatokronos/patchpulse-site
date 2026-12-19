@@ -133,6 +133,15 @@ export interface Dictionary {
     profileLastPlayed: string;
     profileTabOverview: string;
     profileTabChampions: string;
+    profileTabMatches: string;
+    profileFormPrefix: string;
+    profileFormSuffix: string;
+    profileNoMatches: string;
+    profileWin: string;
+    profileLoss: string;
+    profileRemake: string;
+    profileCsUnit: string;
+    profileMinUnit: string;
     profileDemoHint: string;
     profilePendingHint: string;
     composerPlaceholder: string;

@@ -601,6 +601,22 @@ html[data-theme="light"] .MuiDialog-paper .dc-group {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.dc-match-row {
+  border-left: 3px solid rgba(255, 255, 255, 0.16);
+}
+
+.dc-match-row.is-win {
+  border-left-color: #4ade80;
+}
+
+.dc-match-row.is-loss {
+  border-left-color: #f87171;
+}
+
+.dc-match-row.is-remake {
+  border-left-color: #94a3b8;
+}
+
 .dc-ts {
   background: rgba(255, 255, 255, 0.07);
   padding: 1px 5px;

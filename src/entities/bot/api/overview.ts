@@ -20,6 +20,8 @@ import type {
   PublicLolProfile,
   PublicOverview,
   PublicRankedEntry,
+  PublicRecentForm,
+  PublicRecentMatch,
   PublicRotation,
   PublicStatusAlert,
   PublicTopChampion,
@@ -167,6 +169,64 @@ function parseChallengeSummary(raw: unknown): PublicChallengeSummary | null {
   };
 }
 
+function clampFloat(v: unknown, min: number, max: number, fallback: number): number {
+  if (typeof v !== "number" || !Number.isFinite(v)) return fallback;
+  return Math.max(min, Math.min(max, v));
+}
+
+function parseRecentForm(raw: unknown): PublicRecentForm | null {
+  const rec = asRecord(raw);
+  if (!rec) return null;
+  const games = clampInt(rec.games, 0, 100, 0);
+  if (games <= 0) return null;
+  return {
+    games,
+    wins: clampInt(rec.wins, 0, games, 0),
+    losses: clampInt(rec.losses, 0, games, 0),
+    winrate_pct: clampInt(rec.winrate_pct, 0, 100, 0),
+    avg_kills: clampFloat(rec.avg_kills, 0, 200, 0),
+    avg_deaths: clampFloat(rec.avg_deaths, 0, 200, 0),
+    avg_assists: clampFloat(rec.avg_assists, 0, 200, 0),
+    kda_ratio: clampFloat(rec.kda_ratio, 0, 200, 0),
+    avg_dpm: clampInt(rec.avg_dpm, 0, 50_000, 0),
+    avg_cs_per_min: clampFloat(rec.avg_cs_per_min, 0, 50, 0),
+    avg_kp_pct: clampInt(rec.avg_kp_pct, 0, 100, 0),
+    avg_vision: clampFloat(rec.avg_vision, 0, 500, 0),
+    main_role_label:
+      typeof rec.main_role_label === "string" && rec.main_role_label.trim()
+        ? clampString(rec.main_role_label, 32).trim()
+        : null,
+  };
+}
+
+function parseRecentMatches(raw: unknown): PublicRecentMatch[] {
+  if (!Array.isArray(raw)) return [];
+  const out: PublicRecentMatch[] = [];
+  for (const item of raw.slice(0, 5)) {
+    const rec = asRecord(item);
+    if (!rec) continue;
+    const championName = clampString(rec.champion_name, 48).trim();
+    if (!championName) continue;
+    out.push({
+      queue_label: clampString(rec.queue_label, 32, "Normal").trim(),
+      champion_name: championName,
+      champion_icon_url: safeImageUrl(rec.champion_icon_url),
+      win: Boolean(rec.win),
+      remake: Boolean(rec.remake),
+      kills: clampInt(rec.kills, 0, 200, 0),
+      deaths: clampInt(rec.deaths, 0, 200, 0),
+      assists: clampInt(rec.assists, 0, 200, 0),
+      kda_ratio: clampFloat(rec.kda_ratio, 0, 200, 0),
+      cs_per_min: clampFloat(rec.cs_per_min, 0, 50, 0),
+      dpm: clampInt(rec.dpm, 0, 50_000, 0),
+      kp_pct: clampInt(rec.kp_pct, 0, 100, 0),
+      duration_secs: clampInt(rec.duration_secs, 0, 36_000, 0),
+      end_unix: clampInt(rec.end_unix, 0, 9_999_999_999, 0),
+    });
+  }
+  return out;
+}
+
 function parseFeaturedProfile(raw: unknown): PublicLolProfile | null {
   const rec = asRecord(raw);
   if (!rec) return null;
@@ -174,6 +234,7 @@ function parseFeaturedProfile(raw: unknown): PublicLolProfile | null {
   const tagLine = clampString(rec.tag_line, 16).trim();
   if (!gameName || !tagLine) return null;
 
+  const region = clampString(rec.region, 12, "RU").trim().toUpperCase();
   const rawColor = typeof rec.accent_color === "string" ? rec.accent_color.trim() : "";
   const accentColor = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : "#0ac8b9";
 
@@ -196,10 +257,13 @@ function parseFeaturedProfile(raw: unknown): PublicLolProfile | null {
     }
   }
 
+  const encodedId = `${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`;
+  const regionSlug = region.toLowerCase();
+
   return {
     game_name: gameName,
     tag_line: tagLine,
-    region: clampString(rec.region, 12, "RU").trim().toUpperCase(),
+    region,
     accent_color: accentColor,
     summoner_level: clampInt(rec.summoner_level, 0, 100_000, 0),
     profile_icon_url: safeImageUrl(rec.profile_icon_url),
@@ -210,10 +274,13 @@ function parseFeaturedProfile(raw: unknown): PublicLolProfile | null {
       ? clampInt(rec.total_mastery_score, 0, 1_000_000, 0)
       : null,
     challenges: parseChallengeSummary(rec.challenges),
+    recent_form: parseRecentForm(rec.recent_form),
+    recent_matches: parseRecentMatches(rec.recent_matches),
     top_champions: topChampions,
-    opgg_url:
-      safeHttpUrl(rec.opgg_url) ??
-      `https://www.op.gg/summoners/ru/${encodeURIComponent(gameName)}-${encodeURIComponent(tagLine)}`,
+    dpm_url: safeHttpUrl(rec.dpm_url) ?? `https://dpm.lol/${encodedId}`,
+    log_url:
+      safeHttpUrl(rec.log_url) ??
+      `https://www.leagueofgraphs.com/summoner/${encodeURIComponent(regionSlug)}/${encodedId}`,
     fetched_at_unix: clampInt(rec.fetched_at_unix, 0, 9_999_999_999, Math.floor(Date.now() / 1000)),
   };
 }
@@ -395,8 +462,11 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
       flex_rank: null,
       total_mastery_score: null,
       challenges: null,
+      recent_form: null,
+      recent_matches: [],
       top_champions: [],
-      opgg_url: "https://www.op.gg/summoners/ru/AevaStyleLol-Hecka",
+      dpm_url: "https://dpm.lol/AevaStyleLol-Hecka",
+      log_url: "https://www.leagueofgraphs.com/summoner/ru/AevaStyleLol-Hecka",
       fetched_at_unix: now,
     },
     clash: [],
