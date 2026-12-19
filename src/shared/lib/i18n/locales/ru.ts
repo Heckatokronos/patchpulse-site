@@ -170,7 +170,7 @@ export const ruDictionary: Dictionary = {
   },
   commands: {
     heading: "Команды",
-    sub: "13 slash-команд в меню Discord и прямая озвучка через личные сообщения.",
+    sub: "14 slash-команд в меню Discord и прямая озвучка через личные сообщения.",
     filterAria: "Фильтр команд по категориям",
     filters: {
       all: "Все",
@@ -195,6 +195,8 @@ export const ruDictionary: Dictionary = {
       "/health": "Аптайм, доступность источников и кнопка обновления в приватном ответе.",
       "/status": "Статус серверов League of Legends со ссылкой на Riot Status.",
       "/rotation": "Бесплатные чемпионы недели в LoL - основной пул и пул для новичков.",
+      "/profile":
+        "Интерактивная карточка профиля LoL (/profile lol, /profile link): ранг Solo/Flex, уровень, испытания, топ-4 чемпионов и ссылка на OP.GG.",
       "/clash": "Ближайшие турниры Clash с автоматическим переводом времени в твой часовой пояс.",
       "/clash_lfg": "Карточка сбора пятёрки по ролям Top, Jungle, Mid, Bot и Support.",
       "/say": "Зачитать фразу в твоём текущем голосовом канале.",

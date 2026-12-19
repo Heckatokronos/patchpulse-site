@@ -23,6 +23,7 @@ export const BOT_COMMANDS: readonly BotCommand[] = [
   { name: "/health", cat: "admin", roleKey: "admin" },
   { name: "/status", cat: "games", roleKey: "all" },
   { name: "/rotation", cat: "games", roleKey: "all" },
+  { name: "/profile", cat: "games", roleKey: "all" },
   { name: "/clash", cat: "clash", roleKey: "all" },
   { name: "/clash_lfg", cat: "clash", roleKey: "server" },
   { name: "/say", cat: "tts", roleKey: "server" },

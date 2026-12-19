@@ -169,7 +169,7 @@ export const enDictionary: Dictionary = {
   },
   commands: {
     heading: "Commands",
-    sub: "13 slash commands in Discord plus direct voice playback through DMs.",
+    sub: "14 slash commands in Discord plus direct voice playback through DMs.",
     filterAria: "Filter commands by category",
     filters: {
       all: "All",
@@ -194,6 +194,8 @@ export const enDictionary: Dictionary = {
       "/health": "Uptime, feed health, and an inline refresh button in an ephemeral reply.",
       "/status": "Live League of Legends server status with a direct Riot Status link.",
       "/rotation": "Weekly free LoL champions - both standard and new-player pools.",
+      "/profile":
+        "Interactive LoL profile card (/profile lol, /profile link): Solo/Flex rank, level, challenges, top-4 champions, and OP.GG link.",
       "/clash": "Upcoming Clash tournaments with automatic local timezone conversion.",
       "/clash_lfg": "Interactive 5-role signup card for Top, Jungle, Mid, Bot, and Support.",
       "/say": "Speak a phrase in your current voice channel.",
