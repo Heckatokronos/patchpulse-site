@@ -214,7 +214,7 @@ export const ruDictionary: Dictionary = {
       "/setup":
         "Общие настройки сервера: роли для пингов, доступ к TTS, авто-ветки и язык.",
       "/game":
-        "Привязка каналов новостей по играм (/game lol, valorant, overwatch, deadlock, cs2, dota2, list) и войса Clash.",
+        "Привязка каналов по играм (/game lol news, /game lol clash, valorant, overwatch, deadlock, cs2, dota2, list).",
       "/language":
         "Переключение языка бота и данных Riot API (English / Русский) для конкретного сервера.",
       "/news": "Ручная проверка или перевыгрузка последних новостей по выбранной игре.",

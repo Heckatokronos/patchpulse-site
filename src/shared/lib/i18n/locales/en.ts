@@ -213,7 +213,7 @@ export const enDictionary: Dictionary = {
       "/setup":
         "Server-wide settings: ping roles, TTS access role, auto-threads, and server language.",
       "/game":
-        "Bind or unbind news channels per game (/game lol, valorant, overwatch, deadlock, cs2, dota2, list) and Clash voice.",
+        "Bind or unbind channels per game (/game lol news, /game lol clash, valorant, overwatch, deadlock, cs2, dota2, list).",
       "/language":
         "Switch bot language and Riot API locale (English / Russian) per Discord server.",
       "/news": "Manually poll or repost the latest updates for a specific game.",
