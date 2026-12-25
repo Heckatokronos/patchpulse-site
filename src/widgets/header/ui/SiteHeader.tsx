@@ -163,7 +163,7 @@ export function SiteHeader() {
               >
                 <ListItemText
                   primary={item.label}
-                  slotProps={{ primary: { fontSize: "0.94rem", fontWeight: 500 } }}
+                  slotProps={{ primary: { sx: { fontSize: "0.94rem", fontWeight: 500 } } }}
                 />
               </ListItemButton>
             ))}
