@@ -42,13 +42,17 @@ export function LocaleProvider({
   initialDictionary: Dictionary;
   children: React.ReactNode;
 }) {
-  loadedDicts[initialLocale] = initialDictionary;
-
   const [state, setState] = useState<{ locale: Locale; dict: Dictionary }>(() => ({
     locale: initialLocale,
     dict: initialDictionary,
   }));
   const seqRef = useRef(0);
+  const activeLocaleRef = useRef<Locale>(initialLocale);
+  activeLocaleRef.current = state.locale;
+
+  useEffect(() => {
+    loadedDicts[initialLocale] = initialDictionary;
+  }, [initialLocale, initialDictionary]);
 
   useEffect(() => {
     document.documentElement.lang = state.locale;
@@ -56,6 +60,7 @@ export function LocaleProvider({
   }, [state]);
 
   const setLocale = useCallback((next: Locale) => {
+    const prevLocale = activeLocaleRef.current;
     writeClientCookie("pp-locale", next);
     const cached = loadedDicts[next];
     if (cached) {
@@ -65,11 +70,17 @@ export function LocaleProvider({
     }
 
     const seq = ++seqRef.current;
-    void loadDictionary(next).then((dict) => {
-      if (seqRef.current === seq) {
-        setState({ locale: next, dict });
-      }
-    });
+    void loadDictionary(next)
+      .then((dict) => {
+        if (seqRef.current === seq) {
+          setState({ locale: next, dict });
+        }
+      })
+      .catch(() => {
+        if (seqRef.current === seq) {
+          writeClientCookie("pp-locale", prevLocale);
+        }
+      });
   }, []);
 
   const value = useMemo<LocaleContextValue>(

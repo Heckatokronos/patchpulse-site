@@ -67,6 +67,8 @@ export function ClashLfgProvider({ children }: { children: React.ReactNode }) {
 
 export function useLfgRoles(): ClashLfgContextValue {
   const ctx = useContext(ClashLfgContext);
-  const fallback = useLocalLfgState();
-  return ctx ?? fallback;
+  if (!ctx) {
+    throw new Error("useLfgRoles must be used inside ClashLfgProvider");
+  }
+  return ctx;
 }

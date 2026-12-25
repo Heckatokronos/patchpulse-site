@@ -25,8 +25,8 @@ services:
     # Hardening контейнера
     read_only: true
     tmpfs:
-      - /tmp:size=32m,noexec,nosuid
-      - /app/.next/cache:size=32m,noexec,nosuid
+      - /tmp:size=32m,noexec,nosuid,nodev
+      - /app/.next/cache:size=32m,noexec,nosuid,nodev,uid=1001,gid=1001,mode=0700
     cap_drop:
       - ALL
     security_opt:

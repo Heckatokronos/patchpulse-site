@@ -50,7 +50,7 @@ export function ChangelogSection() {
             component="article"
             className="latest-note"
             sx={{
-              bgcolor: "background.paper",
+              bgcolor: "var(--pp-panel)",
               borderRadius: "var(--pp-corner)",
             }}
           >
@@ -73,7 +73,7 @@ export function ChangelogSection() {
                 <span className="archive-cat">{entry.tag}</span>
               </div>
               <div className="archive-body">
-                <h4>{entry.title}</h4>
+                <h3>{entry.title}</h3>
                 <p>{entry.paragraphs.join(" ")}</p>
               </div>
             </article>

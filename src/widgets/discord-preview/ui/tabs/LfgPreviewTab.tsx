@@ -19,7 +19,7 @@ export function LfgPreviewTab({ cupTitle }: LfgPreviewTabProps) {
 
   return (
     <Paper className="dc-card" sx={dcCardSx(filledCount === 5 ? "#4ade80" : "var(--pp-teal)")}>
-      <div>
+      <div aria-live="polite">
         <div className="dc-sub">
           {t.preview.lfgSubPrefix} {filledCount}/5
         </div>

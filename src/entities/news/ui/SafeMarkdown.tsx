@@ -86,18 +86,20 @@ function parseMarkdownBlocks(text: string, maxLines: number): React.ReactNode[] 
     flushList();
 
     if (trimmed.startsWith("### ")) {
+      const idx = blockIdx++;
       blocks.push(
-        <div className="dc-section-heading" key={`h-${blockIdx++}`}>
-          {trimmed.slice(4).trim()}
+        <div className="dc-section-heading" key={`h-${idx}`}>
+          {renderInline(trimmed.slice(4).trim(), `h-${idx}`)}
         </div>,
       );
       continue;
     }
 
     if (trimmed.startsWith("-# ")) {
+      const idx = blockIdx++;
       blocks.push(
-        <div className="dc-sub" style={{ marginTop: 6 }} key={`sub-${blockIdx++}`}>
-          {trimmed.slice(3).trim()}
+        <div className="dc-sub" style={{ marginTop: 6 }} key={`sub-${idx}`}>
+          {renderInline(trimmed.slice(3).trim(), `sub-${idx}`)}
         </div>,
       );
       continue;

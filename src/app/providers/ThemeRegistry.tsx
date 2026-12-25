@@ -16,27 +16,54 @@ interface ThemeRegistryProps {
   children: React.ReactNode;
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) {
+const ALLOW_COPY_SELECTOR =
+  'a[href], [data-allow-copy="true"], .cmd-table, .install-steps, .dc-card, .MuiDialog-paper';
+
+function nodeToElement(target: EventTarget | Node | null): Element | null {
+  if (target instanceof Element) return target;
+  if (target instanceof Node) return target.parentElement;
+  return null;
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!el) return false;
+  const tag = el.tagName;
+  if (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    (el instanceof HTMLElement && el.isContentEditable)
+  ) {
     return true;
   }
-  return Boolean(target.closest('a[href], [data-allow-copy="true"]'));
+  return Boolean(el.closest(ALLOW_COPY_SELECTOR));
+}
+
+function isEditableTarget(target: EventTarget | null, checkSelection = false): boolean {
+  const el = nodeToElement(target);
+  if (isEditableElement(el)) return true;
+  if (checkSelection) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && isEditableElement(nodeToElement(sel.anchorNode))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function CopySelectionGuard() {
   useEffect(() => {
     const preventIfNotEditable = (e: Event) => {
-      if (isEditableTarget(e.target)) return;
+      const checkSel = e.type === "copy" || e.type === "cut";
+      if (isEditableTarget(e.target, checkSel)) return;
       e.preventDefault();
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isEditableTarget(e.target)) return;
       if (!(e.ctrlKey || e.metaKey)) return;
       const key = e.key.toLowerCase();
       if (key === "c" || key === "x" || key === "a") {
+        if (isEditableTarget(e.target, key === "c" || key === "x")) return;
         e.preventDefault();
       }
     };

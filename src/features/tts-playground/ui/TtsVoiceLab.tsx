@@ -15,7 +15,7 @@ export function TtsVoiceLab() {
   const userPickedVoiceRef = useRef(false);
   const [playState, setPlayState] = useState<"idle" | "loading" | "playing">("idle");
   const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
-  const [playError, setPlayError] = useState<string | null>(null);
+  const [hasPlayError, setHasPlayError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playSeqRef = useRef(0);
 
@@ -36,7 +36,8 @@ export function TtsVoiceLab() {
     playSeqRef.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
       audioRef.current = null;
     }
     setPlayState("idle");
@@ -48,6 +49,8 @@ export function TtsVoiceLab() {
       playSeqRef.current += 1;
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.removeAttribute("src");
+        audioRef.current.load();
         audioRef.current = null;
       }
     };
@@ -62,7 +65,7 @@ export function TtsVoiceLab() {
       stopAudio();
     }
     const seq = ++playSeqRef.current;
-    setPlayError(null);
+    setHasPlayError(false);
     setPlayingKey(targetKey);
     setPlayState("loading");
 
@@ -82,7 +85,7 @@ export function TtsVoiceLab() {
         audioRef.current = null;
         setPlayState("idle");
         setPlayingKey(null);
-        setPlayError(t.tts.sampleUnavailable);
+        setHasPlayError(true);
       }
     });
 
@@ -101,14 +104,14 @@ export function TtsVoiceLab() {
         return;
       }
       stopAudio();
-      setPlayError(t.tts.sampleUnavailable);
+      setHasPlayError(true);
     }
   }
 
   function handleSelectVoice(next: VoiceKey) {
     userPickedVoiceRef.current = true;
     if (playState !== "idle") stopAudio();
-    setPlayError(null);
+    setHasPlayError(false);
     setVoice(next);
   }
 
@@ -116,7 +119,7 @@ export function TtsVoiceLab() {
     <Paper
       className="tts-lab-paper"
       sx={{
-        bgcolor: "background.paper",
+        bgcolor: "var(--pp-panel)",
         borderRadius: "var(--pp-corner)",
         overflow: "hidden",
       }}
@@ -209,7 +212,7 @@ export function TtsVoiceLab() {
               size="medium"
               variant="contained"
               onClick={() => playVoiceSample(voice)}
-              disabled={playState === "loading"}
+              aria-busy={playState === "loading" && playingKey === voice}
               sx={{
                 bgcolor:
                   playState === "playing" && playingKey === voice
@@ -250,9 +253,9 @@ export function TtsVoiceLab() {
             )}
           </Stack>
 
-          {playError && (
-            <Typography sx={{ fontSize: "0.75rem", color: "var(--pp-err)" }}>
-              {playError}
+          {hasPlayError && (
+            <Typography role="alert" sx={{ fontSize: "0.75rem", color: "var(--pp-err)" }}>
+              {t.tts.sampleUnavailable}
             </Typography>
           )}
         </Box>

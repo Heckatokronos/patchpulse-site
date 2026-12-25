@@ -23,6 +23,8 @@ export const enDictionary: Dictionary = {
     blog: "Changelog",
     install: "Install",
     addBot: "Add Bot",
+    menuOpen: "Open navigation menu",
+    menuClose: "Close navigation menu",
   },
   theme: {
     buttonAria: "Appearance, Material You and Liquid Glass settings",
@@ -134,10 +136,13 @@ export const enDictionary: Dictionary = {
     profileWin: "Win",
     profileLoss: "Loss",
     profileRemake: "Remake",
+    profilePerfect: "Perfect",
     profileCsUnit: "CS/m",
     profileMinUnit: "m",
-    profileDemoHint: "Connect the local bot API to display live Riot stats for AevaStyleLol#Hecka.",
-    profilePendingHint: "The bot is fetching a fresh Riot API profile snapshot for AevaStyleLol#Hecka.",
+    profileDemoHint: "Connect the local bot API to display a live Riot API profile card.",
+    profilePendingHint: "The bot is fetching a fresh Riot API profile snapshot.",
+    profileDisabledHint: "Featured web profile preview is disabled on this bot instance. Run /profile lol in Discord to look up any player.",
+    loadingTab: "Loading preview…",
     composerPlaceholder: "Message #patchpulse",
   },
   features: {
@@ -209,6 +214,8 @@ export const enDictionary: Dictionary = {
       all: "Everyone",
       server: "Server",
     },
+    copyCmd: "Copy command",
+    copiedCmd: "Copied",
     descriptions: {
       "/setup":
         "Server-wide settings: ping roles, TTS access role, auto-threads, and server language.",
@@ -221,7 +228,7 @@ export const enDictionary: Dictionary = {
       "/status": "Live League of Legends server status with a direct Riot Status link.",
       "/rotation": "Weekly free LoL champions - both standard and new-player pools.",
       "/profile":
-        "Interactive LoL profile card (/profile lol, /profile link): Solo/Flex rank, DPM/KDA recent form and matches, top-4 champions, plus DPM.lol and League of Graphs links.",
+        "Interactive LoL profile card (/profile lol, /profile link, /profile unlink): Solo/Flex rank, DPM/KDA recent form and matches, top-4 champions, plus DPM.lol and League of Graphs links.",
       "/clash": "Upcoming Clash tournaments with automatic local timezone conversion.",
       "/clash_lfg": "Interactive 5-role signup card for Top, Jungle, Mid, Bot, and Support.",
       "/say": "Speak a phrase in your current voice channel.",
@@ -320,14 +327,14 @@ export const enDictionary: Dictionary = {
     termsTitle: "Terms of Service",
     privacyTitle: "Privacy Policy",
     termsParagraphs: [
-      { strong: "Last updated:", text: "December 15, 2026" },
+      { strong: "Last updated:", text: "December 25, 2026" },
       {
         strong: "1. Acceptance.",
         text: "By inviting or using PatchPulse Bot on Discord, you agree to these Terms of Service.",
       },
       {
         strong: "2. Functionality.",
-        text: "The bot delivers official updates for League of Legends, VALORANT, Overwatch 2, Counter-Strike 2, Deadlock, and Dota 2, Clash tournament schedules, game server status, and real-time voice TTS.",
+        text: "The bot delivers official updates for League of Legends, VALORANT, Overwatch 2, Counter-Strike 2, Deadlock, and Dota 2, Clash tournament schedules, LoL profile lookups, game server status, and real-time voice TTS.",
       },
       {
         strong: "3. Acceptable use.",
@@ -339,10 +346,14 @@ export const enDictionary: Dictionary = {
       },
     ],
     privacyParagraphs: [
-      { strong: "Last updated:", text: "December 15, 2026" },
+      { strong: "Last updated:", text: "December 25, 2026" },
       {
         strong: "Discord identifiers:",
         text: "Guild, channel, role, and user IDs are stored strictly to deliver game updates, check voice permissions, and remember your chosen TTS voice.",
+      },
+      {
+        strong: "Linked Riot IDs:",
+        text: "If you run /profile link, your Riot ID and selected region are saved in bot state so /profile lol works without arguments. Run /profile unlink at any time to erase this link immediately.",
       },
       {
         strong: "TTS messages:",

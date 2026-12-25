@@ -145,6 +145,7 @@ export interface PublicOverview {
     updated_at_unix: number | null;
   };
   rotation: PublicRotation | null;
+  featured_profile_enabled?: boolean;
   featured_profile: PublicLolProfile | null;
   clash: PublicClashEvent[];
   news: Record<GameKey, PublicArticle[]>;

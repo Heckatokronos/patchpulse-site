@@ -5,35 +5,44 @@ import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { formatRelativeSeconds, useOverview } from "@/entities/bot";
+import {
+  formatRelativeSeconds,
+  useClockUnix,
+  useOverview,
+  type OverviewRefreshResult,
+} from "@/entities/bot";
 import { useLocale } from "@/shared/lib/i18n";
 import { dcBtnSx, dcCardSx, dcDividerSx } from "../styles";
 
 export function StatusPreviewTab() {
   const { locale, t } = useLocale();
-  const { overview, clockUnix, refresh } = useOverview();
+  const { overview, refresh } = useOverview();
+  const clockUnix = useClockUnix();
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshNote, setRefreshNote] = useState<string | null>(null);
+  const [refreshResult, setRefreshResult] = useState<OverviewRefreshResult | null>(null);
 
   async function handleRefresh() {
     if (refreshing) return;
     setRefreshing(true);
-    setRefreshNote(null);
+    setRefreshResult(null);
     try {
       const result = await refresh();
-      if (result === "stale") {
-        setRefreshNote(t.preview.statusStaleNote);
-      } else if (result === "rate_limited") {
-        setRefreshNote(t.preview.statusRateLimited);
-      } else if (result === "error") {
-        setRefreshNote(t.preview.statusFetchError);
-      } else if (result === "network") {
-        setRefreshNote(t.preview.statusNetworkError);
-      }
+      setRefreshResult(result === "ok" ? null : result);
     } finally {
       setRefreshing(false);
     }
   }
+
+  const refreshNote =
+    refreshResult === "stale"
+      ? t.preview.statusStaleNote
+      : refreshResult === "rate_limited"
+        ? t.preview.statusRateLimited
+        : refreshResult === "error"
+          ? t.preview.statusFetchError
+          : refreshResult === "network"
+            ? t.preview.statusNetworkError
+            : null;
 
   const isDemo = overview.source === "fallback";
   const isStale = overview.source === "live" && Boolean(overview.stale);
@@ -111,7 +120,7 @@ export function StatusPreviewTab() {
       <Divider sx={dcDividerSx} />
 
       <div className="dc-row-split">
-        <div className="dc-sub">
+        <div className="dc-sub" aria-live="polite">
           {t.preview.statusUpdated} <span className="dc-ts">{updatedLabel}</span>
           {refreshNote ? ` · ${refreshNote}` : ""}
         </div>

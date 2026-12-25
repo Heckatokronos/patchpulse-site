@@ -23,9 +23,9 @@ export async function GET(req: NextRequest) {
   const locale = explicitLocale ?? (await detectServerLocale());
   const overview = await getPublicOverview(locale, waitIfExpired);
 
-  // Публично кэшируем только однозначные URL с явным ?locale= и не-stale ответом
+  // Публично кэшируем только однозначные URL с явным ?locale=, живыми данными и не-stale ответом
   const cacheControl =
-    explicitLocale && !waitIfExpired && !overview.stale
+    explicitLocale && !waitIfExpired && overview.source === "live" && !overview.stale
       ? "public, max-age=15, s-maxage=30"
       : "private, no-store";
 

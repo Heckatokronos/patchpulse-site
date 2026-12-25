@@ -18,7 +18,7 @@ export function InstallSection() {
         <Paper
           className="install-panel"
           sx={{
-            bgcolor: "background.paper",
+            bgcolor: "var(--pp-panel)",
             borderRadius: "var(--pp-corner)",
           }}
         >
@@ -67,7 +67,7 @@ export function InstallSection() {
               </div>
               <div>
                 <div className="invite-name">
-                  <strong>Patch Pulse</strong>
+                  <strong>PatchPulse</strong>
                   <span className="bot-badge">{t.common.botBadge}</span>
                 </div>
                 <div className="invite-sub">{t.install.authSub}</div>

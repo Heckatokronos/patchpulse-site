@@ -28,6 +28,7 @@ import type {
 } from "../model/types";
 
 const DEFAULT_CACHE_TTL_SECS = 60;
+const ERROR_FALLBACK_TTL_SECS = 5;
 const MAX_STALE_AGE_MS = 15 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 1200;
 const MAX_RESPONSE_BYTES = 256 * 1024;
@@ -86,12 +87,13 @@ function parseArticleList(raw: unknown): PublicArticle[] {
   return out;
 }
 
-function parseAlerts(raw: unknown, locale: Locale): PublicStatusAlert[] {
+function parseAlerts(raw: unknown, locale: Locale, platform: string): PublicStatusAlert[] {
   if (!Array.isArray(raw)) return [];
+  const encodedPlatform = encodeURIComponent(platform || "ru");
   const defaultStatusUrl =
     locale === "ru"
-      ? "https://status.riotgames.com/lol?region=ru&locale=ru_RU"
-      : "https://status.riotgames.com/lol?region=ru&locale=en_US";
+      ? `https://status.riotgames.com/lol?region=${encodedPlatform}&locale=ru_RU`
+      : `https://status.riotgames.com/lol?region=${encodedPlatform}&locale=en_US`;
   const out: PublicStatusAlert[] = [];
   for (const item of raw.slice(0, 5)) {
     const rec = asRecord(item);
@@ -352,13 +354,13 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
     typeof botRec.riot_platform !== "string" ||
     typeof botRec.riot_key_ok !== "boolean" ||
     typeof botRec.deadlock_checked !== "boolean" ||
-    typeof botRec.deadlock_rss_ok !== "boolean" ||
     typeof botRec.deadlock_steam_ok !== "boolean"
   ) {
     return null;
   }
 
   const platform = clampString(botRec.riot_platform, 16, "ru").toLowerCase();
+  const statusPlatform = clampString(statusRec.platform, 16, platform).toLowerCase();
 
   return {
     source: "live",
@@ -376,17 +378,21 @@ function parseOverviewPayload(raw: unknown, locale: Locale): PublicOverview | nu
       riot_platform: platform,
       riot_key_ok: botRec.riot_key_ok,
       deadlock_checked: botRec.deadlock_checked,
-      deadlock_rss_ok: botRec.deadlock_rss_ok,
+      deadlock_rss_ok: Boolean(botRec.deadlock_rss_ok),
       deadlock_steam_ok: botRec.deadlock_steam_ok,
     },
     status: {
-      platform: clampString(statusRec.platform, 16, platform).toLowerCase(),
-      alerts: parseAlerts(statusRec.alerts, locale),
+      platform: statusPlatform,
+      alerts: parseAlerts(statusRec.alerts, locale, statusPlatform),
       updated_at_unix: isFiniteNumber(statusRec.updated_at_unix)
         ? clampInt(statusRec.updated_at_unix, 0, 9_999_999_999, 0)
         : null,
     },
     rotation: parseRotation(root.rotation),
+    featured_profile_enabled:
+      typeof root.featured_profile_enabled === "boolean"
+        ? root.featured_profile_enabled
+        : undefined,
     featured_profile: parseFeaturedProfile(root.featured_profile),
     clash: parseClash(root.clash),
     news: Object.fromEntries(
@@ -450,6 +456,7 @@ function buildFallbackOverview(locale: Locale): PublicOverview {
           max_new_player_level: 10,
           updated_at_unix: now,
         },
+    featured_profile_enabled: true,
     featured_profile: {
       game_name: "AevaStyleLol",
       tag_line: "Hecka",
@@ -687,14 +694,17 @@ function startRefresh(locale: Locale, ttlSecs: number): Promise<PublicOverview> 
         return staleData;
       }
 
+      const fallbackExpiresMs = outcome.demoMode
+        ? nextExpiresMs
+        : nowMs + Math.min(ttlSecs, ERROR_FALLBACK_TTL_SECS) * 1000;
       const fallback: PublicOverview = {
         ...buildFallbackOverview(locale),
-        next_refresh_unix: nextRefreshUnix,
+        next_refresh_unix: Math.floor(fallbackExpiresMs / 1000),
       };
       store.cachedByLocale.set(locale, {
         data: fallback,
         lastSuccessAtMs: 0,
-        expiresAtMs: nextExpiresMs,
+        expiresAtMs: fallbackExpiresMs,
       });
       return fallback;
     })
@@ -725,10 +735,12 @@ export async function getPublicOverview(
     if (cached.expiresAtMs > nowMs) {
       return cached.data;
     }
-    if (waitIfExpired) {
+    const ageMs = cached.lastSuccessAtMs > 0 ? nowMs - cached.lastSuccessAtMs : Number.POSITIVE_INFINITY;
+    const mustWait = waitIfExpired || cached.data.source !== "live" || ageMs > MAX_STALE_AGE_MS;
+    if (mustWait) {
       return startRefresh(locale, ttlSecs);
     }
-    // Stale-While-Revalidate: return cached data immediately and refresh asynchronously
+    // Stale-While-Revalidate: return recent live snapshot immediately and refresh asynchronously
     void startRefresh(locale, ttlSecs);
     return cached.data;
   }

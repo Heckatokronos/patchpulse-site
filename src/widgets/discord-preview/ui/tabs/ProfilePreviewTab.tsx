@@ -7,6 +7,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import {
   formatRelativeSeconds,
+  useClockUnix,
   useOverview,
   type PublicLolProfile,
   type PublicRankedEntry,
@@ -113,10 +114,26 @@ function RecentFormBlock({
 
 export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
   const { locale, t } = useLocale();
-  const { overview, clockUnix } = useOverview();
+  const { overview } = useOverview();
+  const clockUnix = useClockUnix();
   const [subView, setSubView] = useState<ProfileSubView>("overview");
 
   const isDemo = overview.source === "fallback";
+  const isDisabled = !isDemo && overview.featured_profile_enabled === false && profile === null;
+
+  if (isDisabled) {
+    return (
+      <Paper className="dc-card" sx={dcCardSx("#0ac8b9")}>
+        <div className="dc-sub">
+          {t.preview.profileServerPrefix} {overview.status.platform.toUpperCase() || "RU"}
+        </div>
+        <div className="dc-title">/profile lol</div>
+        <Divider sx={dcDividerSx} />
+        <div className="dc-text">{t.preview.profileDisabledHint}</div>
+      </Paper>
+    );
+  }
+
   const displayProfile: PublicLolProfile = profile ?? {
     game_name: "AevaStyleLol",
     tag_line: "Hecka",
@@ -357,7 +374,8 @@ export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
                     ? `🟢 ${t.preview.profileWin}`
                     : `🔴 ${t.preview.profileLoss}`;
                 const mins = Math.max(1, Math.floor(m.duration_secs / 60));
-                const kdaText = m.deaths === 0 ? "Perfect" : `${m.kda_ratio.toFixed(1)} KDA`;
+                const kdaText =
+                  m.deaths === 0 ? t.preview.profilePerfect : `${m.kda_ratio.toFixed(1)} KDA`;
 
                 return (
                   <div

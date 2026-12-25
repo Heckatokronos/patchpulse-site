@@ -6,7 +6,7 @@ import { useOverview } from "@/entities/bot";
 import { MiniClashPreview } from "@/features/clash-lfg";
 import { useLocale } from "@/shared/lib/i18n";
 
-export function FeaturesShowcase() {
+export function FeaturesShowcase({ onOpenFullLfg }: { onOpenFullLfg?: () => void } = {}) {
   const { t } = useLocale();
   const { overview } = useOverview();
   const nextCupTitle = overview.clash[0]?.cup_title ?? t.features.defaultMiniCup;
@@ -26,7 +26,7 @@ export function FeaturesShowcase() {
             component="article"
             className="spotlight-block"
             sx={{
-              bgcolor: "background.paper",
+              bgcolor: "var(--pp-panel)",
               borderRadius: "var(--pp-corner)",
             }}
           >
@@ -104,13 +104,13 @@ export function FeaturesShowcase() {
                 <p>{t.features.clashCopy}</p>
               </div>
 
-              <MiniClashPreview cupTitle={nextCupTitle} />
+              <MiniClashPreview cupTitle={nextCupTitle} onOpenFullCard={onOpenFullLfg} />
             </Paper>
 
             <Paper
               className="utility-column"
               sx={{
-                bgcolor: "background.paper",
+                bgcolor: "var(--pp-panel)",
                 borderRadius: "var(--pp-corner)",
               }}
             >

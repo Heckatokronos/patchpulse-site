@@ -3,11 +3,12 @@ name: Build & Publish PatchPulse Site Docker Image
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: deploy-site-${{ github.ref }}
@@ -16,6 +17,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v6
 
@@ -39,12 +42,16 @@ jobs:
           cp -r .next/static .next/standalone/.next/static
           cp -r public .next/standalone/public
 
-      - name: Run API & SSR regression tests
-        run: node --test tests/review.test.cjs
+      - name: Run unit, API & SSR regression tests
+        run: node --test tests/unit.test.mjs tests/review.test.cjs
 
   build-and-push:
+    if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
 

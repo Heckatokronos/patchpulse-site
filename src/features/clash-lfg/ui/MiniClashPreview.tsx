@@ -33,7 +33,13 @@ const openSlotBtnSx = {
   "&:hover": { bgcolor: "#464b59" },
 };
 
-export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
+export function MiniClashPreview({
+  cupTitle,
+  onOpenFullCard,
+}: {
+  cupTitle: string;
+  onOpenFullCard?: () => void;
+}) {
   const { t } = useLocale();
   const { roles, filledCount, toggleRole } = useLfgRoles();
 
@@ -42,13 +48,11 @@ export function MiniClashPreview({ cupTitle }: { cupTitle: string }) {
   );
 
   function jumpToLfg() {
-    window.dispatchEvent(new CustomEvent("pp:switch-preview-tab", { detail: "lfg" }));
-    const target = document.getElementById("live-preview");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (onOpenFullCard) {
+      onOpenFullCard();
+      return;
     }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (

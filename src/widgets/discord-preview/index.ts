@@ -1,1 +1,1 @@
-export { DiscordPreview } from "./ui/DiscordPreview";
+export { DiscordPreview, type DiscordPreviewProps, type PreviewTab } from "./ui/DiscordPreview";

@@ -15,6 +15,7 @@ export type {
   PublicStatusAlert,
   PublicTopChampion,
 } from "./model/types";
+export { useClockUnix } from "./model/clock-context";
 export { formatDateTime, formatRelativeSeconds, formatUptime } from "./model/format";
 export {
   OverviewProvider,

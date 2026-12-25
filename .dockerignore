@@ -9,4 +9,5 @@ tests
 .env
 .env.*
 README.md
+README.ru.md
 *.log

@@ -1,5 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { isVoiceKey, VOICE_OPTION_BY_KEY, type VoiceKey } from "@/shared/config/voices";
+import { isVoiceKey, VOICE_OPTION_BY_KEY, type VoiceKey } from "@/shared";
 import { checkRateLimit } from "@/shared/lib/rate-limit";
 import {
   extractClientKey,
@@ -12,16 +14,23 @@ import {
 export const dynamic = "force-dynamic";
 
 const MAX_AUDIO_BYTES = 256 * 1024;
-const FETCH_TIMEOUT_MS = 22_000;
+const FETCH_TIMEOUT_MS = 18_000;
 const AUDIO_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const FAILURE_COOLDOWN_MS = 60_000;
+const CACHE_HIT_RATE_LIMIT = 60;
+const CACHE_MISS_RATE_LIMIT = 20;
+const STATIC_AUDIO_DIR = join(process.cwd(), "public", "audio");
 
 interface CachedAudio {
-  bytes: Uint8Array;
+  bytes: Uint8Array<ArrayBuffer>;
   expiresAtMs: number;
+  staticAsset: boolean;
 }
 
 const audioCache = new Map<VoiceKey, CachedAudio>();
-const inFlight = new Map<VoiceKey, Promise<Uint8Array | null>>();
+const inFlight = new Map<VoiceKey, Promise<Uint8Array<ArrayBuffer> | null>>();
+const failedUntilByKey = new Map<VoiceKey, number>();
+const staticChecked = new Set<VoiceKey>();
 
 /** Проверяет базовую сигнатуру MP3-потока (ID3v2 тег или MPEG frame sync word). */
 function looksLikeMp3(buf: Uint8Array): boolean {
@@ -43,7 +52,21 @@ function isAudioContentType(raw: string | null): boolean {
   return mediaType === "audio/mpeg" || mediaType === "audio/mp3" || mediaType === "application/octet-stream";
 }
 
-async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> {
+async function tryReadStaticSample(key: VoiceKey): Promise<Uint8Array<ArrayBuffer> | null> {
+  try {
+    const raw = await readFile(join(STATIC_AUDIO_DIR, `${key}.mp3`));
+    if (raw.byteLength > MAX_AUDIO_BYTES || !looksLikeMp3(raw)) {
+      return null;
+    }
+    const copy = new Uint8Array(raw.byteLength);
+    copy.set(raw);
+    return copy;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array<ArrayBuffer> | null> {
   const daemonUrl = (process.env.TTS_DAEMON_URL ?? "http://127.0.0.1:8765/tts").trim();
   if (!isLoopbackUrl(daemonUrl)) {
     console.error("[tts-sample] Rejected non-loopback TTS_DAEMON_URL:", daemonUrl);
@@ -57,15 +80,20 @@ async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> 
     rate: "+0%",
   });
   const payloadBytes = new TextEncoder().encode(payload);
+  const daemonToken = (process.env.TTS_DAEMON_TOKEN ?? "").trim();
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": String(payloadBytes.byteLength),
+    Connection: "close",
+  };
+  if (daemonToken) {
+    headers["X-Internal-Token"] = daemonToken;
+  }
 
   try {
     const resp = await fetch(daemonUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Content-Length": String(payloadBytes.byteLength),
-        Connection: "close",
-      },
+      headers,
       body: payloadBytes,
       cache: "no-store",
       redirect: "error",
@@ -102,24 +130,61 @@ async function fetchSampleFromDaemon(key: VoiceKey): Promise<Uint8Array | null> 
   }
 }
 
-async function getCachedSample(key: VoiceKey): Promise<Uint8Array | null> {
+function getFreshCachedSample(key: VoiceKey): Uint8Array<ArrayBuffer> | null {
+  const cached = audioCache.get(key);
+  if (!cached) return null;
+  if (cached.staticAsset || cached.expiresAtMs > Date.now()) {
+    return cached.bytes;
+  }
+  return null;
+}
+
+async function getCachedSample(key: VoiceKey): Promise<Uint8Array<ArrayBuffer> | null> {
   const now = Date.now();
   const cached = audioCache.get(key);
-  if (cached && cached.expiresAtMs > now) return cached.bytes;
+  if (cached && (cached.staticAsset || cached.expiresAtMs > now)) {
+    return cached.bytes;
+  }
 
   const existing = inFlight.get(key);
   if (existing) return existing;
 
-  const promise = fetchSampleFromDaemon(key)
-    .then((audio) => {
-      if (audio) {
-        audioCache.set(key, { bytes: audio, expiresAtMs: Date.now() + AUDIO_CACHE_TTL_MS });
+  const promise = (async () => {
+    if (!staticChecked.has(key)) {
+      const staticAudio = await tryReadStaticSample(key);
+      staticChecked.add(key);
+      if (staticAudio) {
+        audioCache.set(key, {
+          bytes: staticAudio,
+          expiresAtMs: Number.POSITIVE_INFINITY,
+          staticAsset: true,
+        });
+        return staticAudio;
       }
+    }
+
+    const failedUntil = failedUntilByKey.get(key) ?? 0;
+    if (failedUntil > Date.now()) {
+      return cached?.bytes ?? null;
+    }
+
+    const audio = await fetchSampleFromDaemon(key);
+    if (audio) {
+      failedUntilByKey.delete(key);
+      audioCache.set(key, {
+        bytes: audio,
+        expiresAtMs: Date.now() + AUDIO_CACHE_TTL_MS,
+        staticAsset: false,
+      });
       return audio;
-    })
-    .finally(() => {
-      inFlight.delete(key);
-    });
+    }
+
+    failedUntilByKey.set(key, Date.now() + FAILURE_COOLDOWN_MS);
+    // При сбое демона продолжаем отдавать последний валидный кэшированный MP3
+    return cached?.bytes ?? null;
+  })().finally(() => {
+    inFlight.delete(key);
+  });
 
   inFlight.set(key, promise);
   return promise;
@@ -190,12 +255,15 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const limit = checkRateLimit(extractClientKey(req, "tts"));
+  const cachedHit = getFreshCachedSample(voiceParam);
+  const limit = cachedHit
+    ? checkRateLimit(extractClientKey(req, "tts-hit"), CACHE_HIT_RATE_LIMIT)
+    : checkRateLimit(extractClientKey(req, "tts"), CACHE_MISS_RATE_LIMIT);
   if (!limit.allowed) {
     return rateLimitJsonResponse(limit.retryAfterSecs);
   }
 
-  const audio = await getCachedSample(voiceParam);
+  const audio = cachedHit ?? (await getCachedSample(voiceParam));
   if (!audio) {
     return NextResponse.json(
       { error: "sample_unavailable" },
@@ -224,9 +292,8 @@ export async function GET(req: NextRequest) {
   }
 
   if (parsedRange.kind === "ok") {
-    const slice = audio.slice(parsedRange.start, parsedRange.end + 1);
-    const body = new Blob([slice], { type: "audio/mpeg" });
-    return new NextResponse(body, {
+    const slice = audio.subarray(parsedRange.start, parsedRange.end + 1);
+    return new NextResponse(slice, {
       status: 206,
       headers: {
         "Content-Type": "audio/mpeg",
@@ -239,8 +306,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const body = new Blob([audio.slice()], { type: "audio/mpeg" });
-  return new NextResponse(body, {
+  return new NextResponse(audio, {
     status: 200,
     headers: {
       "Content-Type": "audio/mpeg",

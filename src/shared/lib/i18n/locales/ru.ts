@@ -23,6 +23,8 @@ export const ruDictionary: Dictionary = {
     blog: "Обновления",
     install: "Установка",
     addBot: "Добавить бота",
+    menuOpen: "Открыть меню навигации",
+    menuClose: "Закрыть меню навигации",
   },
   theme: {
     buttonAria: "Настройки темы, Material You и Liquid Glass",
@@ -135,10 +137,13 @@ export const ruDictionary: Dictionary = {
     profileWin: "Победа",
     profileLoss: "Поражение",
     profileRemake: "Ремейк",
+    profilePerfect: "Идеальный",
     profileCsUnit: "CS/м",
     profileMinUnit: "м",
-    profileDemoHint: "Подключите локальный API бота, чтобы видеть живые данные AevaStyleLol#Hecka из Riot API.",
-    profilePendingHint: "Бот загружает свежий снимок профиля AevaStyleLol#Hecka из Riot API.",
+    profileDemoHint: "Подключите локальный API бота, чтобы видеть живую карточку профиля из Riot API.",
+    profilePendingHint: "Бот загружает свежий снимок профиля из Riot API.",
+    profileDisabledHint: "Превью профиля на сайте отключено в настройках бота. Используйте /profile lol в Discord, чтобы посмотреть статистику любого игрока.",
+    loadingTab: "Загрузка превью…",
     composerPlaceholder: "Написать в #patchpulse",
   },
   features: {
@@ -210,6 +215,8 @@ export const ruDictionary: Dictionary = {
       all: "Всем",
       server: "Сервер",
     },
+    copyCmd: "Скопировать команду",
+    copiedCmd: "Скопировано",
     descriptions: {
       "/setup":
         "Общие настройки сервера: роли для пингов, доступ к TTS, авто-ветки и язык.",
@@ -222,7 +229,7 @@ export const ruDictionary: Dictionary = {
       "/status": "Статус серверов League of Legends со ссылкой на Riot Status.",
       "/rotation": "Бесплатные чемпионы недели в LoL - основной пул и пул для новичков.",
       "/profile":
-        "Интерактивная карточка профиля LoL (/profile lol, /profile link): ранг Solo/Flex, DPM/KDA форма и последние матчи, топ-4 чемпионов, ссылки на DPM.lol и League of Graphs.",
+        "Интерактивная карточка профиля LoL (/profile lol, /profile link, /profile unlink): ранг Solo/Flex, DPM/KDA форма и последние матчи, топ-4 чемпионов, ссылки на DPM.lol и League of Graphs.",
       "/clash": "Ближайшие турниры Clash с автоматическим переводом времени в твой часовой пояс.",
       "/clash_lfg": "Карточка сбора пятёрки по ролям Top, Jungle, Mid, Bot и Support.",
       "/say": "Зачитать фразу в твоём текущем голосовом канале.",
@@ -321,14 +328,14 @@ export const ruDictionary: Dictionary = {
     termsTitle: "Условия использования (Terms of Service)",
     privacyTitle: "Политика конфиденциальности (Privacy Policy)",
     termsParagraphs: [
-      { strong: "Дата обновления:", text: "15 декабря 2026 г." },
+      { strong: "Дата обновления:", text: "25 декабря 2026 г." },
       {
         strong: "1. Общие положения.",
         text: "Используя Discord-бота PatchPulse Bot, вы соглашаетесь с настоящими условиями.",
       },
       {
         strong: "2. Назначение Бота.",
-        text: "Бот предоставляет уведомления об обновлениях League of Legends, VALORANT, Overwatch 2, Counter-Strike 2, Deadlock и Dota 2, расписании турниров Clash, статусе игровых серверов, а также голосовую озвучку текста (TTS).",
+        text: "Бот предоставляет уведомления об обновлениях League of Legends, VALORANT, Overwatch 2, Counter-Strike 2, Deadlock и Dota 2, расписании турниров Clash, карточках профиля LoL, статусе игровых серверов, а также голосовую озвучку текста (TTS).",
       },
       {
         strong: "3. Ограничения.",
@@ -340,10 +347,14 @@ export const ruDictionary: Dictionary = {
       },
     ],
     privacyParagraphs: [
-      { strong: "Дата обновления:", text: "15 декабря 2026 г." },
+      { strong: "Дата обновления:", text: "25 декабря 2026 г." },
       {
         strong: "Идентификаторы Discord:",
         text: "ID серверов, каналов, ролей и пользователей используются исключительно для доставки уведомлений, проверки доступа к голосовым функциям и сохранения выбранного голоса.",
+      },
+      {
+        strong: "Привязанный Riot ID:",
+        text: "При использовании /profile link бот сохраняет ваш Riot ID и регион, чтобы /profile lol работал без аргументов. Удалить привязку можно мгновенно командой /profile unlink.",
       },
       {
         strong: "Сообщения TTS:",

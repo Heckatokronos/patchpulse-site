@@ -13,9 +13,9 @@ export function isLoopbackUrl(rawUrl: string): boolean {
 }
 
 export function extractClientKey(req: NextRequest, prefix = ""): string {
+  // Доверяем только X-Real-IP, который проставляет Nginx на loopback; X-Forwarded-For клиент может подделать
   const realIp = req.headers.get("x-real-ip")?.trim();
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const raw = (realIp || forwarded || "anonymous").slice(0, 64);
+  const raw = (realIp || "anonymous").slice(0, 64);
   return prefix ? `${prefix}:${raw}` : raw;
 }
 
@@ -40,7 +40,7 @@ export function rateLimitJsonResponse(retryAfterSecs: number): NextResponse {
 export async function readResponseBytesBounded(
   resp: Response,
   maxBytes: number,
-): Promise<Uint8Array | null> {
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const headerLen = resp.headers.get("content-length");
   if (headerLen !== null) {
     const parsedLen = Number(headerLen);

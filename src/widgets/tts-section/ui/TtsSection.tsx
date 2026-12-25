@@ -21,7 +21,7 @@ export function TtsSection() {
           <ol className="tts-steps">
             {t.tts.steps.map((step) => (
               <li key={step.title}>
-                <h4>{step.title}</h4>
+                <h3>{step.title}</h3>
                 <p>{step.body}</p>
               </li>
             ))}

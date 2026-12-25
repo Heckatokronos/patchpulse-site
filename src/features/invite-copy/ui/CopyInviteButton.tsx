@@ -6,6 +6,18 @@ import Button from "@mui/material/Button";
 import { DISCORD_INVITE_URL } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
+const srOnlySx = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clip: "rect(0, 0, 0, 0)",
+  whiteSpace: "nowrap",
+  border: 0,
+} as const;
+
 export function CopyInviteButton() {
   const { t } = useLocale();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
@@ -62,6 +74,9 @@ export function CopyInviteButton() {
       >
         {label}
       </Button>
+      <Box component="span" role="status" aria-live="polite" sx={srOnlySx}>
+        {status !== "idle" ? label : ""}
+      </Box>
       {status === "error" && (
         <Box sx={{ width: "100%", mt: 0.75 }} data-allow-copy="true">
           <input

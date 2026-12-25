@@ -1,18 +1,43 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
+import Skeleton from "@mui/material/Skeleton";
+import Stack from "@mui/material/Stack";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
-import { formatRelativeSeconds, useOverview, type PublicArticle } from "@/entities/bot";
+import {
+  formatRelativeSeconds,
+  useClockUnix,
+  useOverview,
+  type PublicArticle,
+} from "@/entities/bot";
 import { SafeMarkdown } from "@/entities/news";
 import { GAME_KEYS, safeHttpUrl, type GameKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
+import { dcCardSx } from "./styles";
 import { NewsPreviewTab } from "./tabs/NewsPreviewTab";
+
+function TabLoadingSkeleton() {
+  return (
+    <Paper className="dc-card" sx={dcCardSx("var(--pp-teal)")} aria-busy="true">
+      <Stack spacing={1}>
+        <Skeleton variant="text" width="38%" height={18} sx={{ bgcolor: "rgba(255,255,255,0.08)" }} />
+        <Skeleton variant="text" width="66%" height={26} sx={{ bgcolor: "rgba(255,255,255,0.1)" }} />
+        <Skeleton
+          variant="rounded"
+          height={92}
+          sx={{ bgcolor: "rgba(255,255,255,0.06)", borderRadius: "8px" }}
+        />
+        <Skeleton variant="text" width="84%" height={18} sx={{ bgcolor: "rgba(255,255,255,0.08)" }} />
+      </Stack>
+    </Paper>
+  );
+}
 
 const LazyModal = dynamic(
   () => import("@/shared/ui/Modal").then((mod) => mod.Modal),
@@ -21,30 +46,30 @@ const LazyModal = dynamic(
 
 const LfgPreviewTab = dynamic(
   () => import("./tabs/LfgPreviewTab").then((mod) => mod.LfgPreviewTab),
-  { ssr: false },
+  { ssr: false, loading: () => <TabLoadingSkeleton /> },
 );
 
 const ProfilePreviewTab = dynamic(
   () => import("./tabs/ProfilePreviewTab").then((mod) => mod.ProfilePreviewTab),
-  { ssr: false },
+  { ssr: false, loading: () => <TabLoadingSkeleton /> },
 );
 
 const StatusPreviewTab = dynamic(
   () => import("./tabs/StatusPreviewTab").then((mod) => mod.StatusPreviewTab),
-  { ssr: false },
+  { ssr: false, loading: () => <TabLoadingSkeleton /> },
 );
 
 const RotationPreviewTab = dynamic(
   () => import("./tabs/RotationPreviewTab").then((mod) => mod.RotationPreviewTab),
-  { ssr: false },
+  { ssr: false, loading: () => <TabLoadingSkeleton /> },
 );
 
 const ClashPreviewTab = dynamic(
   () => import("./tabs/ClashPreviewTab").then((mod) => mod.ClashPreviewTab),
-  { ssr: false },
+  { ssr: false, loading: () => <TabLoadingSkeleton /> },
 );
 
-type PreviewTab = "news" | "profile" | "lfg" | "status" | "rotation" | "clash";
+export type PreviewTab = "news" | "profile" | "lfg" | "status" | "rotation" | "clash";
 
 const SLASH_CMD_BY_TAB: Record<PreviewTab, string | null> = {
   news: null,
@@ -55,23 +80,47 @@ const SLASH_CMD_BY_TAB: Record<PreviewTab, string | null> = {
   clash: "/clash",
 };
 
-export function DiscordPreview() {
+function PreviewTimestamp({
+  source,
+  isStale,
+  fetchedAtUnix,
+}: {
+  source: "live" | "fallback";
+  isStale: boolean;
+  fetchedAtUnix: number;
+}) {
   const { locale, t } = useLocale();
-  const { overview, clockUnix, localeSyncError, retryLocaleSync } = useOverview();
-  const [tab, setTab] = useState<PreviewTab>("news");
+  const clockUnix = useClockUnix();
+  return (
+    <span className="msg-time">
+      {source === "live"
+        ? `${isStale ? t.preview.staleMode : t.preview.botDataPrefix} ${formatRelativeSeconds(fetchedAtUnix, locale, clockUnix)}`
+        : t.preview.demoMode}
+    </span>
+  );
+}
+
+export interface DiscordPreviewProps {
+  activeTab?: PreviewTab;
+  onTabChange?: (next: PreviewTab) => void;
+  containerRef?: React.Ref<HTMLDivElement>;
+}
+
+export function DiscordPreview({
+  activeTab,
+  onTabChange,
+  containerRef,
+}: DiscordPreviewProps = {}) {
+  const { t } = useLocale();
+  const { overview, localeSyncError, retryLocaleSync } = useOverview();
+  const [internalTab, setInternalTab] = useState<PreviewTab>("news");
+  const tab = activeTab ?? internalTab;
+  const setTab = onTabChange ?? setInternalTab;
+
   const [game, setGame] = useState<GameKey>(
     () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
   );
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
-
-  useEffect(() => {
-    const onSwitchTab = (e: Event) => {
-      const custom = e as CustomEvent<PreviewTab>;
-      if (custom.detail) setTab(custom.detail);
-    };
-    window.addEventListener("pp:switch-preview-tab", onSwitchTab);
-    return () => window.removeEventListener("pp:switch-preview-tab", onSwitchTab);
-  }, []);
 
   const slashCmd = SLASH_CMD_BY_TAB[tab];
   const slashHint = slashCmd ?? t.preview.hintAutoPost;
@@ -96,6 +145,7 @@ export function DiscordPreview() {
   return (
     <>
       <Paper
+        ref={containerRef}
         id="live-preview"
         aria-label={t.preview.ariaLabel}
         className="chat-window"
@@ -141,16 +191,21 @@ export function DiscordPreview() {
               },
             }}
           >
-            <Tab value="news" label={t.preview.tabNews} />
-            <Tab value="profile" label="/profile" />
-            <Tab value="lfg" label="/clash_lfg" />
-            <Tab value="status" label="/status" />
-            <Tab value="rotation" label="/rotation" />
-            <Tab value="clash" label="/clash" />
+            <Tab id="preview-tab-news" aria-controls="preview-tabpanel" value="news" label={t.preview.tabNews} />
+            <Tab id="preview-tab-profile" aria-controls="preview-tabpanel" value="profile" label="/profile" />
+            <Tab id="preview-tab-lfg" aria-controls="preview-tabpanel" value="lfg" label="/clash_lfg" />
+            <Tab id="preview-tab-status" aria-controls="preview-tabpanel" value="status" label="/status" />
+            <Tab id="preview-tab-rotation" aria-controls="preview-tabpanel" value="rotation" label="/rotation" />
+            <Tab id="preview-tab-clash" aria-controls="preview-tabpanel" value="clash" label="/clash" />
           </Tabs>
         </Box>
 
-        <Box className="chat-body">
+        <Box
+          className="chat-body"
+          role="tabpanel"
+          id="preview-tabpanel"
+          aria-labelledby={`preview-tab-${tab}`}
+        >
           {localeSyncError && (
             <div className="dc-sync-alert" role="status">
               <span>{t.preview.localeSyncError}</span>
@@ -182,13 +237,13 @@ export function DiscordPreview() {
                 decoding="async"
               />
             </div>
-            <span className="msg-author">Patch Pulse</span>
+            <span className="msg-author">PatchPulse</span>
             <span className="bot-badge">{t.common.botBadge}</span>
-            <span className="msg-time">
-              {overview.source === "live"
-                ? `${isStale ? t.preview.staleMode : t.preview.botDataPrefix} ${formatRelativeSeconds(overview.fetched_at_unix, locale, clockUnix)}`
-                : t.preview.demoMode}
-            </span>
+            <PreviewTimestamp
+              source={overview.source}
+              isStale={isStale}
+              fetchedAtUnix={overview.fetched_at_unix}
+            />
           </div>
 
           {tab === "news" && (

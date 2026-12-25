@@ -43,7 +43,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
             fontSize: "0.9rem",
           }}
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </IconButton>
       </DialogTitle>
       <DialogContent

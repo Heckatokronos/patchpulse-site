@@ -12,6 +12,9 @@ export function safeHttpUrl(raw: unknown): string | null {
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
       return null;
     }
+    if (parsed.username || parsed.password) {
+      return null;
+    }
     return parsed.toString();
   } catch {
     return null;
@@ -25,6 +28,7 @@ export function safeImageUrl(raw: unknown): string | null {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return null;
+    if (parsed.port) return null;
     if (!ALLOWED_IMAGE_HOSTS.has(parsed.hostname.toLowerCase())) {
       return null;
     }

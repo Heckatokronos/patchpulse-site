@@ -43,6 +43,65 @@
   --pp-corner: 24px;
 }
 
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    --pp-canvas: #f8fbfb;
+    --pp-surface-low: #f0f6f6;
+    --pp-panel: #e8f1f1;
+    --pp-panel-hi: #dceae9;
+    --pp-surface-highest: #d1e2e1;
+    --pp-line: rgba(54, 80, 78, 0.16);
+    --pp-line-hi: rgba(54, 80, 78, 0.3);
+    --pp-ink: #182524;
+    --pp-ink-soft: #36504e;
+    --pp-ink-faint: #46615f;
+    --pp-teal: #107f76;
+    --pp-on-teal: #ffffff;
+    --pp-primary-container: #b5ece6;
+    --pp-on-primary-container: #003733;
+    --pp-teal-soft: rgba(16, 127, 118, 0.12);
+    --pp-gold: #1f5c8f;
+    --pp-secondary-container: #cce3f5;
+    --pp-on-secondary-container: #0b2d4a;
+    --pp-header-bg: rgba(248, 251, 251, 0.86);
+    --pp-cta-bg: #107f76;
+    --pp-cta-fg: #ffffff;
+    --pp-cta-hover: #0b635c;
+    --pp-ok: #16803d;
+    --pp-err: #dc2626;
+    --pp-glass-header: rgba(255, 255, 255, 0.66);
+    --pp-glass-panel: rgba(255, 255, 255, 0.62);
+    --pp-glass-panel-hi: rgba(255, 255, 255, 0.78);
+    --pp-glass-border: rgba(255, 255, 255, 0.78);
+    --pp-glass-highlight: rgba(255, 255, 255, 0.94);
+    --pp-glass-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    --pp-ambient-1: rgba(16, 127, 118, 0.15);
+    --pp-ambient-2: rgba(31, 92, 143, 0.12);
+  }
+
+  html[data-theme="system"] .chat-window,
+  html[data-theme="system"] .invite-card {
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  html[data-theme="system"] .dc-inline-link {
+    color: var(--pp-teal);
+  }
+
+  html[data-theme="system"] .chat-window .dc-inline-link {
+    color: #7cc4fa;
+  }
+
+  html[data-theme="system"] .MuiDialog-paper .dc-text {
+    color: var(--pp-ink-soft);
+  }
+
+  html[data-theme="system"] .MuiDialog-paper .dc-section-heading,
+  html[data-theme="system"] .MuiDialog-paper .dc-group {
+    color: var(--pp-ink);
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -81,6 +140,27 @@ textarea,
 select {
   user-select: auto;
   -webkit-user-select: auto;
+}
+
+[data-allow-copy="true"],
+.cmd-table,
+.install-steps,
+.dc-card,
+.MuiDialog-paper {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--pp-teal);
+  outline-offset: 2px;
 }
 
 img {
@@ -163,6 +243,10 @@ a {
 
 .nav a:hover {
   color: var(--pp-ink);
+}
+
+.mobile-nav-btn {
+  display: none !important;
 }
 
 /* Opening Stage */
@@ -819,7 +903,7 @@ section.band {
   border: 2px solid var(--pp-teal);
 }
 
-.tts-steps h4 {
+.tts-steps h3 {
   font-size: 0.94rem;
   font-weight: 600;
   margin-bottom: 3px;
@@ -857,11 +941,18 @@ section.band {
 
 .cmd-row {
   display: grid;
-  grid-template-columns: 160px 84px 1fr;
+  grid-template-columns: 186px 84px 1fr;
   gap: 16px;
-  align-items: baseline;
+  align-items: center;
   padding: 13px 4px;
   border-bottom: 1px solid var(--pp-line);
+}
+
+.cmd-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .cmd-name {
@@ -949,7 +1040,7 @@ section.band {
   color: var(--pp-ink-soft);
 }
 
-.archive-body h4 {
+.archive-body h3 {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 5px;
@@ -1147,6 +1238,10 @@ footer {
     display: none;
   }
 
+  .mobile-nav-btn {
+    display: inline-flex !important;
+  }
+
   .chat-window {
     height: auto;
   }
@@ -1274,7 +1369,7 @@ html[data-surface="liquid"] .install-panel {
 
 html[data-surface="liquid"] .utility-row + .utility-row {
   background: transparent;
-  border-top-color: var(--pp-glass-border);
+  border-top: 1px solid var(--pp-glass-border);
 }
 
 html[data-surface="liquid"] .chat-window {
@@ -1293,12 +1388,12 @@ html[data-surface="liquid"] .invite-card {
 
 html[data-surface="liquid"] .spotlight-media {
   border-radius: 12px;
-  border-color: var(--pp-glass-border);
+  border: 1px solid var(--pp-glass-border);
 }
 
 html[data-surface="liquid"] .glyph-mark {
   border-radius: 10px;
-  border-color: var(--pp-glass-border);
+  border: 1px solid var(--pp-glass-border);
   box-shadow: inset 0 1px 0 var(--pp-glass-highlight);
 }
 

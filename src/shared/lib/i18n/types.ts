@@ -30,6 +30,8 @@ export interface Dictionary {
     blog: string;
     install: string;
     addBot: string;
+    menuOpen: string;
+    menuClose: string;
   };
   theme: {
     buttonAria: string;
@@ -140,10 +142,13 @@ export interface Dictionary {
     profileWin: string;
     profileLoss: string;
     profileRemake: string;
+    profilePerfect: string;
     profileCsUnit: string;
     profileMinUnit: string;
     profileDemoHint: string;
     profilePendingHint: string;
+    profileDisabledHint: string;
+    loadingTab: string;
     composerPlaceholder: string;
   };
   features: {
@@ -183,6 +188,8 @@ export interface Dictionary {
     filterAria: string;
     filters: Record<"all" | "games" | "clash" | "tts" | "admin", string>;
     roles: Record<"admin" | "all" | "server", string>;
+    copyCmd: string;
+    copiedCmd: string;
     descriptions: Record<string, string>;
   };
   changelog: {

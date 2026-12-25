@@ -45,7 +45,12 @@ function getOrCreateMuiTheme(
 ): Theme {
   const cacheKey = `${tokens.primary}|${tokens.mode}|${resolvedSurface}|${tokens.canvas}`;
   const cached = muiThemeCache.get(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    // True LRU: refresh recency order on cache hit
+    muiThemeCache.delete(cacheKey);
+    muiThemeCache.set(cacheKey, cached);
+    return cached;
+  }
 
   const isLiquid = resolvedSurface === "liquid";
   const overlayStyles = isLiquid
@@ -116,8 +121,8 @@ function getOrCreateMuiTheme(
             scrollBehavior: "smooth",
           },
           body: {
-            backgroundColor: tokens.canvas,
-            color: tokens.ink,
+            backgroundColor: "var(--pp-canvas)",
+            color: "var(--pp-ink)",
             overflowX: "clip",
             transition: "background-color 0.25s cubic-bezier(0.2, 0, 0, 1), color 0.2s ease",
           },
@@ -173,11 +178,11 @@ function getOrCreateMuiTheme(
             borderRadius: 999,
             fontSize: "0.78rem",
             fontWeight: 500,
-            color: tokens.inkSoft,
+            color: "var(--pp-ink-soft)",
             transition: "background-color 0.2s cubic-bezier(0.2, 0, 0, 1), color 0.18s ease",
             "&.Mui-selected": {
-              backgroundColor: tokens.primaryContainer,
-              color: tokens.onPrimaryContainer,
+              backgroundColor: "var(--pp-primary-container)",
+              color: "var(--pp-on-primary-container)",
             },
           },
         },

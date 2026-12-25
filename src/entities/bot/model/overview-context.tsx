@@ -10,6 +10,7 @@ import React, {
   useState,
 } from "react";
 import { useLocale, type Locale } from "@/shared/lib/i18n";
+import { ClockProvider } from "./clock-context";
 import type { PublicOverview } from "./types";
 
 export type OverviewRefreshResult = "ok" | "stale" | "rate_limited" | "error" | "network";
@@ -17,7 +18,6 @@ export type OverviewRefreshResult = "ok" | "stale" | "rate_limited" | "error" | 
 interface OverviewContextValue {
   overview: PublicOverview;
   overviewLocale: Locale;
-  clockUnix: number;
   localeSyncError: boolean;
   retryLocaleSync: () => void;
   refresh: () => Promise<OverviewRefreshResult>;
@@ -36,8 +36,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
     locale,
     data: initialOverview,
   }));
-  // Опорное время SSR для первого рендера исключает расхождение гидратации React #418
-  const [clockUnix, setClockUnix] = useState<number>(initialOverview.fetched_at_unix);
   const [localeSyncError, setLocaleSyncError] = useState(false);
 
   const activeLocaleRef = useRef<Locale>(locale);
@@ -46,13 +44,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
   const loadedLocaleRef = useRef<Locale>(locale);
   const requestSeqRef = useRef(0);
   const controllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    const syncClock = () => setClockUnix(Math.floor(Date.now() / 1000));
-    syncClock();
-    const id = setInterval(syncClock, 15_000);
-    return () => clearInterval(id);
-  }, []);
 
   const fetchOverview = useCallback(
     async (targetLocale: Locale, fresh: boolean): Promise<OverviewRefreshResult> => {
@@ -104,7 +95,6 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
           }
           return { locale: targetLocale, data: next };
         });
-        setClockUnix(Math.max(next.fetched_at_unix, Math.floor(Date.now() / 1000)));
 
         if (next.stale) return "stale";
         return "ok";
@@ -166,15 +156,18 @@ export function OverviewProvider({ initialOverview, children }: OverviewProvider
     () => ({
       overview: state.data,
       overviewLocale: state.locale,
-      clockUnix,
       localeSyncError,
       retryLocaleSync,
       refresh,
     }),
-    [state, clockUnix, localeSyncError, retryLocaleSync, refresh],
+    [state, localeSyncError, retryLocaleSync, refresh],
   );
 
-  return <OverviewContext.Provider value={value}>{children}</OverviewContext.Provider>;
+  return (
+    <OverviewContext.Provider value={value}>
+      <ClockProvider minUnix={state.data.fetched_at_unix}>{children}</ClockProvider>
+    </OverviewContext.Provider>
+  );
 }
 
 export function useOverview(): OverviewContextValue {
