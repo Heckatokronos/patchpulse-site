@@ -16,7 +16,7 @@ import Typography from "@mui/material/Typography";
 import { useOverview } from "@/entities/bot";
 import { LocaleSwitcher } from "@/features/locale-switcher";
 import { ThemeSwitcher } from "@/features/theme-switcher";
-import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
+import { CloseIcon, DISCORD_INVITE_URL, DiscordIcon, MenuIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 export function SiteHeader() {
@@ -71,6 +71,7 @@ export function SiteHeader() {
             <Button
               variant="contained"
               size="small"
+              className="pp-pressable"
               href={DISCORD_INVITE_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -103,14 +104,7 @@ export function SiteHeader() {
                 "&:hover": { bgcolor: "var(--pp-panel-hi)" },
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path
-                  d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <MenuIcon size={16} />
             </IconButton>
           </Stack>
         </Toolbar>
@@ -147,7 +141,7 @@ export function SiteHeader() {
             onClick={() => setMobileNavOpen(false)}
             sx={{ color: "text.secondary" }}
           >
-            <span aria-hidden="true">✕</span>
+            <CloseIcon size={16} />
           </IconButton>
         </Box>
         <Divider sx={{ borderColor: "var(--pp-line)", mb: 1 }} />

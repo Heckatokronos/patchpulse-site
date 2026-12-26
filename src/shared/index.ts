@@ -15,3 +15,18 @@ export { GAME_KEYS, type GameKey, type NewsCategory } from "./model/game";
 export { writeClientCookie } from "./lib/cookies";
 export { asRecord, clampInt, clampString, safeHttpUrl, safeImageUrl } from "./lib/sanitize";
 export { DiscordIcon } from "./ui/DiscordIcon";
+export {
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  DocumentIcon,
+  MenuIcon,
+  PlayIcon,
+  ShieldCheckIcon,
+  SpinnerIcon,
+  StopIcon,
+  TerminalIcon,
+  TrophyIcon,
+  VolumeIcon,
+  type IconProps,
+} from "./ui/Icons";

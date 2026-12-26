@@ -61,6 +61,9 @@ export interface Dictionary {
     copy: string;
     addDiscord: string;
     commandsBtn: string;
+    setupChipHint: string;
+    setupChipCopyAria: string;
+    setupChipCopied: string;
     setupHint: string;
     serversLabel: string;
     factSourcesOk: string;
@@ -71,6 +74,11 @@ export interface Dictionary {
   preview: {
     ariaLabel: string;
     tabsAriaLabel: string;
+    gamesRailLabel: string;
+    gamesRailAria: string;
+    statusDotLive: string;
+    statusDotStale: string;
+    statusDotDemo: string;
     tabNews: string;
     hintAutoPost: string;
     slashUsedBy: string;
@@ -158,6 +166,12 @@ export interface Dictionary {
     spotlightCopy: string;
     spotlightMuted: string;
     spotlightImgAlt: string;
+    anatomyAria: string;
+    anatomyPatchPill: string;
+    anatomySectionOne: string;
+    anatomySectionTwo: string;
+    anatomyReadMore: string;
+    anatomyThreadBadge: string;
     clashTitle: string;
     clashCopy: string;
     miniClashAria: string;
@@ -176,6 +190,7 @@ export interface Dictionary {
     sub: string;
     steps: readonly { title: string; body: string }[];
     waveAlt: string;
+    waveformAria: string;
     baseVoiceLabel: string;
     playSample: string;
     stopSample: string;
