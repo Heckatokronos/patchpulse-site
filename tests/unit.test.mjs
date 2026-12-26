@@ -180,43 +180,81 @@ test("checkRateLimit enforces per-key window limits and returns retryAfterSecs",
   assert.equal(rateLimit.checkRateLimit(`${key}-other`, 3).allowed, true);
 });
 
-function collectShapeKeys(obj, prefix = "") {
-  const keys = [];
+function collectShapeEntries(obj, prefix = "") {
+  const entries = [];
   for (const [k, v] of Object.entries(obj)) {
     const path = prefix ? `${prefix}.${k}` : k;
     if (Array.isArray(v)) {
-      keys.push(`${path}[]`);
+      entries.push([`${path}.length`, v.length]);
+      v.forEach((item, idx) => {
+        if (item && typeof item === "object") {
+          entries.push(...collectShapeEntries(item, `${path}[${idx}]`));
+        } else {
+          entries.push([`${path}[${idx}]`, item]);
+        }
+      });
     } else if (v && typeof v === "object") {
-      keys.push(...collectShapeKeys(v, path));
+      entries.push(...collectShapeEntries(v, path));
     } else {
-      keys.push(path);
+      entries.push([path, v]);
     }
   }
-  return keys.sort();
+  return entries.sort(([a], [b]) => a.localeCompare(b));
 }
 
+const ALLOWED_EMPTY_I18N_KEYS = new Set(["preview.rotationUpToLvlSuffix"]);
+
 test("RU and EN i18n dictionaries share identical nested keys and non-empty strings", () => {
-  assert.deepEqual(collectShapeKeys(ruDictionary), collectShapeKeys(enDictionary));
-  assert.ok(ruDictionary.opening.setupChipHint.trim().length > 0);
-  assert.ok(enDictionary.opening.setupChipHint.trim().length > 0);
-  assert.ok(ruDictionary.preview.gamesRailLabel.trim().length > 0);
-  assert.ok(enDictionary.preview.gamesRailLabel.trim().length > 0);
+  const ruEntries = collectShapeEntries(ruDictionary);
+  const enEntries = collectShapeEntries(enDictionary);
+  assert.deepEqual(
+    ruEntries.map(([k]) => k),
+    enEntries.map(([k]) => k),
+  );
+  for (const [locale, entries] of [
+    ["ru", ruEntries],
+    ["en", enEntries],
+  ]) {
+    for (const [key, val] of entries) {
+      if (typeof val === "string" && !ALLOWED_EMPTY_I18N_KEYS.has(key)) {
+        assert.ok(val.trim().length > 0, `Empty string for ${locale}.${key}`);
+      }
+    }
+  }
   assert.doesNotMatch(ruDictionary.features.miniClashChip, /🔊/);
   assert.doesNotMatch(enDictionary.features.miniClashChip, /🔊/);
 });
 
 test("Brand SVG assets and PNG exports match safe-zone and dimension contracts", () => {
   const assetsDir = join(REPO_ROOT, "public", "assets");
+  for (const [svgFile, expectedViewBox] of [
+    ["logo.svg", "0 0 512 512"],
+    ["logo-transparent.svg", "0 0 512 512"],
+    ["patch-cover.svg", "0 0 800 320"],
+    ["banner.svg", "0 0 1200 420"],
+  ]) {
+    const svg = readFileSync(join(assetsDir, svgFile), "utf8");
+    assert.match(svg, new RegExp(`viewBox="${expectedViewBox}"`), `${svgFile} viewBox mismatch`);
+    assert.ok(svg.includes("</svg>"), `${svgFile} missing closing </svg>`);
+  }
+
   const logoSvg = readFileSync(join(assetsDir, "logo.svg"), "utf8");
-  assert.match(logoSvg, /viewBox="0 0 512 512"/);
   // No nested inner tile rect with positive x/y offset
   assert.doesNotMatch(logoSvg, /<rect[^>]*\bx="[1-9]\d*"/);
-  const dotMatch = logoSvg.match(/<circle[^>]*cx="(\d+(?:\.\d+)?)"[^>]*cy="(\d+(?:\.\d+)?)"[^>]*r="(\d+(?:\.\d+)?)"/);
-  assert.ok(dotMatch, "logo.svg must define an amber ping circle");
-  const [, cx, cy, r] = dotMatch.map(Number);
-  assert.ok(cx > 256 && cy < 256, `Amber dot must sit in upper-right quadrant, got (${cx}, ${cy})`);
-  const outerDist = Math.hypot(cx - 256, cy - 256) + r;
-  assert.ok(outerDist <= 215, `Amber dot outer edge ${outerDist.toFixed(1)}px exceeds 215px Discord safe zone`);
+  for (const markFile of ["logo.svg", "logo-transparent.svg"]) {
+    const svg = readFileSync(join(assetsDir, markFile), "utf8");
+    const dotMatch = svg.match(
+      /<circle[^>]*cx="(\d+(?:\.\d+)?)"[^>]*cy="(\d+(?:\.\d+)?)"[^>]*r="(\d+(?:\.\d+)?)"/,
+    );
+    assert.ok(dotMatch, `${markFile} must define an amber ping circle`);
+    const [, cx, cy, r] = dotMatch.map(Number);
+    assert.ok(cx > 256 && cy < 256, `${markFile} amber dot must sit in upper-right quadrant`);
+    const outerDist = Math.hypot(cx - 256, cy - 256) + r;
+    assert.ok(
+      outerDist <= 215,
+      `${markFile} amber dot outer edge ${outerDist.toFixed(1)}px exceeds 215px Discord safe zone`,
+    );
+  }
 
   for (const [file, expW, expH] of [
     ["logo-discord.png", 512, 512],

@@ -19,6 +19,7 @@ export function TtsVoiceLab() {
   const [progress, setProgress] = useState(0);
   const [hasPlayError, setHasPlayError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioAbortRef = useRef<AbortController | null>(null);
   const playSeqRef = useRef(0);
 
   useEffect(() => {
@@ -36,6 +37,8 @@ export function TtsVoiceLab() {
 
   function stopAudio() {
     playSeqRef.current += 1;
+    audioAbortRef.current?.abort();
+    audioAbortRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
@@ -50,6 +53,8 @@ export function TtsVoiceLab() {
   useEffect(() => {
     return () => {
       playSeqRef.current += 1;
+      audioAbortRef.current?.abort();
+      audioAbortRef.current = null;
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.removeAttribute("src");
@@ -74,34 +79,52 @@ export function TtsVoiceLab() {
     setPlayState("loading");
 
     const audio = new Audio(`/api/tts-sample?voice=${targetKey}`);
+    const controller = new AbortController();
     audioRef.current = audio;
+    audioAbortRef.current = controller;
 
-    audio.addEventListener("timeupdate", () => {
-      if (audioRef.current === audio && playSeqRef.current === seq) {
-        if (Number.isFinite(audio.duration) && audio.duration > 0) {
-          setProgress(Math.min(1, Math.max(0, audio.currentTime / audio.duration)));
+    audio.addEventListener(
+      "timeupdate",
+      () => {
+        if (audioRef.current === audio && playSeqRef.current === seq) {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            setProgress(Math.min(1, Math.max(0, audio.currentTime / audio.duration)));
+          }
         }
-      }
-    });
+      },
+      { signal: controller.signal },
+    );
 
-    audio.addEventListener("ended", () => {
-      if (audioRef.current === audio && playSeqRef.current === seq) {
-        audioRef.current = null;
-        setPlayState("idle");
-        setPlayingKey(null);
-        setProgress(0);
-      }
-    });
+    audio.addEventListener(
+      "ended",
+      () => {
+        if (audioRef.current === audio && playSeqRef.current === seq) {
+          audioAbortRef.current?.abort();
+          audioAbortRef.current = null;
+          audioRef.current = null;
+          setPlayState("idle");
+          setPlayingKey(null);
+          setProgress(0);
+        }
+      },
+      { signal: controller.signal },
+    );
 
-    audio.addEventListener("error", () => {
-      if (audioRef.current === audio && playSeqRef.current === seq) {
-        audioRef.current = null;
-        setPlayState("idle");
-        setPlayingKey(null);
-        setProgress(0);
-        setHasPlayError(true);
-      }
-    });
+    audio.addEventListener(
+      "error",
+      () => {
+        if (audioRef.current === audio && playSeqRef.current === seq) {
+          audioAbortRef.current?.abort();
+          audioAbortRef.current = null;
+          audioRef.current = null;
+          setPlayState("idle");
+          setPlayingKey(null);
+          setProgress(0);
+          setHasPlayError(true);
+        }
+      },
+      { signal: controller.signal },
+    );
 
     try {
       await audio.play();

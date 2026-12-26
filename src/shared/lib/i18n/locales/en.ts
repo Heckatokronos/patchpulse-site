@@ -161,7 +161,6 @@ export const enDictionary: Dictionary = {
       "Whenever League of Legends, VALORANT, Overwatch 2, Deadlock, CS2, or Dota 2 drops an update, the bot posts a structured summary instead of a raw wall of text. Long changelogs stay compact with a «Read more» popup.",
     spotlightMuted:
       "Filter League news to major patches & dev blogs, enable auto-threads for discussion, and ping a role.",
-    spotlightImgAlt: "Update card layout structure",
     anatomyAria: "PatchPulse update card anatomy",
     anatomyPatchPill: "Patch 26.24",
     anatomySectionOne: "Champion balance",
@@ -205,7 +204,6 @@ export const enDictionary: Dictionary = {
         body: "Back-to-back messages queue cleanly without cutting each other off. /stop interrupts instantly, and the bot leaves empty channels automatically.",
       },
     ],
-    waveAlt: "Voice audio waveform",
     waveformAria: "Voice playback audio waveform",
     baseVoiceLabel: "Base voice (/voice)",
     playSample: "Listen to voice",

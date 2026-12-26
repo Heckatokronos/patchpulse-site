@@ -165,7 +165,6 @@ export interface Dictionary {
     spotlightTitle: string;
     spotlightCopy: string;
     spotlightMuted: string;
-    spotlightImgAlt: string;
     anatomyAria: string;
     anatomyPatchPill: string;
     anatomySectionOne: string;
@@ -189,7 +188,6 @@ export interface Dictionary {
     heading: string;
     sub: string;
     steps: readonly { title: string; body: string }[];
-    waveAlt: string;
     waveformAria: string;
     baseVoiceLabel: string;
     playSample: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 
 interface TtsWaveformGraphicProps {
   playState: "idle" | "loading" | "playing";
@@ -37,6 +37,7 @@ export function TtsWaveformGraphic({
   progress,
   ariaLabel,
 }: TtsWaveformGraphicProps) {
+  const gradId = useId();
   const clampedProgress = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
   const barOpacity = playState === "playing" ? 0.62 : 0.28;
 
@@ -45,11 +46,11 @@ export function TtsWaveformGraphic({
       <svg
         className="tts-wave-svg"
         viewBox="0 0 600 92"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="ppTtsWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="var(--pp-teal)" stopOpacity="0" />
             <stop offset="22%" stopColor="var(--pp-teal)" stopOpacity="0.95" />
             <stop offset="52%" stopColor="var(--pp-ink)" stopOpacity="0.9" />
@@ -95,7 +96,7 @@ export function TtsWaveformGraphic({
         <path
           d="M 24 46 L 204 46 L 222 46 L 236 30 L 252 64 L 270 20 L 286 68 L 302 32 L 316 46 L 340 46 L 354 34 L 368 58 L 382 26 L 396 56 L 408 46 L 576 46"
           fill="none"
-          stroke="url(#ppTtsWaveStroke)"
+          stroke={`url(#${gradId})`}
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"

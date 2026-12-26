@@ -50,11 +50,11 @@ export function StopIcon({ size = 15, className }: IconProps) {
 export function SpinnerIcon({ size = 15, className }: IconProps) {
   return (
     <svg {...baseProps(size, className ? `pp-spinner ${className}` : "pp-spinner")}>
-      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.6" />
+      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
       <path
         d="M10 3.5A6.5 6.5 0 0 1 16.5 10"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
     </svg>
@@ -91,7 +91,7 @@ export function CheckIcon({ size = 14, className }: IconProps) {
         pathLength={1}
         d="m4.5 10.5 3.6 3.6L15.5 6"
         stroke="currentColor"
-        strokeWidth="1.8"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -192,7 +192,7 @@ export function MenuIcon({ size = 16, className }: IconProps) {
       <path
         d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
     </svg>
@@ -205,7 +205,7 @@ export function CloseIcon({ size = 16, className }: IconProps) {
       <path
         d="M5 5l10 10M15 5 5 15"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.5"
         strokeLinecap="round"
       />
     </svg>
@@ -218,7 +218,7 @@ export function TerminalIcon({ size = 14, className }: IconProps) {
       <path
         d="m4.5 6.5 3.5 3.5-3.5 3.5M10.5 13.5h5"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

@@ -162,7 +162,6 @@ export const ruDictionary: Dictionary = {
       "Когда в League of Legends, VALORANT, Overwatch 2, Deadlock, CS2 или Dota 2 выходит обновление, бот сам присылает в канал аккуратную сводку изменений вместо полотна сырого текста. Длинные списки правок не забивают чат, полный текст открывается по кнопке «Подробнее».",
     spotlightMuted:
       "Можно оставить только важные игровые обновления, включить авто-ветки для обсуждения и упоминание нужной роли.",
-    spotlightImgAlt: "Структура карточки обновления",
     anatomyAria: "Схема карточки обновления PatchPulse",
     anatomyPatchPill: "Патч 26.24",
     anatomySectionOne: "Баланс чемпионов",
@@ -206,7 +205,6 @@ export const ruDictionary: Dictionary = {
         body: "Несколько сообщений подряд не перебивают друг друга. Команда /stop обрывает речь мгновенно, а из пустой комнаты бот выходит сам.",
       },
     ],
-    waveAlt: "Звуковая волна",
     waveformAria: "Аудио-волна воспроизведения голоса",
     baseVoiceLabel: "Базовый голос (/voice)",
     playSample: "Послушать голос",
@@ -334,7 +332,7 @@ export const ruDictionary: Dictionary = {
     addBtn: "Добавить на сервер ↗",
     copyBtn: "Скопировать ссылку",
     copiedBtn: "Скопировано",
-    copyErrBtn: "Не удалось скопировать",
+    copyErrBtn: "Ошибка копирования",
   },
   footer: {
     addDiscord: "Добавить в Discord",
