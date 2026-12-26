@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
@@ -16,7 +15,7 @@ import {
   useOverview,
   type PublicArticle,
 } from "@/entities/bot";
-import { SafeMarkdown } from "@/entities/news";
+import { GAME_META, SafeMarkdown } from "@/entities/news";
 import { GAME_KEYS, safeHttpUrl, type GameKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 import { dcCardSx } from "./styles";
@@ -71,6 +70,8 @@ const ClashPreviewTab = dynamic(
 
 export type PreviewTab = "news" | "profile" | "lfg" | "status" | "rotation" | "clash";
 
+const TAB_ORDER: readonly PreviewTab[] = ["news", "profile", "lfg", "status", "rotation", "clash"];
+
 const SLASH_CMD_BY_TAB: Record<PreviewTab, string | null> = {
   news: null,
   profile: "/profile lol",
@@ -114,6 +115,7 @@ export function DiscordPreview({
   const { t } = useLocale();
   const { overview, localeSyncError, retryLocaleSync } = useOverview();
   const [internalTab, setInternalTab] = useState<PreviewTab>("news");
+  const [tabDir, setTabDir] = useState<1 | -1>(1);
   const tab = activeTab ?? internalTab;
   const setTab = onTabChange ?? setInternalTab;
 
@@ -121,6 +123,23 @@ export function DiscordPreview({
     () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
   );
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
+
+  function handleTabSelect(next: PreviewTab) {
+    if (next === tab) return;
+    setTabDir(TAB_ORDER.indexOf(next) >= TAB_ORDER.indexOf(tab) ? 1 : -1);
+    setTab(next);
+  }
+
+  function handleGameSelect(nextGame: GameKey) {
+    if (tab === "news") {
+      if (nextGame === game) return;
+      setTabDir(GAME_KEYS.indexOf(nextGame) >= GAME_KEYS.indexOf(game) ? 1 : -1);
+    } else {
+      setTabDir(-1);
+      setTab("news");
+    }
+    setGame(nextGame);
+  }
 
   const slashCmd = SLASH_CMD_BY_TAB[tab];
   const slashHint = slashCmd ?? t.preview.hintAutoPost;
@@ -132,140 +151,161 @@ export function DiscordPreview({
     : "";
 
   const isStale = overview.source === "live" && Boolean(overview.stale);
-  const badgeLabel = overview.source === "live" ? (isStale ? "stale" : "live") : "demo";
-  const badgeBg =
-    overview.source === "live"
-      ? isStale
-        ? "rgba(245, 158, 11, 0.16)"
-        : "rgba(74, 222, 128, 0.14)"
-      : "rgba(255, 255, 255, 0.08)";
-  const badgeColor =
-    overview.source === "live" ? (isStale ? "#fbbf24" : "#4ade80") : "#b5bac1";
+  const isLive = overview.source === "live" && !isStale;
+  const statusDotClass = `chat-status-dot${isLive ? " is-live" : isStale ? " is-stale" : ""}`;
+  const statusDotLabel = isLive
+    ? t.preview.statusDotLive
+    : isStale
+      ? t.preview.statusDotStale
+      : t.preview.statusDotDemo;
 
   return (
     <>
-      <Paper
-        ref={containerRef}
-        id="live-preview"
-        aria-label={t.preview.ariaLabel}
-        className="chat-window"
-        sx={{
-          bgcolor: "var(--pp-chat-bg)",
-          borderRadius: "24px",
-          color: "#edf0f5",
-          scrollMarginTop: "76px",
-        }}
-      >
-        <Box className="chat-bar">
-          <span className="chat-channel">
-            # patchpulse
-            <Chip
-              size="small"
-              label={badgeLabel}
-              sx={{
-                height: 19,
-                fontSize: "0.64rem",
-                textTransform: "uppercase",
-                letterSpacing: "0.04em",
-                bgcolor: badgeBg,
-                color: badgeColor,
-                "& .MuiChip-label": { px: 0.75 },
-              }}
-            />
-          </span>
+      <div ref={containerRef} id="live-preview" className="preview-stage">
+        <div className="game-rail">
+          <span className="game-rail-label">{t.preview.gamesRailLabel}</span>
+          <div className="game-rail-list" role="group" aria-label={t.preview.gamesRailAria}>
+            {GAME_KEYS.map((g) => {
+              const active = tab === "news" && game === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  className="game-pill pp-pressable"
+                  aria-pressed={active}
+                  onClick={() => handleGameSelect(g)}
+                >
+                  <span
+                    className="game-pill-dot"
+                    style={{ background: GAME_META[g].borderVar }}
+                    aria-hidden="true"
+                  />
+                  <span>{GAME_META[g].label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-          <Tabs
-            value={tab}
-            onChange={(_, next) => setTab(next as PreviewTab)}
-            variant="scrollable"
-            scrollButtons={false}
-            aria-label={t.preview.tabsAriaLabel}
-            sx={{
-              "& .MuiTabs-flexContainer": { gap: 0.5 },
-              "& .MuiTab-root": {
-                color: "#b5bac1",
-                "&.Mui-selected": {
-                  bgcolor: "#2b303c",
-                  color: "#ffffff",
-                },
-              },
-            }}
-          >
-            <Tab id="preview-tab-news" aria-controls="preview-tabpanel" value="news" label={t.preview.tabNews} />
-            <Tab id="preview-tab-profile" aria-controls="preview-tabpanel" value="profile" label="/profile" />
-            <Tab id="preview-tab-lfg" aria-controls="preview-tabpanel" value="lfg" label="/clash_lfg" />
-            <Tab id="preview-tab-status" aria-controls="preview-tabpanel" value="status" label="/status" />
-            <Tab id="preview-tab-rotation" aria-controls="preview-tabpanel" value="rotation" label="/rotation" />
-            <Tab id="preview-tab-clash" aria-controls="preview-tabpanel" value="clash" label="/clash" />
-          </Tabs>
-        </Box>
-
-        <Box
-          className="chat-body"
-          role="tabpanel"
-          id="preview-tabpanel"
-          aria-labelledby={`preview-tab-${tab}`}
+        <Paper
+          aria-label={t.preview.ariaLabel}
+          className="chat-window"
+          sx={{
+            bgcolor: "var(--pp-chat-bg)",
+            borderRadius: "24px",
+            color: "#edf0f5",
+          }}
         >
-          {localeSyncError && (
-            <div className="dc-sync-alert" role="status">
-              <span>{t.preview.localeSyncError}</span>
-              <Button
-                size="small"
-                variant="text"
-                onClick={retryLocaleSync}
-                sx={{ p: "2px 8px", minWidth: "auto", fontSize: "0.72rem", color: "#fbbf24" }}
-              >
-                {t.preview.retryBtn}
-              </Button>
-            </div>
-          )}
+          <Box className="chat-bar">
+            <span className="chat-channel">
+              # patchpulse
+              <span
+                className={statusDotClass}
+                role="img"
+                aria-label={statusDotLabel}
+                title={statusDotLabel}
+              />
+            </span>
 
-          {slashCmd && (
-            <div className="slash-ctx">
-              <span>{t.preview.slashUsedBy}</span>
-              <span className="slash-pill">{slashCmd}</span>
-            </div>
-          )}
+            <Tabs
+              value={tab}
+              onChange={(_, next) => handleTabSelect(next as PreviewTab)}
+              variant="scrollable"
+              scrollButtons={false}
+              aria-label={t.preview.tabsAriaLabel}
+              sx={{
+                "& .MuiTabs-flexContainer": { gap: 0.5 },
+                "& .MuiTab-root": {
+                  color: "#b5bac1",
+                  transition: "background-color 150ms ease, color 150ms ease",
+                  "&.Mui-selected": {
+                    bgcolor: "#2b303c",
+                    color: "#ffffff",
+                  },
+                },
+              }}
+            >
+              <Tab id="preview-tab-news" aria-controls="preview-tabpanel" value="news" label={t.preview.tabNews} />
+              <Tab id="preview-tab-profile" aria-controls="preview-tabpanel" value="profile" label="/profile" />
+              <Tab id="preview-tab-lfg" aria-controls="preview-tabpanel" value="lfg" label="/clash_lfg" />
+              <Tab id="preview-tab-status" aria-controls="preview-tabpanel" value="status" label="/status" />
+              <Tab id="preview-tab-rotation" aria-controls="preview-tabpanel" value="rotation" label="/rotation" />
+              <Tab id="preview-tab-clash" aria-controls="preview-tabpanel" value="clash" label="/clash" />
+            </Tabs>
+          </Box>
 
-          <div className="msg-head">
-            <div className="msg-avatar">
-              <img
-                src="/assets/logo.svg"
-                alt="PatchPulse"
-                width={34}
-                height={34}
-                decoding="async"
+          <Box
+            className="chat-body"
+            role="tabpanel"
+            id="preview-tabpanel"
+            aria-labelledby={`preview-tab-${tab}`}
+          >
+            {localeSyncError && (
+              <div className="dc-sync-alert" role="status">
+                <span>{t.preview.localeSyncError}</span>
+                <Button
+                  size="small"
+                  variant="text"
+                  onClick={retryLocaleSync}
+                  sx={{ p: "2px 8px", minWidth: "auto", fontSize: "0.72rem", color: "#fbbf24" }}
+                >
+                  {t.preview.retryBtn}
+                </Button>
+              </div>
+            )}
+
+            {slashCmd && (
+              <div className="slash-ctx">
+                <span>{t.preview.slashUsedBy}</span>
+                <span className="slash-pill">{slashCmd}</span>
+              </div>
+            )}
+
+            <div className="msg-head">
+              <div className="msg-avatar">
+                <img
+                  src="/assets/logo.svg"
+                  alt="PatchPulse"
+                  width={34}
+                  height={34}
+                  decoding="async"
+                />
+              </div>
+              <span className="msg-author">PatchPulse</span>
+              <span className="bot-badge">{t.common.botBadge}</span>
+              <PreviewTimestamp
+                source={overview.source}
+                isStale={isStale}
+                fetchedAtUnix={overview.fetched_at_unix}
               />
             </div>
-            <span className="msg-author">PatchPulse</span>
-            <span className="bot-badge">{t.common.botBadge}</span>
-            <PreviewTimestamp
-              source={overview.source}
-              isStale={isStale}
-              fetchedAtUnix={overview.fetched_at_unix}
-            />
+
+            <div
+              key={tab === "news" ? `${tab}-${game}` : tab}
+              className="pp-tab-stage"
+              style={{ "--tab-dir": tabDir } as React.CSSProperties}
+            >
+              {tab === "news" && (
+                <NewsPreviewTab
+                  game={game}
+                  article={activeArticle}
+                  onOpenArticle={setModalArticle}
+                />
+              )}
+              {tab === "profile" && <ProfilePreviewTab profile={overview.featured_profile} />}
+              {tab === "lfg" && <LfgPreviewTab cupTitle={nextCupTitle} />}
+              {tab === "status" && <StatusPreviewTab />}
+              {tab === "rotation" && <RotationPreviewTab rotation={overview.rotation} />}
+              {tab === "clash" && <ClashPreviewTab events={overview.clash} />}
+            </div>
+          </Box>
+
+          <div className="chat-composer" aria-hidden="true">
+            <span>{t.preview.composerPlaceholder}</span>
+            <span className="chat-composer-hint">{slashHint}</span>
           </div>
-
-          {tab === "news" && (
-            <NewsPreviewTab
-              game={game}
-              onSelectGame={setGame}
-              article={activeArticle}
-              onOpenArticle={setModalArticle}
-            />
-          )}
-          {tab === "profile" && <ProfilePreviewTab profile={overview.featured_profile} />}
-          {tab === "lfg" && <LfgPreviewTab cupTitle={nextCupTitle} />}
-          {tab === "status" && <StatusPreviewTab />}
-          {tab === "rotation" && <RotationPreviewTab rotation={overview.rotation} />}
-          {tab === "clash" && <ClashPreviewTab events={overview.clash} />}
-        </Box>
-
-        <div className="chat-composer" aria-hidden="true">
-          <span>{t.preview.composerPlaceholder}</span>
-          <span className="chat-composer-hint">{slashHint}</span>
-        </div>
-      </Paper>
+        </Paper>
+      </div>
 
       {modalArticle && (
         <LazyModal title={modalArticle.title} onClose={() => setModalArticle(null)}>

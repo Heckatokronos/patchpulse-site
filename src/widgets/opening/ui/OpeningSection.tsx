@@ -7,6 +7,7 @@ import Stack from "@mui/material/Stack";
 import { formatUptime, useOverview } from "@/entities/bot";
 import { DISCORD_INVITE_URL, DiscordIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
+import { SetupCopyChip } from "./SetupCopyChip";
 
 interface OpeningSectionProps {
   previewSlot: React.ReactNode;
@@ -55,9 +56,10 @@ export function OpeningSection({ previewSlot }: OpeningSectionProps) {
           </Box>
           <h1>{t.opening.h1}</h1>
           <p className="opening-copy">{t.opening.copy}</p>
-          <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 3, flexWrap: "wrap" }}>
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 2, flexWrap: "wrap" }}>
             <Button
               variant="contained"
+              className="pp-pressable"
               href={DISCORD_INVITE_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -75,6 +77,7 @@ export function OpeningSection({ previewSlot }: OpeningSectionProps) {
             </Button>
             <Button
               variant="contained"
+              className="pp-pressable"
               href="#commands"
               sx={{
                 bgcolor: "var(--pp-panel-hi)",
@@ -91,6 +94,7 @@ export function OpeningSection({ previewSlot }: OpeningSectionProps) {
               {t.opening.commandsBtn}
             </Button>
           </Stack>
+          <SetupCopyChip />
           <p className="opening-note">{liveSummary}</p>
         </div>
 
