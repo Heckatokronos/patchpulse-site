@@ -56,6 +56,7 @@ export function LfgPreviewTab({ cupTitle }: LfgPreviewTabProps) {
             <Button
               size="small"
               variant="contained"
+              className="pp-pressable"
               color={r.user ? "success" : "inherit"}
               aria-pressed={isMine}
               disabled={isOtherTaken}

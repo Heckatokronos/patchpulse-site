@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { DISCORD_INVITE_URL } from "@/shared";
+import { CheckIcon, CopyIcon, DISCORD_INVITE_URL } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 const srOnlySx = {
@@ -59,20 +59,41 @@ export function CopyInviteButton() {
     <>
       <Button
         variant="outlined"
+        className="pp-pressable"
         onClick={handleCopy}
         sx={{
-          borderColor: "rgba(255,255,255,0.22)",
+          borderColor:
+            status === "copied"
+              ? "rgba(94, 225, 138, 0.45)"
+              : status === "error"
+                ? "rgba(255, 123, 123, 0.45)"
+                : "rgba(255,255,255,0.22)",
           color: "#edf0f5",
           px: 2,
           py: 1,
           fontSize: "0.86rem",
           "&:hover": {
-            borderColor: "rgba(255,255,255,0.4)",
+            borderColor:
+              status === "copied"
+                ? "rgba(94, 225, 138, 0.65)"
+                : "rgba(255,255,255,0.4)",
             bgcolor: "rgba(255,255,255,0.08)",
           },
         }}
       >
-        {label}
+        <span className="pp-copy-stack" data-state={status}>
+          <span data-face="idle">
+            <CopyIcon size={14} />
+            <span>{t.install.copyBtn}</span>
+          </span>
+          <span data-face="copied" style={{ color: "var(--pp-ok)" }}>
+            <CheckIcon size={14} />
+            <span>{t.install.copiedBtn}</span>
+          </span>
+          <span data-face="error" style={{ color: "var(--pp-err)" }}>
+            <span>{t.install.copyErrBtn}</span>
+          </span>
+        </span>
       </Button>
       <Box component="span" role="status" aria-live="polite" sx={srOnlySx}>
         {status !== "idle" ? label : ""}

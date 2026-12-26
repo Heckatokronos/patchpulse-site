@@ -1,7 +1,8 @@
 // Fast unit tests for pure PatchPulse Site helpers (Node 22.15+ / Node 26 native TypeScript).
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { registerHooks } from "node:module";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -36,6 +37,10 @@ registerHooks({
 const sanitize = await import("../src/shared/lib/sanitize.ts");
 const rateLimit = await import("../src/shared/lib/rate-limit.ts");
 const materialYou = await import("../src/shared/lib/theme/material-you.ts");
+const { ruDictionary } = await import("../src/shared/lib/i18n/locales/ru.ts");
+const { enDictionary } = await import("../src/shared/lib/i18n/locales/en.ts");
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function srgbToLinear(c) {
   const n = c / 255;
@@ -173,4 +178,64 @@ test("checkRateLimit enforces per-key window limits and returns retryAfterSecs",
   assert.ok(blocked.retryAfterSecs >= 1);
   // Distinct key stays unaffected
   assert.equal(rateLimit.checkRateLimit(`${key}-other`, 3).allowed, true);
+});
+
+function collectShapeKeys(obj, prefix = "") {
+  const keys = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const path = prefix ? `${prefix}.${k}` : k;
+    if (Array.isArray(v)) {
+      keys.push(`${path}[]`);
+    } else if (v && typeof v === "object") {
+      keys.push(...collectShapeKeys(v, path));
+    } else {
+      keys.push(path);
+    }
+  }
+  return keys.sort();
+}
+
+test("RU and EN i18n dictionaries share identical nested keys and non-empty strings", () => {
+  assert.deepEqual(collectShapeKeys(ruDictionary), collectShapeKeys(enDictionary));
+  assert.ok(ruDictionary.opening.setupChipHint.trim().length > 0);
+  assert.ok(enDictionary.opening.setupChipHint.trim().length > 0);
+  assert.ok(ruDictionary.preview.gamesRailLabel.trim().length > 0);
+  assert.ok(enDictionary.preview.gamesRailLabel.trim().length > 0);
+  assert.doesNotMatch(ruDictionary.features.miniClashChip, /🔊/);
+  assert.doesNotMatch(enDictionary.features.miniClashChip, /🔊/);
+});
+
+test("Brand SVG assets and PNG exports match safe-zone and dimension contracts", () => {
+  const assetsDir = join(REPO_ROOT, "public", "assets");
+  const logoSvg = readFileSync(join(assetsDir, "logo.svg"), "utf8");
+  assert.match(logoSvg, /viewBox="0 0 512 512"/);
+  // No nested inner tile rect with positive x/y offset
+  assert.doesNotMatch(logoSvg, /<rect[^>]*\bx="[1-9]\d*"/);
+  const dotMatch = logoSvg.match(/<circle[^>]*cx="(\d+(?:\.\d+)?)"[^>]*cy="(\d+(?:\.\d+)?)"[^>]*r="(\d+(?:\.\d+)?)"/);
+  assert.ok(dotMatch, "logo.svg must define an amber ping circle");
+  const [, cx, cy, r] = dotMatch.map(Number);
+  assert.ok(cx > 256 && cy < 256, `Amber dot must sit in upper-right quadrant, got (${cx}, ${cy})`);
+  const outerDist = Math.hypot(cx - 256, cy - 256) + r;
+  assert.ok(outerDist <= 215, `Amber dot outer edge ${outerDist.toFixed(1)}px exceeds 215px Discord safe zone`);
+
+  for (const [file, expW, expH] of [
+    ["logo-discord.png", 512, 512],
+    ["og-preview.png", 1200, 630],
+  ]) {
+    const buf = readFileSync(join(assetsDir, file));
+    assert.equal(buf.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${file} must be a valid PNG`);
+    assert.equal(buf.readUInt32BE(16), expW, `${file} width mismatch`);
+    assert.equal(buf.readUInt32BE(20), expH, `${file} height mismatch`);
+  }
+});
+
+test("OpeningSection preserves the <p className='opening-note'> contract for review.test.cjs", () => {
+  const openingTsx = readFileSync(
+    join(REPO_ROOT, "src", "widgets", "opening", "ui", "OpeningSection.tsx"),
+    "utf8",
+  );
+  assert.ok(
+    openingTsx.includes('<p className="opening-note">{liveSummary}</p>'),
+    "OpeningSection.tsx must keep <p className=\"opening-note\">{liveSummary}</p>",
+  );
 });
