@@ -1,43 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="Patch Notes Cover">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="PatchPulse Update Cover">
   <defs>
     <linearGradient id="coverBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#191620" />
-      <stop offset="60%" stop-color="#131722" />
-      <stop offset="100%" stop-color="#0E121B" />
+      <stop offset="0%" stop-color="#142126" />
+      <stop offset="60%" stop-color="#10191d" />
+      <stop offset="100%" stop-color="#0c1215" />
     </linearGradient>
+    <radialGradient id="coverGlow" cx="72%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#6ee0d4" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#6ee0d4" stop-opacity="0" />
+    </radialGradient>
     <pattern id="coverGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1" />
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#b6ced4" stroke-opacity="0.05" stroke-width="1" />
     </pattern>
   </defs>
 
   <rect width="800" height="320" fill="url(#coverBg)" />
+  <rect width="800" height="320" fill="url(#coverGlow)" />
   <rect width="800" height="320" fill="url(#coverGrid)" />
 
-  <!-- Editorial Minimalist Accent Band -->
-  <rect x="0" y="0" width="800" height="4" fill="#E05A2B" opacity="0.85" />
+  <rect x="0" y="0" width="800" height="3" fill="#6ee0d4" opacity="0.7" />
 
-  <!-- Abstract Clean Architectural Blocks -->
-  <g fill="#1B2130" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1">
-    <rect x="48" y="132" width="144" height="188" rx="4" />
-    <rect x="212" y="88" width="168" height="232" rx="4" />
-    <rect x="400" y="156" width="132" height="164" rx="4" />
-    <rect x="552" y="108" width="200" height="212" rx="4" />
+  <g fill="#192429" stroke="#b6ced4" stroke-opacity="0.1" stroke-width="1">
+    <rect x="52" y="128" width="160" height="196" rx="12" />
+    <rect x="232" y="76" width="212" height="248" rx="12" />
+    <rect x="464" y="104" width="284" height="220" rx="12" />
   </g>
 
-  <!-- Subtle Warm Orange & Teal Structural Lines -->
-  <line x1="212" y1="88" x2="212" y2="320" stroke="#E05A2B" stroke-width="2" opacity="0.65" />
-  <line x1="552" y1="108" x2="552" y2="320" stroke="#14C6B7" stroke-width="2" opacity="0.55" />
+  <rect x="232" y="92" width="4" height="228" rx="2" fill="#6ee0d4" opacity="0.85" />
+  <rect x="464" y="120" width="4" height="200" rx="2" fill="#f0b34c" opacity="0.75" />
 
-  <!-- Minimal Changelog Skeleton Bars -->
-  <g opacity="0.55">
-    <rect x="236" y="118" width="64" height="8" rx="4" fill="#E05A2B" />
-    <rect x="236" y="142" width="116" height="6" rx="3" fill="#CBD5E6" opacity="0.45" />
-    <rect x="236" y="160" width="92" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
-    <rect x="236" y="178" width="104" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
+  <g opacity="0.7">
+    <rect x="258" y="106" width="76" height="10" rx="5" fill="#6ee0d4" />
+    <rect x="258" y="132" width="144" height="7" rx="3.5" fill="#e4edef" opacity="0.48" />
+    <rect x="258" y="150" width="114" height="7" rx="3.5" fill="#b0c2c7" opacity="0.32" />
+    <rect x="258" y="168" width="128" height="7" rx="3.5" fill="#b0c2c7" opacity="0.28" />
   </g>
-  <g opacity="0.55">
-    <rect x="576" y="138" width="76" height="8" rx="4" fill="#14C6B7" />
-    <rect x="576" y="162" width="136" height="6" rx="3" fill="#CBD5E6" opacity="0.45" />
-    <rect x="576" y="180" width="108" height="6" rx="3" fill="#CBD5E6" opacity="0.3" />
+
+  <g opacity="0.7">
+    <rect x="490" y="134" width="92" height="10" rx="5" fill="#f0b34c" />
+    <rect x="490" y="160" width="196" height="7" rx="3.5" fill="#e4edef" opacity="0.45" />
+    <rect x="490" y="178" width="152" height="7" rx="3.5" fill="#b0c2c7" opacity="0.3" />
   </g>
 </svg>

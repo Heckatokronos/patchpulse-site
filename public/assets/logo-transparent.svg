@@ -1,34 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PatchPulse Mark">
   <defs>
-    <linearGradient id="tile" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1C2639" />
-      <stop offset="100%" stop-color="#121826" />
+    <linearGradient id="ppBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142126" />
+      <stop offset="100%" stop-color="#0d1519" />
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22D3C5" />
-      <stop offset="100%" stop-color="#0EA5A0" />
+    <radialGradient id="ppGlow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#6ee0d4" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#6ee0d4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ppPulse" x1="16%" y1="50%" x2="84%" y2="50%">
+      <stop offset="0%" stop-color="#eef6f7" />
+      <stop offset="30%" stop-color="#eef6f7" />
+      <stop offset="56%" stop-color="#6ee0d4" />
+      <stop offset="72%" stop-color="#22d3c5" />
+      <stop offset="100%" stop-color="#eef6f7" />
     </linearGradient>
   </defs>
 
   <rect
-    x="104"
-    y="104"
-    width="304"
-    height="304"
-    rx="78"
-    fill="url(#tile)"
-    stroke="url(#accent)"
-    stroke-width="18"
+    x="32"
+    y="32"
+    width="448"
+    height="448"
+    rx="112"
+    fill="url(#ppBg)"
+    stroke="#6ee0d4"
+    stroke-opacity="0.24"
+    stroke-width="6"
   />
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="url(#ppGlow)" />
 
   <path
-    d="M 154 264 L 200 264 L 226 212 L 258 312 L 292 196 L 318 264 L 358 264"
+    d="M 86 266 L 154 266 L 194 190 L 244 338 L 298 164 L 340 266 L 426 266"
     fill="none"
-    stroke="#F4F7FC"
-    stroke-width="26"
+    stroke="url(#ppPulse)"
+    stroke-width="38"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
 
-  <circle cx="378" cy="134" r="34" fill="#F0A83A" stroke="#0E131D" stroke-width="14" />
+  <circle cx="382" cy="134" r="34" fill="#f0b34c" />
 </svg>
