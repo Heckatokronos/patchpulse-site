@@ -26,6 +26,7 @@ export function CommandsDirectory() {
   const { t } = useLocale();
   const [cat, setCat] = useState<CommandCategory>("all");
   const [tabDir, setTabDir] = useState<1 | -1>(1);
+  const [hasSwitched, setHasSwitched] = useState(false);
   const [copiedName, setCopiedName] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,6 +48,7 @@ export function CommandsDirectory() {
     setTabDir(
       COMMAND_FILTER_KEYS.indexOf(next) >= COMMAND_FILTER_KEYS.indexOf(cat) ? 1 : -1,
     );
+    setHasSwitched(true);
     setCat(next);
   }
 
@@ -125,8 +127,8 @@ export function CommandsDirectory() {
       >
         <div
           key={cat}
-          className="pp-tab-stage"
-          style={{ "--tab-dir": tabDir } as React.CSSProperties}
+          className={hasSwitched ? "pp-tab-stage" : undefined}
+          style={hasSwitched ? ({ "--tab-dir": tabDir } as React.CSSProperties) : undefined}
         >
           {visible.map((c) => {
             const isCopied = copiedName === c.name;

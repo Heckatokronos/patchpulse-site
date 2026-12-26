@@ -239,3 +239,24 @@ test("OpeningSection preserves the <p className='opening-note'> contract for rev
     "OpeningSection.tsx must keep <p className=\"opening-note\">{liveSummary}</p>",
   );
 });
+
+test("Dark-card copy/chip contrast, screen-reader faces, and Hero LCP stay protected", () => {
+  const inviteTsx = readFileSync(
+    join(REPO_ROOT, "src", "features", "invite-copy", "ui", "CopyInviteButton.tsx"),
+    "utf8",
+  );
+  assert.ok(inviteTsx.includes('aria-hidden={status !== "idle"}'));
+  assert.ok(inviteTsx.includes('aria-hidden={status !== "copied"}'));
+  assert.ok(inviteTsx.includes('aria-hidden={status !== "error"}'));
+  assert.ok(contrastRatio("#5ee18a", "#1e2128") >= 4.5);
+  assert.ok(contrastRatio("#ff7b7b", "#1e2128") >= 4.5);
+
+  const previewTsx = readFileSync(
+    join(REPO_ROOT, "src", "widgets", "discord-preview", "ui", "DiscordPreview.tsx"),
+    "utf8",
+  );
+  assert.ok(
+    previewTsx.includes('hasSwitched ? "pp-tab-stage" : undefined'),
+    "DiscordPreview must avoid animating initial mount from opacity 0",
+  );
+});

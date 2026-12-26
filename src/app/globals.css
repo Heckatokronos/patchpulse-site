@@ -1786,6 +1786,17 @@ html[data-surface="liquid"] .game-pill {
   border-color: var(--pp-glass-border);
 }
 
+html[data-surface="liquid"] .setup-chip:hover {
+  background-color: var(--pp-glass-panel-hi);
+  border-color: var(--pp-teal);
+}
+
+html[data-surface="liquid"] .game-pill:hover {
+  background-color: var(--pp-glass-panel-hi);
+  border-color: var(--pp-line-hi);
+  color: var(--pp-ink);
+}
+
 html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
   background-color: var(--pp-primary-container);
   border-color: var(--pp-teal);

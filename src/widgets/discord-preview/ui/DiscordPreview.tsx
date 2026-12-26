@@ -116,6 +116,7 @@ export function DiscordPreview({
   const { overview, localeSyncError, retryLocaleSync } = useOverview();
   const [internalTab, setInternalTab] = useState<PreviewTab>("news");
   const [tabDir, setTabDir] = useState<1 | -1>(1);
+  const [hasSwitched, setHasSwitched] = useState(false);
   const tab = activeTab ?? internalTab;
   const setTab = onTabChange ?? setInternalTab;
 
@@ -127,6 +128,7 @@ export function DiscordPreview({
   function handleTabSelect(next: PreviewTab) {
     if (next === tab) return;
     setTabDir(TAB_ORDER.indexOf(next) >= TAB_ORDER.indexOf(tab) ? 1 : -1);
+    setHasSwitched(true);
     setTab(next);
   }
 
@@ -138,6 +140,7 @@ export function DiscordPreview({
       setTabDir(-1);
       setTab("news");
     }
+    setHasSwitched(true);
     setGame(nextGame);
   }
 
@@ -282,8 +285,8 @@ export function DiscordPreview({
 
             <div
               key={tab === "news" ? `${tab}-${game}` : tab}
-              className="pp-tab-stage"
-              style={{ "--tab-dir": tabDir } as React.CSSProperties}
+              className={hasSwitched ? "pp-tab-stage" : undefined}
+              style={hasSwitched ? ({ "--tab-dir": tabDir } as React.CSSProperties) : undefined}
             >
               {tab === "news" && (
                 <NewsPreviewTab

@@ -82,15 +82,15 @@ export function CopyInviteButton() {
         }}
       >
         <span className="pp-copy-stack" data-state={status}>
-          <span data-face="idle">
+          <span data-face="idle" aria-hidden={status !== "idle"}>
             <CopyIcon size={14} />
             <span>{t.install.copyBtn}</span>
           </span>
-          <span data-face="copied" style={{ color: "var(--pp-ok)" }}>
+          <span data-face="copied" aria-hidden={status !== "copied"} style={{ color: "#5ee18a" }}>
             <CheckIcon size={14} />
             <span>{t.install.copiedBtn}</span>
           </span>
-          <span data-face="error" style={{ color: "var(--pp-err)" }}>
+          <span data-face="error" aria-hidden={status !== "error"} style={{ color: "#ff7b7b" }}>
             <span>{t.install.copyErrBtn}</span>
           </span>
         </span>

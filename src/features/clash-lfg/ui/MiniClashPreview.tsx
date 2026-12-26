@@ -90,7 +90,7 @@ export function MiniClashPreview({
             bgcolor: "rgba(255,255,255,0.06)",
             color: "#949ba4",
             "& .MuiChip-icon": {
-              color: "var(--pp-teal)",
+              color: "#6ee0d4",
               ml: "8px",
               mr: "-2px",
             },
