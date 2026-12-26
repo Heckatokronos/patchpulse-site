@@ -8,6 +8,7 @@ import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { VolumeIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 import { SELF_MARKER, useLfgRoles } from "../model/useLfgRoles";
 
@@ -80,6 +81,7 @@ export function MiniClashPreview({
         </Typography>
         <Chip
           size="small"
+          icon={<VolumeIcon size={13} />}
           label={t.features.miniClashChip}
           sx={{
             height: 22,
@@ -87,6 +89,11 @@ export function MiniClashPreview({
             fontSize: "0.7rem",
             bgcolor: "rgba(255,255,255,0.06)",
             color: "#949ba4",
+            "& .MuiChip-icon": {
+              color: "var(--pp-teal)",
+              ml: "8px",
+              mr: "-2px",
+            },
           }}
         />
       </Stack>
@@ -127,6 +134,7 @@ export function MiniClashPreview({
                 <Button
                   size="small"
                   variant="contained"
+                  className="pp-pressable"
                   color={isMine ? "success" : "inherit"}
                   aria-pressed={isMine}
                   onClick={() => toggleRole(row.code)}

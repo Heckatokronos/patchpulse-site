@@ -6,8 +6,9 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { VOICE_OPTIONS, type VoiceKey } from "@/shared";
+import { PlayIcon, SpinnerIcon, StopIcon, VOICE_OPTIONS, type VoiceKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
+import { TtsWaveformGraphic } from "./TtsWaveformGraphic";
 
 export function TtsVoiceLab() {
   const { locale, t } = useLocale();
@@ -15,6 +16,7 @@ export function TtsVoiceLab() {
   const userPickedVoiceRef = useRef(false);
   const [playState, setPlayState] = useState<"idle" | "loading" | "playing">("idle");
   const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
+  const [progress, setProgress] = useState(0);
   const [hasPlayError, setHasPlayError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playSeqRef = useRef(0);
@@ -42,6 +44,7 @@ export function TtsVoiceLab() {
     }
     setPlayState("idle");
     setPlayingKey(null);
+    setProgress(0);
   }
 
   useEffect(() => {
@@ -66,17 +69,27 @@ export function TtsVoiceLab() {
     }
     const seq = ++playSeqRef.current;
     setHasPlayError(false);
+    setProgress(0);
     setPlayingKey(targetKey);
     setPlayState("loading");
 
     const audio = new Audio(`/api/tts-sample?voice=${targetKey}`);
     audioRef.current = audio;
 
+    audio.addEventListener("timeupdate", () => {
+      if (audioRef.current === audio && playSeqRef.current === seq) {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          setProgress(Math.min(1, Math.max(0, audio.currentTime / audio.duration)));
+        }
+      }
+    });
+
     audio.addEventListener("ended", () => {
       if (audioRef.current === audio && playSeqRef.current === seq) {
         audioRef.current = null;
         setPlayState("idle");
         setPlayingKey(null);
+        setProgress(0);
       }
     });
 
@@ -85,6 +98,7 @@ export function TtsVoiceLab() {
         audioRef.current = null;
         setPlayState("idle");
         setPlayingKey(null);
+        setProgress(0);
         setHasPlayError(true);
       }
     });
@@ -115,6 +129,9 @@ export function TtsVoiceLab() {
     setVoice(next);
   }
 
+  const isLoadingSelected = playState === "loading" && playingKey === voice;
+  const isPlayingSelected = playState === "playing" && playingKey === voice;
+
   return (
     <Paper
       className="tts-lab-paper"
@@ -124,16 +141,11 @@ export function TtsVoiceLab() {
         overflow: "hidden",
       }}
     >
-      <Box className="tts-wave">
-        <img
-          src="/assets/banner.svg"
-          alt={t.tts.waveAlt}
-          width={1200}
-          height={420}
-          loading="lazy"
-          decoding="async"
-        />
-      </Box>
+      <TtsWaveformGraphic
+        playState={playState}
+        progress={progress}
+        ariaLabel={t.tts.waveformAria}
+      />
 
       <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2.25 }}>
         <Box>
@@ -150,6 +162,7 @@ export function TtsVoiceLab() {
                 <Button
                   key={opt.key}
                   variant="text"
+                  className="pp-pressable"
                   aria-pressed={active}
                   onClick={() => handleSelectVoice(opt.key)}
                   sx={{
@@ -211,33 +224,36 @@ export function TtsVoiceLab() {
             <Button
               size="medium"
               variant="contained"
+              className="pp-pressable"
               onClick={() => playVoiceSample(voice)}
-              aria-busy={playState === "loading" && playingKey === voice}
+              aria-busy={isLoadingSelected}
+              startIcon={
+                isLoadingSelected ? (
+                  <SpinnerIcon size={15} />
+                ) : isPlayingSelected ? (
+                  <StopIcon size={14} />
+                ) : (
+                  <PlayIcon size={15} />
+                )
+              }
               sx={{
-                bgcolor:
-                  playState === "playing" && playingKey === voice
-                    ? "var(--pp-primary-container)"
-                    : "var(--pp-cta-bg)",
-                color:
-                  playState === "playing" && playingKey === voice
-                    ? "var(--pp-on-primary-container)"
-                    : "var(--pp-cta-fg)",
+                bgcolor: isPlayingSelected ? "var(--pp-primary-container)" : "var(--pp-cta-bg)",
+                color: isPlayingSelected ? "var(--pp-on-primary-container)" : "var(--pp-cta-fg)",
                 px: 2.25,
                 py: 0.8,
                 fontSize: "0.84rem",
                 "&:hover": {
-                  bgcolor:
-                    playState === "playing" && playingKey === voice
-                      ? "var(--pp-primary-container)"
-                      : "var(--pp-cta-hover)",
+                  bgcolor: isPlayingSelected
+                    ? "var(--pp-primary-container)"
+                    : "var(--pp-cta-hover)",
                 },
               }}
             >
-              {playState === "loading" && playingKey === voice
+              {isLoadingSelected
                 ? t.tts.loadingSample
-                : playState === "playing" && playingKey === voice
-                  ? `⏹ ${t.tts.stopSample}`
-                  : `▶ ${t.tts.playSample} (${selectedName})`}
+                : isPlayingSelected
+                  ? t.tts.stopSample
+                  : `${t.tts.playSample} (${selectedName})`}
             </Button>
 
             {selectedOption && (
