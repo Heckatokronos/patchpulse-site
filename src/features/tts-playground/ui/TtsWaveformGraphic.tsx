@@ -176,13 +176,15 @@ export function TtsWaveformGraphic({
       </svg>
 
       <div
-        className="tts-wave-playhead"
+        className="tts-wave-playhead-track"
         aria-hidden="true"
         style={{
-          left: `${clampedProgress * 100}%`,
+          transform: `translateX(${clampedProgress * 100}%)`,
           opacity: showProgress ? 1 : 0,
         }}
-      />
+      >
+        <span className="tts-wave-playhead" />
+      </div>
 
       <div
         className="tts-wave-progress"

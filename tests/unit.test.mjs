@@ -408,7 +408,20 @@ test("Dark-card copy/chip contrast, screen-reader faces, and Hero LCP stay prote
   );
 
   const globalsCss = readFileSync(join(REPO_ROOT, "src", "app", "globals.css"), "utf8");
-  assert.ok(globalsCss.includes("overflow-x: clip;"), "body must use overflow-x: clip for sticky");
+  const bodyRule = globalsCss.match(/\bbody\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(bodyRule.includes("overflow-x: clip;"), "body must use overflow-x: clip for sticky");
+  const stickyHostRule =
+    globalsCss.match(/section\.band\.band-sticky-host\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(
+    stickyHostRule.includes("content-visibility: visible;"),
+    "band-sticky-host must disable content-visibility: auto",
+  );
+  const storyShellRule = globalsCss.match(/\.story-shell\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.doesNotMatch(
+    storyShellRule,
+    /overflow\s*:\s*(hidden|auto|scroll)/,
+    ".story-shell must not trap position: sticky",
+  );
   assert.ok(!globalsCss.includes("transition: all"), "globals.css must never use transition: all");
 });
 

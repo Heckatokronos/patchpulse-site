@@ -647,7 +647,6 @@ a {
   opacity: 0;
   transform: translateY(10px);
   filter: blur(6px);
-  will-change: opacity, transform, filter;
 }
 
 .word-reveal[data-revealed="true"] .word-reveal-unit {
@@ -1575,17 +1574,24 @@ section.band.band-handbook::before {
   animation: ppWaveLoad 0.95s ease-in-out infinite;
 }
 
+.tts-wave-playhead-track {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 200ms ease;
+}
+
 .tts-wave-playhead {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   width: 2px;
-  z-index: 2;
-  pointer-events: none;
+  transform: translateX(-1px);
   background: linear-gradient(180deg, transparent, var(--pp-teal) 30%, var(--pp-gold) 70%, transparent);
   box-shadow: 0 0 10px var(--pp-teal);
-  transition: opacity 200ms ease;
 }
 
 .tts-wave-progress {
@@ -2469,7 +2475,7 @@ html[data-surface="liquid"] .story-chapter-pill[aria-pressed="true"] {
 }
 
 html[data-surface="liquid"] .chat-window {
-  border-radius: 18px !important;
+  border-radius: 24px !important;
   border-color: var(--pp-glass-border) !important;
   box-shadow:
     var(--pp-glass-shadow),
@@ -2556,6 +2562,7 @@ html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
   html[data-surface="liquid"] .story-tts-steps li,
   html[data-surface="liquid"] .stage-rail,
   html[data-surface="liquid"] .story-chapter-pill,
+  html[data-surface="liquid"] .story-cup-badge,
   html[data-surface="liquid"] .setup-chip,
   html[data-surface="liquid"] .game-pill,
   html[data-surface="liquid"] .cmd-tabs,

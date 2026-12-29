@@ -36,7 +36,10 @@ export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
   const analyserHandleRef = useRef<AudioAnalyserHandle | null>(null);
   const playSeqRef = useRef(0);
   const onPlayStateChangeRef = useRef(onPlayStateChange);
-  onPlayStateChangeRef.current = onPlayStateChange;
+
+  useEffect(() => {
+    onPlayStateChangeRef.current = onPlayStateChange;
+  }, [onPlayStateChange]);
 
   useEffect(() => {
     if (!userPickedVoiceRef.current) {
