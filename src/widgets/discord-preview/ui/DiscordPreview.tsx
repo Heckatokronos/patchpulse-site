@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -104,13 +104,19 @@ function PreviewTimestamp({
 export interface DiscordPreviewProps {
   activeTab?: PreviewTab;
   onTabChange?: (next: PreviewTab) => void;
+  activeGame?: GameKey;
+  onGameChange?: (next: GameKey) => void;
   containerRef?: React.Ref<HTMLDivElement>;
+  omitAnchorId?: boolean;
 }
 
 export function DiscordPreview({
   activeTab,
   onTabChange,
+  activeGame,
+  onGameChange,
   containerRef,
+  omitAnchorId = false,
 }: DiscordPreviewProps = {}) {
   const { t } = useLocale();
   const { overview, localeSyncError, retryLocaleSync } = useOverview();
@@ -120,10 +126,31 @@ export function DiscordPreview({
   const tab = activeTab ?? internalTab;
   const setTab = onTabChange ?? setInternalTab;
 
-  const [game, setGame] = useState<GameKey>(
+  const [internalGame, setInternalGame] = useState<GameKey>(
     () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
   );
+  const game = activeGame ?? internalGame;
+  const setGame = onGameChange ?? setInternalGame;
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
+  const prevTabRef = useRef<PreviewTab>(tab);
+  const prevGameRef = useRef<GameKey>(game);
+
+  useEffect(() => {
+    const prevTab = prevTabRef.current;
+    const prevGame = prevGameRef.current;
+    if (prevTab !== tab) {
+      setTabDir(TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(prevTab) ? 1 : -1);
+      setHasSwitched(true);
+      prevTabRef.current = tab;
+    }
+    if (prevGame !== game) {
+      if (prevTab === "news" && tab === "news") {
+        setTabDir(GAME_KEYS.indexOf(game) >= GAME_KEYS.indexOf(prevGame) ? 1 : -1);
+      }
+      setHasSwitched(true);
+      prevGameRef.current = game;
+    }
+  }, [tab, game]);
 
   function handleTabSelect(next: PreviewTab) {
     if (next === tab) return;
@@ -164,7 +191,7 @@ export function DiscordPreview({
 
   return (
     <>
-      <div ref={containerRef} id="live-preview" className="preview-stage">
+      <div ref={containerRef} id={omitAnchorId ? undefined : "live-preview"} className="preview-stage">
         <div className="game-rail">
           <span className="game-rail-label">{t.preview.gamesRailLabel}</span>
           <div className="game-rail-list" role="group" aria-label={t.preview.gamesRailAria}>

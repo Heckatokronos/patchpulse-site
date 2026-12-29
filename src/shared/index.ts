@@ -15,6 +15,8 @@ export { GAME_KEYS, type GameKey, type NewsCategory } from "./model/game";
 export { writeClientCookie } from "./lib/cookies";
 export { asRecord, clampInt, clampString, safeHttpUrl, safeImageUrl } from "./lib/sanitize";
 export { DiscordIcon } from "./ui/DiscordIcon";
+export { ScrollReveal } from "./ui/ScrollReveal";
+export { WordReveal } from "./ui/WordReveal";
 export {
   CheckIcon,
   CloseIcon,

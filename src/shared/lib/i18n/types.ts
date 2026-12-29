@@ -65,6 +65,7 @@ export interface Dictionary {
     setupChipCopyAria: string;
     setupChipCopied: string;
     setupHint: string;
+    scrollCue: string;
     serversLabel: string;
     factSourcesOk: string;
     factSourcesPending: string;
@@ -159,43 +160,54 @@ export interface Dictionary {
     loadingTab: string;
     composerPlaceholder: string;
   };
-  features: {
-    kicker: string;
-    heading: string;
-    sub: string;
-    spotlightTitle: string;
-    spotlightCopy: string;
-    spotlightMuted: string;
-    anatomyAria: string;
-    anatomyPatchPill: string;
-    anatomySectionOne: string;
-    anatomySectionTwo: string;
-    anatomyReadMore: string;
-    anatomyThreadBadge: string;
-    clashTitle: string;
-    clashCopy: string;
-    miniClashAria: string;
-    miniClashChip: string;
-    miniClashCountPrefix: string;
-    miniClashCountSuffix: string;
-    miniClashOpenFull: string;
-    defaultMiniCup: string;
-    voiceTitle: string;
-    voiceCopy: string;
-    privacyTitle: string;
-    privacyCopy: string;
-    openProfilePreview: string;
+  story: {
+    stageAria: string;
+    railAria: string;
+    railLabels: {
+      patches: string;
+      clash: string;
+      tts: string;
+      profile: string;
+    };
+    jumpToStage: string;
+    chapters: {
+      patches: {
+        kicker: string;
+        heading: string;
+        copy: string;
+        muted: string;
+      };
+      clash: {
+        kicker: string;
+        heading: string;
+        copy: string;
+        lfgBtn: string;
+        scheduleBtn: string;
+        defaultCup: string;
+      };
+      tts: {
+        kicker: string;
+        heading: string;
+        copy: string;
+      };
+      profile: {
+        kicker: string;
+        heading: string;
+        copy: string;
+        profileBtn: string;
+        statusBtn: string;
+        rotationBtn: string;
+      };
+    };
   };
   tts: {
-    kicker: string;
-    heading: string;
-    sub: string;
     steps: readonly { title: string; body: string }[];
     waveformAria: string;
     baseVoiceLabel: string;
     playSample: string;
     stopSample: string;
     loadingSample: string;
+    speakingStatus: string;
     sampleUnavailable: string;
   };
   commands: {

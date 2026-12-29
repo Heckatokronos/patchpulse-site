@@ -8,25 +8,48 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { PlayIcon, SpinnerIcon, StopIcon, VOICE_OPTIONS, type VoiceKey } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
+import {
+  attachAudioAnalyser,
+  formatAudioTime,
+  type AudioAnalyserHandle,
+} from "../model/audioVisualizer";
 import { TtsWaveformGraphic } from "./TtsWaveformGraphic";
 
-export function TtsVoiceLab() {
+interface TtsVoiceLabProps {
+  onPlayStateChange?: (active: boolean) => void;
+}
+
+export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
   const { locale, t } = useLocale();
   const [voice, setVoice] = useState<VoiceKey>(locale === "en" ? "en-female" : "ru-male");
   const userPickedVoiceRef = useRef(false);
   const [playState, setPlayState] = useState<"idle" | "loading" | "playing">("idle");
   const [playingKey, setPlayingKey] = useState<VoiceKey | null>(null);
   const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [hasPlayError, setHasPlayError] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioAbortRef = useRef<AbortController | null>(null);
+  const analyserHandleRef = useRef<AudioAnalyserHandle | null>(null);
   const playSeqRef = useRef(0);
+  const onPlayStateChangeRef = useRef(onPlayStateChange);
+
+  useEffect(() => {
+    onPlayStateChangeRef.current = onPlayStateChange;
+  }, [onPlayStateChange]);
 
   useEffect(() => {
     if (!userPickedVoiceRef.current) {
       setVoice(locale === "en" ? "en-female" : "ru-male");
     }
   }, [locale]);
+
+  useEffect(() => {
+    onPlayStateChangeRef.current?.(playState !== "idle");
+  }, [playState]);
 
   const selectedOption = VOICE_OPTIONS.find((o) => o.key === voice) ?? VOICE_OPTIONS[0];
   const selectedName = selectedOption
@@ -35,32 +58,35 @@ export function TtsVoiceLab() {
       : selectedOption.titleEn
     : voice;
 
-  function stopAudio() {
-    playSeqRef.current += 1;
+  function disposeAudioResources() {
     audioAbortRef.current?.abort();
     audioAbortRef.current = null;
+    analyserHandleRef.current?.cleanup();
+    analyserHandleRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.removeAttribute("src");
       audioRef.current.load();
       audioRef.current = null;
     }
+  }
+
+  function stopAudio() {
+    playSeqRef.current += 1;
+    disposeAudioResources();
+    setAnalyser(null);
     setPlayState("idle");
     setPlayingKey(null);
     setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
   }
 
   useEffect(() => {
     return () => {
       playSeqRef.current += 1;
-      audioAbortRef.current?.abort();
-      audioAbortRef.current = null;
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.removeAttribute("src");
-        audioRef.current.load();
-        audioRef.current = null;
-      }
+      disposeAudioResources();
+      onPlayStateChangeRef.current?.(false);
     };
   }, []);
 
@@ -75,6 +101,8 @@ export function TtsVoiceLab() {
     const seq = ++playSeqRef.current;
     setHasPlayError(false);
     setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
     setPlayingKey(targetKey);
     setPlayState("loading");
 
@@ -83,11 +111,38 @@ export function TtsVoiceLab() {
     audioRef.current = audio;
     audioAbortRef.current = controller;
 
+    // Инициируем AudioContext синхронно в клике, но перехватываем audio только после running
+    const isCurrentPlayback = () =>
+      audioRef.current === audio && playSeqRef.current === seq;
+    void attachAudioAnalyser(audio, isCurrentPlayback).then((handle) => {
+      if (!handle) return;
+      if (!isCurrentPlayback()) {
+        handle.cleanup();
+        return;
+      }
+      analyserHandleRef.current = handle;
+      setAnalyser(handle.analyser);
+    });
+
+    audio.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (audioRef.current === audio && playSeqRef.current === seq) {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
+          }
+        }
+      },
+      { signal: controller.signal },
+    );
+
     audio.addEventListener(
       "timeupdate",
       () => {
         if (audioRef.current === audio && playSeqRef.current === seq) {
+          setCurrentTime(audio.currentTime);
           if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
             setProgress(Math.min(1, Math.max(0, audio.currentTime / audio.duration)));
           }
         }
@@ -99,12 +154,13 @@ export function TtsVoiceLab() {
       "ended",
       () => {
         if (audioRef.current === audio && playSeqRef.current === seq) {
-          audioAbortRef.current?.abort();
-          audioAbortRef.current = null;
-          audioRef.current = null;
+          disposeAudioResources();
+          setAnalyser(null);
           setPlayState("idle");
           setPlayingKey(null);
           setProgress(0);
+          setCurrentTime(0);
+          setDuration(0);
         }
       },
       { signal: controller.signal },
@@ -114,12 +170,13 @@ export function TtsVoiceLab() {
       "error",
       () => {
         if (audioRef.current === audio && playSeqRef.current === seq) {
-          audioAbortRef.current?.abort();
-          audioAbortRef.current = null;
-          audioRef.current = null;
+          disposeAudioResources();
+          setAnalyser(null);
           setPlayState("idle");
           setPlayingKey(null);
           setProgress(0);
+          setCurrentTime(0);
+          setDuration(0);
           setHasPlayError(true);
         }
       },
@@ -154,13 +211,18 @@ export function TtsVoiceLab() {
 
   const isLoadingSelected = playState === "loading" && playingKey === voice;
   const isPlayingSelected = playState === "playing" && playingKey === voice;
+  const timeReadout =
+    duration > 0
+      ? `${formatAudioTime(currentTime)} / ${formatAudioTime(duration)}`
+      : formatAudioTime(currentTime);
 
   return (
     <Paper
       className="tts-lab-paper"
+      data-playing={isPlayingSelected ? "true" : "false"}
       sx={{
         bgcolor: "var(--pp-panel)",
-        borderRadius: "var(--pp-corner)",
+        borderRadius: "24px",
         overflow: "hidden",
       }}
     >
@@ -168,19 +230,36 @@ export function TtsVoiceLab() {
         playState={playState}
         progress={progress}
         ariaLabel={t.tts.waveformAria}
+        analyser={analyser}
       />
 
       <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2.25 }}>
         <Box>
-          <Typography
-            sx={{ fontSize: "0.8rem", fontWeight: 500, color: "text.secondary", mb: 1.25 }}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", justifyContent: "space-between", mb: 1.25 }}
           >
-            {t.tts.baseVoiceLabel}
-          </Typography>
+            <Typography sx={{ fontSize: "0.8rem", fontWeight: 500, color: "text.secondary" }}>
+              {t.tts.baseVoiceLabel}
+            </Typography>
+            {isPlayingSelected && (
+              <span className="tts-live-meta">
+                <span className="tts-mini-eq" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span role="status">{t.tts.speakingStatus}</span>
+                <span aria-hidden="true">· {timeReadout}</span>
+              </span>
+            )}
+          </Stack>
 
           <Box className="voice-grid">
             {VOICE_OPTIONS.map((opt) => {
               const active = voice === opt.key;
+              const isCardPlaying = playState === "playing" && playingKey === opt.key;
               return (
                 <Button
                   key={opt.key}
@@ -203,8 +282,26 @@ export function TtsVoiceLab() {
                     },
                   }}
                 >
-                  <Box component="span" sx={{ fontSize: "0.88rem", fontWeight: 600 }}>
-                    {locale === "ru" ? opt.titleRu : opt.titleEn}
+                  <Box
+                    component="span"
+                    sx={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1,
+                      fontSize: "0.88rem",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>{locale === "ru" ? opt.titleRu : opt.titleEn}</span>
+                    {isCardPlaying && (
+                      <span className="tts-mini-eq" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    )}
                   </Box>
                   <Box
                     component="span"

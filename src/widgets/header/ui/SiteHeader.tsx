@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -23,7 +23,45 @@ export function SiteHeader() {
   const { t } = useLocale();
   const { overview } = useOverview();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const progressBarRef = useRef<HTMLSpanElement | null>(null);
   const version = overview.bot.version;
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+
+    const schedule = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    resizeObserver?.observe(document.documentElement);
+
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      resizeObserver?.disconnect();
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   const navItems = [
     { href: "#features", label: t.nav.features },
@@ -46,8 +84,8 @@ export function SiteHeader() {
       >
         <Toolbar
           disableGutters
-          className="wrap topbar-inner"
-          sx={{ minHeight: { xs: "56px !important", sm: "60px !important" } }}
+          className="wrap-wide topbar-inner"
+          sx={{ minHeight: { xs: "56px !important", sm: "64px !important" } }}
         >
           <a href="#top" className="brand" aria-label="PatchPulse">
             <span className="brand-logo">
@@ -108,6 +146,9 @@ export function SiteHeader() {
             </IconButton>
           </Stack>
         </Toolbar>
+        <span className="scroll-progress-track" aria-hidden="true">
+          <span ref={progressBarRef} className="scroll-progress-bar" />
+        </span>
       </AppBar>
 
       <Drawer
