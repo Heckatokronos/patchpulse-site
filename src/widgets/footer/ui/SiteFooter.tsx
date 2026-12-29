@@ -12,7 +12,7 @@ export function SiteFooter() {
 
   return (
     <footer>
-      <div className="wrap">
+      <div className="wrap-wide">
         <div className="footer-top">
           <div>
             <strong>PatchPulse</strong> · {overview.bot.version}

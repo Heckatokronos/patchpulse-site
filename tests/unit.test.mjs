@@ -40,6 +40,12 @@ const materialYou = await import("../src/shared/lib/theme/material-you.ts");
 const { BOT_COMMANDS, filterCommands } = await import(
   "../src/features/commands-filter/model/commands.ts"
 );
+const { chapterToStageTarget, resolveActiveChapter } = await import(
+  "../src/widgets/story-showcase/model/story.ts"
+);
+const { computeSpectrumBars, formatAudioTime } = await import(
+  "../src/features/tts-playground/model/audioVisualizer.ts"
+);
 const { ruDictionary } = await import("../src/shared/lib/i18n/locales/ru.ts");
 const { enDictionary } = await import("../src/shared/lib/i18n/locales/en.ts");
 
@@ -240,8 +246,10 @@ test("RU and EN i18n dictionaries share identical nested keys and non-empty stri
       }
     }
   }
-  assert.doesNotMatch(ruDictionary.features.miniClashChip, /🔊/);
-  assert.doesNotMatch(enDictionary.features.miniClashChip, /🔊/);
+  assert.ok(ruDictionary.story.chapters.patches.kicker.startsWith("01 /"));
+  assert.ok(ruDictionary.commands.kicker.startsWith("05 /"));
+  assert.ok(ruDictionary.changelog.kicker.startsWith("06 /"));
+  assert.ok(ruDictionary.install.kicker.startsWith("07 /"));
 });
 
 test("RU and EN marketing copy avoid em-dashes and keep RU informal tone consistent", () => {
@@ -252,14 +260,14 @@ test("RU and EN marketing copy avoid em-dashes and keep RU informal tone consist
     "theme",
     "opening",
     "preview",
-    "features",
+    "story",
     "tts",
     "commands",
     "changelog",
     "install",
   ];
   const formalRuRe =
-    /(?<![A-Za-zА-Яа-яЁё])(нажмите|подключите|попробуйте|используйте|напишите|послушайте|вашем|ваши|вашу|вас|вы\s+пишете)(?![A-Za-zА-Яа-яЁё])/i;
+    /(?<![A-Za-zА-Яа-яЁё])(вы|вам|вами|вас|ваш|ваша|ваше|ваши|вашем|вашему|вашего|вашей|ваших|вашим|вашими|нажмите|подключите|попробуйте|используйте|напишите|послушайте|выберите|зайдите|откройте|привяжите|проверьте|добавьте|вызовите|посмотрите|скопируйте)(?![A-Za-zА-Яа-яЁё])/i;
 
   for (const [locale, dict] of [
     ["ru", ruDictionary],
@@ -398,4 +406,81 @@ test("Dark-card copy/chip contrast, screen-reader faces, and Hero LCP stay prote
     previewTsx.includes('hasSwitched ? "pp-tab-stage" : undefined'),
     "DiscordPreview must avoid animating initial mount from opacity 0",
   );
+
+  const globalsCss = readFileSync(join(REPO_ROOT, "src", "app", "globals.css"), "utf8");
+  assert.ok(globalsCss.includes("overflow-x: clip;"), "body must use overflow-x: clip for sticky");
+  assert.ok(!globalsCss.includes("transition: all"), "globals.css must never use transition: all");
+});
+
+test("resolveActiveChapter and chapterToStageTarget map scroll positions predictably", () => {
+  assert.equal(resolveActiveChapter([], 900, 300, "clash"), "clash");
+  assert.equal(
+    resolveActiveChapter(
+      [
+        { id: "hero", top: 0, bottom: 800 },
+        { id: "patches", top: 800, bottom: 1400 },
+      ],
+      900,
+      40,
+    ),
+    "hero",
+  );
+  assert.equal(
+    resolveActiveChapter(
+      [
+        { id: "hero", top: -700, bottom: 100 },
+        { id: "patches", top: 100, bottom: 700 },
+        { id: "clash", top: 700, bottom: 1300 },
+      ],
+      900,
+      700,
+    ),
+    "patches",
+  );
+  assert.equal(
+    resolveActiveChapter(
+      [
+        { id: "patches", top: -900, bottom: -300 },
+        { id: "tts", top: -300, bottom: 520 },
+        { id: "profile", top: 520, bottom: 1120 },
+      ],
+      900,
+      1900,
+    ),
+    "tts",
+  );
+  assert.equal(
+    resolveActiveChapter(
+      [
+        { id: "patches", top: -1800, bottom: -1200 },
+        { id: "profile", top: -600, bottom: -100 },
+      ],
+      900,
+      2800,
+    ),
+    "profile",
+  );
+  assert.deepEqual(chapterToStageTarget("hero"), { mode: "discord", tab: "news" });
+  assert.deepEqual(chapterToStageTarget("clash"), { mode: "discord", tab: "lfg" });
+  assert.deepEqual(chapterToStageTarget("tts"), { mode: "tts" });
+  assert.deepEqual(chapterToStageTarget("profile"), { mode: "discord", tab: "profile" });
+});
+
+test("computeSpectrumBars and formatAudioTime produce symmetrical clamped visualizer frames", () => {
+  const silent = computeSpectrumBars(new Uint8Array(32), 32);
+  assert.equal(silent.bars.length, 32);
+  assert.equal(silent.energy, 0);
+  assert.ok(silent.bars.every((h) => h >= 0.14 && h <= 1));
+
+  const loudBins = new Uint8Array(32).fill(240);
+  const loud = computeSpectrumBars(loudBins, 32);
+  assert.equal(loud.bars.length, 32);
+  assert.ok(loud.energy > 0.85 && loud.energy <= 1);
+  assert.ok(Math.abs(loud.bars[0] - loud.bars[31]) < 0.001, "Spectrum bars should be symmetrical");
+  assert.ok(loud.bars[15] > loud.bars[0], "Center vocal bars should peak higher than outer edges");
+
+  assert.equal(formatAudioTime(-5), "0:00");
+  assert.equal(formatAudioTime(Number.NaN), "0:00");
+  assert.equal(formatAudioTime(5.9), "0:05");
+  assert.equal(formatAudioTime(65.2), "1:05");
 });

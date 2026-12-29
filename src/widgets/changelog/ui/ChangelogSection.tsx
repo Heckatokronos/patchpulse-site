@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import Paper from "@mui/material/Paper";
 import { useOverview, type PublicChangelogEntry } from "@/entities/bot";
-import { PlusIcon } from "@/shared";
+import { PlusIcon, ScrollReveal, WordReveal } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 export function ChangelogSection() {
@@ -41,12 +41,12 @@ export function ChangelogSection() {
     : t.changelog.versionCaption;
 
   return (
-    <section id="blog" className="band">
+    <section id="blog" className="band band-sticky-host">
       <div className="wrap">
         <div className="changelog-layout">
           <div className="changelog-intro">
             <div className="section-kicker">{t.changelog.kicker}</div>
-            <h2>{t.changelog.heading}</h2>
+            <WordReveal as="h2" text={t.changelog.heading} />
             <p>{t.changelog.sub}</p>
 
             <div className="changelog-version-block">
@@ -55,7 +55,7 @@ export function ChangelogSection() {
             </div>
           </div>
 
-          <div className="changelog-feed">
+          <ScrollReveal className="changelog-feed">
             {latest && (
               <Paper
                 component="article"
@@ -100,7 +100,7 @@ export function ChangelogSection() {
                 </details>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

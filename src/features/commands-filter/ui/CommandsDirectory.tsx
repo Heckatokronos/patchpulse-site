@@ -6,7 +6,7 @@ import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
-import { CheckIcon, CloseIcon, CopyIcon, SearchIcon } from "@/shared";
+import { CheckIcon, CloseIcon, CopyIcon, SearchIcon, WordReveal } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 import {
   BOT_COMMANDS,
@@ -81,7 +81,7 @@ export function CommandsDirectory() {
       <div className="band-head">
         <div>
           <div className="section-kicker">{t.commands.kicker}</div>
-          <h2>{t.commands.heading}</h2>
+          <WordReveal as="h2" text={t.commands.heading} />
         </div>
         <p>{t.commands.sub}</p>
       </div>
@@ -136,6 +136,11 @@ export function CommandsDirectory() {
             className="cmd-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query) {
+                setQuery("");
+              }
+            }}
             placeholder={t.commands.searchPlaceholder}
             aria-label={t.commands.searchAria}
             autoComplete="off"
@@ -178,60 +183,62 @@ export function CommandsDirectory() {
               {t.commands.searchEmpty}
             </p>
           ) : (
-            visible.map((c) => {
-              const isCopied = copiedName === c.name;
-              return (
-                <Box className="cmd-row" key={c.name}>
-                  <span className="cmd-name-wrap">
-                    <span className="cmd-name">{c.name}</span>
-                    <IconButton
-                      size="small"
-                      className="pp-pressable"
-                      onClick={() => handleCopyCommand(c.name)}
-                      aria-label={`${t.commands.copyCmd} ${c.name}`}
-                      title={isCopied ? t.commands.copiedCmd : `${t.commands.copyCmd} ${c.name}`}
-                      sx={{
-                        width: 26,
-                        height: 26,
-                        color: isCopied ? "var(--pp-ok)" : "text.disabled",
-                        borderRadius: "7px",
-                        "&:hover": {
-                          color: isCopied ? "var(--pp-ok)" : "text.primary",
-                          bgcolor: "var(--pp-panel-hi)",
-                        },
-                      }}
-                    >
-                      <span
-                        className="pp-copy-stack"
-                        data-copied={isCopied ? "true" : "false"}
-                        aria-hidden="true"
+            <div className={visible.length === 1 ? "cmd-grid is-single" : "cmd-grid"}>
+              {visible.map((c) => {
+                const isCopied = copiedName === c.name;
+                return (
+                  <Box className="cmd-row" key={c.name}>
+                    <span className="cmd-name-wrap">
+                      <span className="cmd-name">{c.name}</span>
+                      <IconButton
+                        size="small"
+                        className="pp-pressable"
+                        onClick={() => handleCopyCommand(c.name)}
+                        aria-label={`${t.commands.copyCmd} ${c.name}`}
+                        title={isCopied ? t.commands.copiedCmd : `${t.commands.copyCmd} ${c.name}`}
+                        sx={{
+                          width: 26,
+                          height: 26,
+                          color: isCopied ? "var(--pp-ok)" : "text.disabled",
+                          borderRadius: "7px",
+                          "&:hover": {
+                            color: isCopied ? "var(--pp-ok)" : "text.primary",
+                            bgcolor: "var(--pp-panel-hi)",
+                          },
+                        }}
                       >
-                        <span data-face="idle">
-                          <CopyIcon size={13} />
+                        <span
+                          className="pp-copy-stack"
+                          data-copied={isCopied ? "true" : "false"}
+                          aria-hidden="true"
+                        >
+                          <span data-face="idle">
+                            <CopyIcon size={13} />
+                          </span>
+                          <span data-face="copied">
+                            <CheckIcon size={13} />
+                          </span>
                         </span>
-                        <span data-face="copied">
-                          <CheckIcon size={13} />
-                        </span>
-                      </span>
-                    </IconButton>
-                  </span>
-                  <Chip
-                    size="small"
-                    label={t.commands.roles[c.roleKey]}
-                    variant="outlined"
-                    sx={{
-                      height: 22,
-                      width: "fit-content",
-                      fontSize: "0.72rem",
-                      borderColor:
-                        c.roleKey === "admin" ? "rgba(240, 82, 82, 0.42)" : "var(--pp-line-hi)",
-                      color: c.roleKey === "admin" ? "var(--pp-err)" : "text.disabled",
-                    }}
-                  />
-                  <span className="cmd-desc">{t.commands.descriptions[c.name] ?? ""}</span>
-                </Box>
-              );
-            })
+                      </IconButton>
+                    </span>
+                    <Chip
+                      size="small"
+                      label={t.commands.roles[c.roleKey]}
+                      variant="outlined"
+                      sx={{
+                        height: 22,
+                        width: "fit-content",
+                        fontSize: "0.72rem",
+                        borderColor:
+                          c.roleKey === "admin" ? "rgba(240, 82, 82, 0.42)" : "var(--pp-line-hi)",
+                        color: c.roleKey === "admin" ? "var(--pp-err)" : "text.disabled",
+                      }}
+                    />
+                    <span className="cmd-desc">{t.commands.descriptions[c.name] ?? ""}</span>
+                  </Box>
+                );
+              })}
+            </div>
           )}
         </div>
       </Box>

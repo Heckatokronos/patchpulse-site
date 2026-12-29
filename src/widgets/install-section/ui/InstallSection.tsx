@@ -6,7 +6,7 @@ import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import { CopyInviteButton } from "@/features/invite-copy";
-import { DISCORD_INVITE_URL } from "@/shared";
+import { DISCORD_INVITE_URL, ScrollReveal, WordReveal } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 export function InstallSection() {
@@ -15,16 +15,17 @@ export function InstallSection() {
   return (
     <section id="install" className="band">
       <div className="wrap">
-        <Paper
-          className="install-panel"
-          sx={{
-            bgcolor: "var(--pp-panel)",
-            borderRadius: "var(--pp-corner)",
-          }}
-        >
-          <div>
-            <div className="section-kicker">{t.install.kicker}</div>
-            <h2 className="install-heading">{t.install.heading}</h2>
+        <ScrollReveal>
+          <Paper
+            className="install-panel"
+            sx={{
+              bgcolor: "var(--pp-panel)",
+              borderRadius: "var(--pp-corner)",
+            }}
+          >
+            <div>
+              <div className="section-kicker">{t.install.kicker}</div>
+              <WordReveal as="h2" text={t.install.heading} className="install-heading" />
             <p className="install-sub">{t.install.sub}</p>
             <ol className="install-steps">
               <li>
@@ -111,6 +112,7 @@ export function InstallSection() {
             </Stack>
           </Paper>
         </Paper>
+        </ScrollReveal>
       </div>
     </section>
   );
