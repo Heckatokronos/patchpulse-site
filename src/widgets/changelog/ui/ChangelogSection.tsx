@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import Paper from "@mui/material/Paper";
 import { useOverview, type PublicChangelogEntry } from "@/entities/bot";
+import { PlusIcon } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 export function ChangelogSection() {
@@ -35,49 +36,71 @@ export function ChangelogSection() {
   const latest = entries[0];
   const archive = entries.slice(1);
 
+  const versionMeta = latest?.date
+    ? `${latest.date} · ${t.changelog.versionCaption}`
+    : t.changelog.versionCaption;
+
   return (
     <section id="blog" className="band">
       <div className="wrap">
-        <div className="band-head">
-          <div>
+        <div className="changelog-layout">
+          <div className="changelog-intro">
+            <div className="section-kicker">{t.changelog.kicker}</div>
             <h2>{t.changelog.heading}</h2>
             <p>{t.changelog.sub}</p>
-          </div>
-        </div>
 
-        {latest && (
-          <Paper
-            component="article"
-            className="latest-note"
-            sx={{
-              bgcolor: "var(--pp-panel)",
-              borderRadius: "var(--pp-corner)",
-            }}
-          >
-            <div className="latest-meta">
-              <span className="latest-date">{latest.date}</span>
-              <span className="latest-tag">{latest.tag}</span>
+            <div className="changelog-version-block">
+              <div className="changelog-version">{overview.bot.version}</div>
+              <div className="changelog-version-meta">{versionMeta}</div>
             </div>
-            <h3>{latest.title}</h3>
-            {latest.paragraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
-          </Paper>
-        )}
+          </div>
 
-        <div className="archive-list">
-          {archive.map((entry) => (
-            <article className="archive-item" key={`${entry.version}-${entry.title}`}>
-              <div className="archive-meta">
-                <span className="archive-date">{entry.date}</span>
-                <span className="archive-cat">{entry.tag}</span>
-              </div>
-              <div className="archive-body">
-                <h3>{entry.title}</h3>
-                <p>{entry.paragraphs.join(" ")}</p>
-              </div>
-            </article>
-          ))}
+          <div className="changelog-feed">
+            {latest && (
+              <Paper
+                component="article"
+                className="latest-note"
+                sx={{
+                  bgcolor: "var(--pp-panel)",
+                  borderRadius: "var(--pp-corner)",
+                }}
+              >
+                <div className="latest-meta">
+                  <span className="latest-date">{latest.date}</span>
+                  <span className="latest-tag">{latest.tag}</span>
+                </div>
+                <h3>{latest.title}</h3>
+                {latest.paragraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </Paper>
+            )}
+
+            <div className="archive-list">
+              {archive.map((entry) => (
+                <details
+                  className="archive-accordion"
+                  key={`${entry.version}-${entry.date}-${entry.title}`}
+                >
+                  <summary className="archive-summary">
+                    <span className="archive-date">{entry.date}</span>
+                    <span className="archive-title-wrap">
+                      <span className="archive-title">{entry.title}</span>
+                      <span className="archive-cat">{entry.tag}</span>
+                    </span>
+                    <span className="archive-plus" aria-hidden="true">
+                      <PlusIcon size={15} />
+                    </span>
+                  </summary>
+                  <div className="archive-panel">
+                    {entry.paragraphs.map((paragraph, idx) => (
+                      <p key={idx}>{paragraph}</p>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

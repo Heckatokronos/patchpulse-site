@@ -23,6 +23,7 @@ export function InstallSection() {
           }}
         >
           <div>
+            <div className="section-kicker">{t.install.kicker}</div>
             <h2 className="install-heading">{t.install.heading}</h2>
             <p className="install-sub">{t.install.sub}</p>
             <ol className="install-steps">
