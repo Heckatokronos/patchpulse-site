@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -132,6 +132,25 @@ export function DiscordPreview({
   const game = activeGame ?? internalGame;
   const setGame = onGameChange ?? setInternalGame;
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
+  const prevTabRef = useRef<PreviewTab>(tab);
+  const prevGameRef = useRef<GameKey>(game);
+
+  useEffect(() => {
+    const prevTab = prevTabRef.current;
+    const prevGame = prevGameRef.current;
+    if (prevTab !== tab) {
+      setTabDir(TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(prevTab) ? 1 : -1);
+      setHasSwitched(true);
+      prevTabRef.current = tab;
+    }
+    if (prevGame !== game) {
+      if (prevTab === "news" && tab === "news") {
+        setTabDir(GAME_KEYS.indexOf(game) >= GAME_KEYS.indexOf(prevGame) ? 1 : -1);
+      }
+      setHasSwitched(true);
+      prevGameRef.current = game;
+    }
+  }, [tab, game]);
 
   function handleTabSelect(next: PreviewTab) {
     if (next === tab) return;

@@ -58,10 +58,16 @@ export function formatAudioTime(secs: number): string {
 }
 
 /**
- * Подключает лёгкий Web Audio AnalyserNode к same-origin HTMLAudioElement.
- * При недоступности AudioContext безопасно возвращает null (плеер продолжает работать нативно).
+ * Подключает Web Audio AnalyserNode к same-origin HTMLAudioElement ТОЛЬКО после
+ * подтверждения, что AudioContext перешёл в состояние "running".
+ * Это исключает беззвучное воспроизведение в Safari/ограниченных браузерах:
+ * если AudioContext остался suspended, createMediaElementSource не вызывается
+ * и звук идёт нативно через HTMLAudioElement с CSS-волной.
  */
-export function attachAudioAnalyser(audio: HTMLAudioElement): AudioAnalyserHandle | null {
+export async function attachAudioAnalyser(
+  audio: HTMLAudioElement,
+  isCurrent: () => boolean,
+): Promise<AudioAnalyserHandle | null> {
   if (typeof window === "undefined") {
     return null;
   }
@@ -72,21 +78,36 @@ export function attachAudioAnalyser(audio: HTMLAudioElement): AudioAnalyserHandl
     return null;
   }
 
+  let ctx: AudioContext | null = null;
   try {
-    const ctx = new AudioCtx();
+    ctx = new AudioCtx();
     if (ctx.state === "suspended") {
-      void ctx.resume().catch(() => {});
+      await ctx.resume();
     }
-    const source = ctx.createMediaElementSource(audio);
-    const analyser = ctx.createAnalyser();
+    if (ctx.state !== "running" || !isCurrent()) {
+      void ctx.close().catch(() => {});
+      return null;
+    }
+
+    const activeCtx = ctx;
+    const onStateChange = () => {
+      if (activeCtx.state === "suspended" && isCurrent()) {
+        void activeCtx.resume().catch(() => {});
+      }
+    };
+    activeCtx.addEventListener("statechange", onStateChange);
+
+    const source = activeCtx.createMediaElementSource(audio);
+    const analyser = activeCtx.createAnalyser();
     analyser.fftSize = 64;
     analyser.smoothingTimeConstant = 0.78;
     source.connect(analyser);
-    analyser.connect(ctx.destination);
+    analyser.connect(activeCtx.destination);
 
     return {
       analyser,
       cleanup: () => {
+        activeCtx.removeEventListener("statechange", onStateChange);
         try {
           source.disconnect();
         } catch {
@@ -97,10 +118,13 @@ export function attachAudioAnalyser(audio: HTMLAudioElement): AudioAnalyserHandl
         } catch {
           // ignore disconnect errors during teardown
         }
-        void ctx.close().catch(() => {});
+        void activeCtx.close().catch(() => {});
       },
     };
   } catch {
+    if (ctx) {
+      void ctx.close().catch(() => {});
+    }
     return null;
   }
 }

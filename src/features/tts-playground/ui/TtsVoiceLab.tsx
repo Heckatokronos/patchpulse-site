@@ -108,10 +108,18 @@ export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
     audioRef.current = audio;
     audioAbortRef.current = controller;
 
-    // Создаём AudioContext синхронно внутри user-gesture клика для разблокировки в Safari/Chrome
-    const handle = attachAudioAnalyser(audio);
-    analyserHandleRef.current = handle;
-    setAnalyser(handle?.analyser ?? null);
+    // Инициируем AudioContext синхронно в клике, но перехватываем audio только после running
+    const isCurrentPlayback = () =>
+      audioRef.current === audio && playSeqRef.current === seq;
+    void attachAudioAnalyser(audio, isCurrentPlayback).then((handle) => {
+      if (!handle) return;
+      if (!isCurrentPlayback()) {
+        handle.cleanup();
+        return;
+      }
+      analyserHandleRef.current = handle;
+      setAnalyser(handle.analyser);
+    });
 
     audio.addEventListener(
       "loadedmetadata",
@@ -233,15 +241,14 @@ export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
               {t.tts.baseVoiceLabel}
             </Typography>
             {isPlayingSelected && (
-              <span className="tts-live-meta" role="status">
+              <span className="tts-live-meta">
                 <span className="tts-mini-eq" aria-hidden="true">
                   <span />
                   <span />
                   <span />
                 </span>
-                <span>
-                  {t.tts.speakingStatus} · {timeReadout}
-                </span>
+                <span role="status">{t.tts.speakingStatus}</span>
+                <span aria-hidden="true">· {timeReadout}</span>
               </span>
             )}
           </Stack>

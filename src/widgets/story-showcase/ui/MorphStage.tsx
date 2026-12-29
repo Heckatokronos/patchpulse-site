@@ -40,6 +40,7 @@ export function MorphStage({
     <div
       ref={stageRef}
       id="live-preview"
+      role="region"
       className="story-stage-col"
       aria-label={t.story.stageAria}
     >

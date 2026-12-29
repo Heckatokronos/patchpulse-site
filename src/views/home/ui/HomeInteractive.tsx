@@ -64,6 +64,7 @@ export function HomeInteractive() {
   });
 
   const prevChapterRef = useRef<StoryChapterId>("hero");
+  const stageModeRef = useRef<StageMode>("discord");
   const programmaticLockUntilRef = useRef<number>(0);
   const isTtsActiveRef = useRef<boolean>(false);
 
@@ -76,18 +77,21 @@ export function HomeInteractive() {
       setActiveChapter(nextChapter);
 
       const target = customTarget ?? chapterToStageTarget(nextChapter);
-      setStageMode((prevMode) => {
-        if (prevMode !== target.mode) {
-          setHasMorphed(true);
-        }
-        return target.mode;
-      });
+      if (stageModeRef.current !== target.mode) {
+        stageModeRef.current = target.mode;
+        setHasMorphed(true);
+        setStageMode(target.mode);
+      }
       if (target.mode === "discord" && target.tab) {
         setPreviewTab(target.tab);
       }
     },
     [],
   );
+
+  const lockProgrammaticScroll = useCallback((behavior: ScrollBehavior) => {
+    programmaticLockUntilRef.current = behavior === "smooth" ? Date.now() + 1250 : 0;
+  }, []);
 
   const handleTtsPlayStateChange = useCallback((active: boolean) => {
     isTtsActiveRef.current = active;
@@ -97,10 +101,10 @@ export function HomeInteractive() {
   const handleSelectRailChapter = useCallback(
     (chapter: StoryInteractiveChapterId) => {
       const behavior = getScrollBehavior();
-      programmaticLockUntilRef.current = behavior === "smooth" ? Date.now() + 650 : 0;
+      lockProgrammaticScroll(behavior);
       applyChapterTarget(chapter);
 
-      if (window.innerWidth > 960) {
+      if (window.innerWidth > 960 && window.innerHeight > 680) {
         const el =
           chapterRefs.current[chapter] ?? document.getElementById(CHAPTER_ELEMENT_ID[chapter]);
         if (el) {
@@ -108,20 +112,20 @@ export function HomeInteractive() {
         }
       }
     },
-    [applyChapterTarget],
+    [applyChapterTarget, lockProgrammaticScroll],
   );
 
   const handleSelectStageTarget = useCallback(
     (chapter: StoryInteractiveChapterId, target: StageTarget, scrollToStage = false) => {
       const behavior = getScrollBehavior();
-      programmaticLockUntilRef.current = behavior === "smooth" ? Date.now() + 650 : 0;
+      lockProgrammaticScroll(behavior);
       applyChapterTarget(chapter, target);
 
-      if (scrollToStage && stageRef.current) {
+      if ((scrollToStage || window.innerWidth <= 960) && stageRef.current) {
         stageRef.current.scrollIntoView({ behavior, block: "start" });
       }
     },
-    [applyChapterTarget],
+    [applyChapterTarget, lockProgrammaticScroll],
   );
 
   const handleSelectGame = useCallback(
@@ -133,12 +137,14 @@ export function HomeInteractive() {
   );
 
   const handleManualTabChange = useCallback((nextTab: PreviewTab) => {
+    stageModeRef.current = "discord";
     setStageMode("discord");
     setPreviewTab(nextTab);
   }, []);
 
   const handleManualGameChange = useCallback((nextGame: GameKey) => {
     setSelectedGame(nextGame);
+    stageModeRef.current = "discord";
     setStageMode("discord");
     setPreviewTab("news");
   }, []);
@@ -154,23 +160,46 @@ export function HomeInteractive() {
     const syncFromHash = () => {
       const mapped = CHAPTER_HASH_MAP[window.location.hash];
       if (!mapped) return;
-      const behavior = getScrollBehavior();
-      programmaticLockUntilRef.current = behavior === "smooth" ? Date.now() + 650 : 0;
+      isTtsActiveRef.current = false;
+      setIsTtsPlaying(false);
+      lockProgrammaticScroll(getScrollBehavior());
+      applyChapterTarget(mapped);
+    };
+
+    const handleStoryAnchorClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (!href) return;
+      const mapped = CHAPTER_HASH_MAP[href];
+      if (!mapped) return;
+      isTtsActiveRef.current = false;
+      setIsTtsPlaying(false);
+      lockProgrammaticScroll(getScrollBehavior());
       applyChapterTarget(mapped);
     };
 
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, [applyChapterTarget]);
+    document.addEventListener("click", handleStoryAnchorClick, true);
+    return () => {
+      window.removeEventListener("hashchange", syncFromHash);
+      document.removeEventListener("click", handleStoryAnchorClick, true);
+    };
+  }, [applyChapterTarget, lockProgrammaticScroll]);
 
   useEffect(() => {
     let rafId = 0;
 
+    const clearProgrammaticLock = () => {
+      programmaticLockUntilRef.current = 0;
+    };
+
     const evaluateScroll = () => {
       rafId = 0;
       // Скролл-синхронизация работает только на десктопе, где сцена закреплена рядом с главами
-      if (window.innerWidth <= 960 || window.innerHeight <= 620) return;
+      if (window.innerWidth <= 960 || window.innerHeight <= 680) return;
 
       const shell = shellRef.current;
       if (shell && isTtsActiveRef.current) {
@@ -219,10 +248,16 @@ export function HomeInteractive() {
 
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("scrollend", clearProgrammaticLock, { passive: true });
+    window.addEventListener("wheel", clearProgrammaticLock, { passive: true });
+    window.addEventListener("touchstart", clearProgrammaticLock, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      window.removeEventListener("scrollend", clearProgrammaticLock);
+      window.removeEventListener("wheel", clearProgrammaticLock);
+      window.removeEventListener("touchstart", clearProgrammaticLock);
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
       }
