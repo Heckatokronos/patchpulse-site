@@ -43,6 +43,28 @@ export function chapterToStageTarget(chapter: StoryChapterId): StageTarget {
   }
 }
 
+export function resolveRailChapter(
+  stageMode: StageMode,
+  previewTab: StoryPreviewTab,
+  activeChapter: StoryChapterId,
+): StoryInteractiveChapterId {
+  if (stageMode === "tts") {
+    return "tts";
+  }
+  switch (previewTab) {
+    case "news":
+      return "patches";
+    case "lfg":
+    case "clash":
+      return "clash";
+    case "profile":
+      return "profile";
+    case "status":
+    case "rotation":
+      return activeChapter === "hero" || activeChapter === "tts" ? "patches" : activeChapter;
+  }
+}
+
 /**
  * Определяет активную главу сторителлинга по координатам блоков относительно viewport.
  * Чистая функция для модульного тестирования и предсказуемого scroll-sync без дрожания.

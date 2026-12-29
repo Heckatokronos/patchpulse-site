@@ -233,7 +233,7 @@ export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
         analyser={analyser}
       />
 
-      <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2.25 }}>
+      <Box className="tts-lab-body">
         <Box>
           <Stack
             direction="row"
@@ -274,7 +274,7 @@ export function TtsVoiceLab({ onPlayStateChange }: TtsVoiceLabProps = {}) {
                     alignItems: "flex-start",
                     borderRadius: "16px",
                     px: 1.75,
-                    py: 1.35,
+                    py: 1.6,
                     bgcolor: active ? "var(--pp-primary-container)" : "var(--pp-surface-low)",
                     color: active ? "var(--pp-on-primary-container)" : "text.primary",
                     "&:hover": {

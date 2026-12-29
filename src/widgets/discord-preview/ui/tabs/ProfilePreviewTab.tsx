@@ -135,7 +135,12 @@ export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
 
       <Divider sx={dcDividerSx} />
 
-      <Stack spacing={0.75}>
+      <Stack
+        direction="row"
+        spacing={0.75}
+        useFlexGap
+        sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}
+      >
         <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
           <Button
             size="small"

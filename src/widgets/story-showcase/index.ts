@@ -3,6 +3,7 @@ export {
   STORY_RAIL_CHAPTERS,
   chapterToStageTarget,
   resolveActiveChapter,
+  resolveRailChapter,
   type ChapterRect,
   type StageMode,
   type StageTarget,

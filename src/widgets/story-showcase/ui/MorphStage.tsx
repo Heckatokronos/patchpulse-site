@@ -4,14 +4,17 @@ import React from "react";
 import { useLocale } from "@/shared/lib/i18n";
 import {
   STORY_RAIL_CHAPTERS,
+  resolveRailChapter,
   type StageMode,
   type StoryChapterId,
   type StoryInteractiveChapterId,
+  type StoryPreviewTab,
 } from "../model/story";
 
 interface MorphStageProps {
   activeChapter: StoryChapterId;
   stageMode: StageMode;
+  previewTab: StoryPreviewTab;
   morphDir: 1 | -1;
   hasMorphed: boolean;
   isTtsPlaying: boolean;
@@ -24,6 +27,7 @@ interface MorphStageProps {
 export function MorphStage({
   activeChapter,
   stageMode,
+  previewTab,
   morphDir,
   hasMorphed,
   isTtsPlaying,
@@ -33,8 +37,7 @@ export function MorphStage({
   ttsSlot,
 }: MorphStageProps) {
   const { t } = useLocale();
-  const activeRail: StoryInteractiveChapterId =
-    stageMode === "tts" ? "tts" : activeChapter === "hero" ? "patches" : activeChapter;
+  const activeRail = resolveRailChapter(stageMode, previewTab, activeChapter);
 
   return (
     <div

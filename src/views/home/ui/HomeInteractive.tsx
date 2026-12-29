@@ -252,6 +252,7 @@ export function HomeInteractive() {
         <MorphStage
           activeChapter={activeChapter}
           stageMode={stageMode}
+          previewTab={previewTab}
           morphDir={morphDir}
           hasMorphed={hasMorphed}
           isTtsPlaying={isTtsPlaying}

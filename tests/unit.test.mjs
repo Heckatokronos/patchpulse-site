@@ -40,7 +40,7 @@ const materialYou = await import("../src/shared/lib/theme/material-you.ts");
 const { BOT_COMMANDS, filterCommands } = await import(
   "../src/features/commands-filter/model/commands.ts"
 );
-const { chapterToStageTarget, resolveActiveChapter } = await import(
+const { chapterToStageTarget, resolveActiveChapter, resolveRailChapter } = await import(
   "../src/widgets/story-showcase/model/story.ts"
 );
 const { computeSpectrumBars, formatAudioTime } = await import(
@@ -504,6 +504,14 @@ test("resolveActiveChapter and chapterToStageTarget map scroll positions predict
   assert.deepEqual(chapterToStageTarget("clash"), { mode: "discord", tab: "lfg" });
   assert.deepEqual(chapterToStageTarget("tts"), { mode: "tts" });
   assert.deepEqual(chapterToStageTarget("profile"), { mode: "discord", tab: "profile" });
+
+  assert.equal(resolveRailChapter("tts", "news", "hero"), "tts");
+  assert.equal(resolveRailChapter("discord", "profile", "hero"), "profile");
+  assert.equal(resolveRailChapter("discord", "lfg", "patches"), "clash");
+  assert.equal(resolveRailChapter("discord", "clash", "patches"), "clash");
+  assert.equal(resolveRailChapter("discord", "news", "profile"), "patches");
+  assert.equal(resolveRailChapter("discord", "status", "hero"), "patches");
+  assert.equal(resolveRailChapter("discord", "rotation", "clash"), "clash");
 });
 
 test("computeSpectrumBars and formatAudioTime produce symmetrical clamped visualizer frames", () => {

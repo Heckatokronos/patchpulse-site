@@ -114,7 +114,7 @@ export function TtsWaveformGraphic({
       <svg
         className="tts-wave-svg"
         viewBox="0 0 600 112"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         aria-hidden="true"
       >
         <defs>

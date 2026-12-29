@@ -27,12 +27,13 @@
 .story-stage-col {
   grid-area: stage;
   position: sticky;
-  top: 82px;
-  max-height: calc(100svh - 98px);
+  top: 72px;
+  height: calc(100svh - 80px);
+  --pp-stage-h: clamp(480px, calc(100svh - 156px), 712px);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  padding-top: 8px;
+  justify-content: center;
+  padding: 0;
   min-width: 0;
   scroll-margin-top: 84px;
 }
@@ -180,6 +181,7 @@
   border: 1px solid var(--pp-line);
   width: fit-content;
   max-width: 100%;
+  flex: 0 0 auto;
   overflow-x: auto;
 }
 
@@ -220,7 +222,7 @@
   border-radius: 26px;
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
 }
 
@@ -274,7 +276,7 @@
 .morph-surface {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
 }
 

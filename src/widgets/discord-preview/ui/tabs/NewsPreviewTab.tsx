@@ -65,7 +65,7 @@ export function NewsPreviewTab({
           </div>
           <Divider sx={dcDividerSx} />
           <div className={`dc-scroll-preview${isPreviewClamped ? " is-clamped" : ""}`}>
-            <SafeMarkdown text={article.description} maxLines={6} />
+            <SafeMarkdown text={article.description} maxLines={10} />
           </div>
           {hasMoreDetails && <div className="dc-sub">{t.preview.truncatedHint}</div>}
           <Divider sx={dcDividerSx} />

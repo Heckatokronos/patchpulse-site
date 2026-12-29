@@ -13,7 +13,9 @@
   .story-stage-col {
     position: relative;
     top: auto;
+    height: auto;
     max-height: none;
+    justify-content: flex-start;
     padding-top: 0;
   }
 
@@ -24,8 +26,15 @@
   }
 
   .tts-lab-paper {
+    height: auto;
     max-height: none;
     overflow: visible;
+  }
+
+  .tts-wave {
+    flex: 0 0 112px;
+    height: 112px;
+    max-height: 112px;
   }
 }
 
@@ -56,7 +65,9 @@
   .story-stage-col {
     position: relative;
     top: auto;
+    height: auto;
     max-height: none;
+    justify-content: flex-start;
     padding-top: 0;
   }
 
@@ -74,8 +85,19 @@
   }
 
   .tts-lab-paper {
+    height: auto;
     max-height: none;
     overflow: visible;
+  }
+
+  .tts-wave {
+    flex: 0 0 112px;
+    height: 112px;
+    max-height: 112px;
+  }
+
+  .dc-scroll-preview {
+    max-height: 140px;
   }
 
   .band-head,
@@ -307,25 +329,13 @@ html[data-surface="liquid"] .cmd-search-input:focus {
   border-color: var(--pp-teal);
 }
 
-html[data-surface="liquid"] .setup-chip,
-html[data-surface="liquid"] .game-pill {
+html[data-surface="liquid"] .setup-chip {
   background-color: var(--pp-glass-panel);
   border-color: var(--pp-glass-border);
 }
 
 html[data-surface="liquid"] .setup-chip:hover {
   background-color: var(--pp-glass-panel-hi);
-  border-color: var(--pp-teal);
-}
-
-html[data-surface="liquid"] .game-pill:hover {
-  background-color: var(--pp-glass-panel-hi);
-  border-color: var(--pp-line-hi);
-  color: var(--pp-ink);
-}
-
-html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
-  background-color: var(--pp-primary-container);
   border-color: var(--pp-teal);
 }
 
@@ -349,9 +359,8 @@ html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
   html[data-surface="liquid"] .install-panel,
   html[data-surface="liquid"] .story-tts-steps li,
   html[data-surface="liquid"] .stage-rail,
-    html[data-surface="liquid"] .story-cup-badge,
+  html[data-surface="liquid"] .story-cup-badge,
   html[data-surface="liquid"] .setup-chip,
-  html[data-surface="liquid"] .game-pill,
   html[data-surface="liquid"] .cmd-tabs,
   html[data-surface="liquid"] .cmd-search-input,
   html[data-surface="liquid"] .MuiDialog-paper,

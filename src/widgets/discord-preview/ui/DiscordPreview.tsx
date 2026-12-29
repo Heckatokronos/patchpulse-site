@@ -177,33 +177,6 @@ export function DiscordPreview({
   return (
     <>
       <div ref={containerRef} id={omitAnchorId ? undefined : "live-preview"} className="preview-stage">
-        {tab === "news" && (
-          <div className="game-rail">
-            <span className="game-rail-label">{t.preview.gamesRailLabel}</span>
-            <div className="game-rail-list" role="group" aria-label={t.preview.gamesRailAria}>
-              {GAME_KEYS.map((g) => {
-                const active = game === g;
-                return (
-                  <button
-                    key={g}
-                    type="button"
-                    className="game-pill pp-pressable"
-                    aria-pressed={active}
-                    onClick={() => handleGameSelect(g)}
-                  >
-                    <span
-                      className="game-pill-dot"
-                      style={{ background: GAME_META[g].borderVar }}
-                      aria-hidden="true"
-                    />
-                    <span>{GAME_META[g].label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <Paper
           aria-label={t.preview.ariaLabel}
           className="chat-window"
@@ -250,6 +223,30 @@ export function DiscordPreview({
               <Tab id="preview-tab-clash" aria-controls="preview-tabpanel" value="clash" label="/clash" />
             </Tabs>
           </Box>
+
+          {tab === "news" && (
+            <div className="chat-game-bar" role="group" aria-label={t.preview.gamesRailAria}>
+              {GAME_KEYS.map((g) => {
+                const active = game === g;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    className="game-pill pp-pressable"
+                    aria-pressed={active}
+                    onClick={() => handleGameSelect(g)}
+                  >
+                    <span
+                      className="game-pill-dot"
+                      style={{ background: GAME_META[g].borderVar }}
+                      aria-hidden="true"
+                    />
+                    <span>{GAME_META[g].label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <Box
             className="chat-body"
