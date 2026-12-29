@@ -13,14 +13,27 @@ export function HomeInteractive() {
   const [previewTab, setPreviewTab] = useState<PreviewTab>("news");
   const previewRef = useRef<HTMLDivElement | null>(null);
 
-  const handleOpenFullLfg = useCallback(() => {
-    setPreviewTab("lfg");
+  const jumpToPreviewTab = useCallback((nextTab: PreviewTab) => {
+    setPreviewTab(nextTab);
+    const behavior: ScrollBehavior = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
+      ? "auto"
+      : "smooth";
     if (previewRef.current) {
-      previewRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      previewRef.current.scrollIntoView({ behavior, block: "start" });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior });
     }
   }, []);
+
+  const handleOpenFullLfg = useCallback(() => {
+    jumpToPreviewTab("lfg");
+  }, [jumpToPreviewTab]);
+
+  const handleOpenProfile = useCallback(() => {
+    jumpToPreviewTab("profile");
+  }, [jumpToPreviewTab]);
 
   return (
     <>
@@ -33,7 +46,7 @@ export function HomeInteractive() {
           />
         }
       />
-      <FeaturesShowcase onOpenFullLfg={handleOpenFullLfg} />
+      <FeaturesShowcase onOpenFullLfg={handleOpenFullLfg} onOpenProfile={handleOpenProfile} />
     </>
   );
 }

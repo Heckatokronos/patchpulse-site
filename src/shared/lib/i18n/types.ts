@@ -160,6 +160,7 @@ export interface Dictionary {
     composerPlaceholder: string;
   };
   features: {
+    kicker: string;
     heading: string;
     sub: string;
     spotlightTitle: string;
@@ -183,8 +184,10 @@ export interface Dictionary {
     voiceCopy: string;
     privacyTitle: string;
     privacyCopy: string;
+    openProfilePreview: string;
   };
   tts: {
+    kicker: string;
     heading: string;
     sub: string;
     steps: readonly { title: string; body: string }[];
@@ -196,9 +199,14 @@ export interface Dictionary {
     sampleUnavailable: string;
   };
   commands: {
+    kicker: string;
     heading: string;
     sub: string;
     filterAria: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    searchEmpty: string;
+    searchClearAria: string;
     filters: Record<"all" | "games" | "clash" | "tts" | "admin", string>;
     roles: Record<"admin" | "all" | "server", string>;
     copyCmd: string;
@@ -206,8 +214,10 @@ export interface Dictionary {
     descriptions: Record<string, string>;
   };
   changelog: {
+    kicker: string;
     heading: string;
     sub: string;
+    versionCaption: string;
     latestDate: string;
     latestTag: string;
     latestTitle: string;
@@ -216,6 +226,7 @@ export interface Dictionary {
     archive: readonly ChangelogArchiveEntry[];
   };
   install: {
+    kicker: string;
     heading: string;
     sub: string;
     step1: string;
@@ -235,6 +246,7 @@ export interface Dictionary {
     addDiscord: string;
     terms: string;
     privacy: string;
+    legalToggle: string;
     termsTitle: string;
     privacyTitle: string;
     termsParagraphs: readonly { strong: string; text: string }[];

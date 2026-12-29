@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import { useOverview } from "@/entities/bot";
 import { MiniClashPreview } from "@/features/clash-lfg";
@@ -8,7 +9,13 @@ import { DocumentIcon, ShieldCheckIcon, TrophyIcon, VolumeIcon } from "@/shared"
 import { useLocale } from "@/shared/lib/i18n";
 import { PatchAnatomyGraphic } from "./PatchAnatomyGraphic";
 
-export function FeaturesShowcase({ onOpenFullLfg }: { onOpenFullLfg?: () => void } = {}) {
+export function FeaturesShowcase({
+  onOpenFullLfg,
+  onOpenProfile,
+}: {
+  onOpenFullLfg?: () => void;
+  onOpenProfile?: () => void;
+} = {}) {
   const { t } = useLocale();
   const { overview } = useOverview();
   const nextCupTitle = overview.clash[0]?.cup_title ?? t.features.defaultMiniCup;
@@ -18,9 +25,10 @@ export function FeaturesShowcase({ onOpenFullLfg }: { onOpenFullLfg?: () => void
       <div className="wrap">
         <div className="band-head">
           <div>
+            <div className="section-kicker">{t.features.kicker}</div>
             <h2>{t.features.heading}</h2>
-            <p>{t.features.sub}</p>
           </div>
+          <p>{t.features.sub}</p>
         </div>
 
         <div className="showcase-stack">
@@ -95,6 +103,16 @@ export function FeaturesShowcase({ onOpenFullLfg }: { onOpenFullLfg?: () => void
                   <h3>{t.features.privacyTitle}</h3>
                 </div>
                 <p>{t.features.privacyCopy}</p>
+                {onOpenProfile && (
+                  <Button
+                    size="small"
+                    variant="text"
+                    className="profile-jump-btn pp-pressable"
+                    onClick={onOpenProfile}
+                  >
+                    {t.features.openProfilePreview}
+                  </Button>
+                )}
               </div>
             </Paper>
           </div>

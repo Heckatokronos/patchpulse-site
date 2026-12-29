@@ -37,6 +37,9 @@ registerHooks({
 const sanitize = await import("../src/shared/lib/sanitize.ts");
 const rateLimit = await import("../src/shared/lib/rate-limit.ts");
 const materialYou = await import("../src/shared/lib/theme/material-you.ts");
+const { BOT_COMMANDS, filterCommands } = await import(
+  "../src/features/commands-filter/model/commands.ts"
+);
 const { ruDictionary } = await import("../src/shared/lib/i18n/locales/ru.ts");
 const { enDictionary } = await import("../src/shared/lib/i18n/locales/en.ts");
 
@@ -154,6 +157,22 @@ test("buildMaterialYouTokens maintains WCAG AA >= 4.5 contrast across light seed
       `Primary contrast too low for ${seed}: ${contrastRatio(light.primary, light.onPrimary)}`,
     );
     assert.ok(
+      contrastRatio(light.primary, light.panel) >= 4.5,
+      `Primary vs panel contrast too low for ${seed}: ${contrastRatio(light.primary, light.panel)}`,
+    );
+    assert.ok(
+      contrastRatio(light.primary, light.panelHi) >= 4.5,
+      `Primary vs panelHi contrast too low for ${seed}: ${contrastRatio(light.primary, light.panelHi)}`,
+    );
+    assert.ok(
+      contrastRatio(light.primary, light.surfaceLow) >= 4.5,
+      `Primary vs surfaceLow contrast too low for ${seed}: ${contrastRatio(light.primary, light.surfaceLow)}`,
+    );
+    assert.ok(
+      contrastRatio(light.err, light.panel) >= 4.5,
+      `Error vs panel contrast too low for ${seed}: ${contrastRatio(light.err, light.panel)}`,
+    );
+    assert.ok(
       contrastRatio(light.inkSoft, light.panel) >= 4.5,
       `inkSoft contrast too low for ${seed}: ${contrastRatio(light.inkSoft, light.panel)}`,
     );
@@ -225,6 +244,87 @@ test("RU and EN i18n dictionaries share identical nested keys and non-empty stri
   assert.doesNotMatch(enDictionary.features.miniClashChip, /🔊/);
 });
 
+test("RU and EN marketing copy avoid em-dashes and keep RU informal tone consistent", () => {
+  const marketingSections = [
+    "meta",
+    "common",
+    "nav",
+    "theme",
+    "opening",
+    "preview",
+    "features",
+    "tts",
+    "commands",
+    "changelog",
+    "install",
+  ];
+  const formalRuRe =
+    /(?<![A-Za-zА-Яа-яЁё])(нажмите|подключите|попробуйте|используйте|напишите|послушайте|вашем|ваши|вашу|вас|вы\s+пишете)(?![A-Za-zА-Яа-яЁё])/i;
+
+  for (const [locale, dict] of [
+    ["ru", ruDictionary],
+    ["en", enDictionary],
+  ]) {
+    const subset = Object.fromEntries(marketingSections.map((key) => [key, dict[key]]));
+    subset.footerControls = {
+      addDiscord: dict.footer.addDiscord,
+      terms: dict.footer.terms,
+      privacy: dict.footer.privacy,
+      legalToggle: dict.footer.legalToggle,
+    };
+    for (const [key, val] of collectShapeEntries(subset)) {
+      if (typeof val !== "string") continue;
+      assert.ok(!val.includes("\u2014"), `${locale}.${key} must not contain em-dash (—)`);
+      if (locale === "ru") {
+        assert.doesNotMatch(
+          val,
+          formalRuRe,
+          `ru.${key} mixes formal «вы» into informal RU copy: ${val}`,
+        );
+      }
+    }
+  }
+});
+
+test("filterCommands filters by category, trimmed case-insensitive query, and localized descriptions", () => {
+  assert.equal(
+    filterCommands(BOT_COMMANDS, "all", "", enDictionary.commands.descriptions).length,
+    BOT_COMMANDS.length,
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "clash", "   ", enDictionary.commands.descriptions).map(
+      (c) => c.name,
+    ),
+    ["/clash", "/clash_lfg"],
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "all", "  PROFILE ", enDictionary.commands.descriptions).map(
+      (c) => c.name,
+    ),
+    ["/profile"],
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "all", "  dpm.lol ", ruDictionary.commands.descriptions).map(
+      (c) => c.name,
+    ),
+    ["/profile"],
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "all", "ПЯТЁРКИ", ruDictionary.commands.descriptions).map(
+      (c) => c.name,
+    ),
+    ["/clash_lfg"],
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "tts", "profile", enDictionary.commands.descriptions),
+    [],
+  );
+  assert.deepEqual(
+    filterCommands(BOT_COMMANDS, "all", "nonexistent-xyz", enDictionary.commands.descriptions),
+    [],
+  );
+});
+
 test("Brand SVG assets and PNG exports match safe-zone and dimension contracts", () => {
   const assetsDir = join(REPO_ROOT, "public", "assets");
   for (const [svgFile, expectedViewBox] of [
@@ -259,6 +359,7 @@ test("Brand SVG assets and PNG exports match safe-zone and dimension contracts",
   for (const [file, expW, expH] of [
     ["logo-discord.png", 512, 512],
     ["og-preview.png", 1200, 630],
+    ["banner-discord.png", 1200, 420],
   ]) {
     const buf = readFileSync(join(assetsDir, file));
     assert.equal(buf.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${file} must be a valid PNG`);
