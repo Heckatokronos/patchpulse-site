@@ -15,10 +15,15 @@ export function HomeInteractive() {
 
   const jumpToPreviewTab = useCallback((nextTab: PreviewTab) => {
     setPreviewTab(nextTab);
+    const behavior: ScrollBehavior = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
+      ? "auto"
+      : "smooth";
     if (previewRef.current) {
-      previewRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      previewRef.current.scrollIntoView({ behavior, block: "start" });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior });
     }
   }, []);
 

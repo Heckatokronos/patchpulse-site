@@ -60,20 +60,20 @@
     --pp-ink: #182524;
     --pp-ink-soft: #36504e;
     --pp-ink-faint: #46615f;
-    --pp-teal: #0d756d;
+    --pp-teal: #0c6e66;
     --pp-on-teal: #ffffff;
     --pp-primary-container: #b5ece6;
     --pp-on-primary-container: #003733;
-    --pp-teal-soft: rgba(13, 117, 109, 0.12);
+    --pp-teal-soft: rgba(12, 110, 102, 0.12);
     --pp-gold: #1f5c8f;
     --pp-secondary-container: #cce3f5;
     --pp-on-secondary-container: #0b2d4a;
     --pp-header-bg: rgba(248, 251, 251, 0.86);
-    --pp-cta-bg: #0d756d;
+    --pp-cta-bg: #0c6e66;
     --pp-cta-fg: #ffffff;
-    --pp-cta-hover: #095c55;
+    --pp-cta-hover: #08544e;
     --pp-ok: #16803d;
-    --pp-err: #dc2626;
+    --pp-err: #b91c1c;
     --pp-glass-header: rgba(255, 255, 255, 0.66);
     --pp-glass-panel: rgba(255, 255, 255, 0.62);
     --pp-glass-panel-hi: rgba(255, 255, 255, 0.78);
@@ -2096,6 +2096,15 @@ html[data-surface="liquid"] .band-handbook::before {
   opacity: 0.16;
 }
 
+html[data-surface="liquid"] .cmd-tabs {
+  background-color: var(--pp-glass-panel) !important;
+  border: 1px solid var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .cmd-row:hover {
+  background-color: var(--pp-glass-panel);
+}
+
 html[data-surface="liquid"] .cmd-search-input {
   background-color: var(--pp-glass-panel);
   border-color: var(--pp-glass-border);
@@ -2136,8 +2145,16 @@ html[data-surface="liquid"] .glyph-mark {
 
 /* Respect iOS/macOS Reduce Transparency accessibility setting */
 @media (prefers-reduced-transparency: reduce) {
+  section.band.band-handbook::before {
+    content: none;
+  }
+
   html[data-surface="liquid"] body::before {
     opacity: 0.35;
+  }
+
+  html[data-surface="liquid"] .cmd-row:hover {
+    background-color: var(--pp-panel) !important;
   }
 
   html[data-surface="liquid"] .MuiAppBar-root,
@@ -2149,6 +2166,7 @@ html[data-surface="liquid"] .glyph-mark {
   html[data-surface="liquid"] .install-panel,
   html[data-surface="liquid"] .setup-chip,
   html[data-surface="liquid"] .game-pill,
+  html[data-surface="liquid"] .cmd-tabs,
   html[data-surface="liquid"] .cmd-search-input,
   html[data-surface="liquid"] .MuiDialog-paper,
   html[data-surface="liquid"] .MuiPopover-paper {

@@ -35,6 +35,7 @@ export function CommandsDirectory() {
   const [hasSwitched, setHasSwitched] = useState(false);
   const [copiedName, setCopiedName] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const visible = useMemo(
     () => filterCommands(BOT_COMMANDS, cat, query, t.commands.descriptions),
@@ -87,12 +88,15 @@ export function CommandsDirectory() {
 
       <div className="cmd-controls">
         <Tabs
+          className="cmd-tabs"
           value={cat}
           onChange={(_, next) => handleCategoryChange(next as CommandCategory)}
           variant="scrollable"
           scrollButtons={false}
           aria-label={t.commands.filterAria}
           sx={{
+            maxWidth: "100%",
+            minWidth: 0,
             bgcolor: "var(--pp-panel)",
             p: "4px",
             borderRadius: "999px",
@@ -127,6 +131,7 @@ export function CommandsDirectory() {
             <SearchIcon size={15} />
           </span>
           <input
+            ref={searchInputRef}
             type="search"
             className="cmd-search-input"
             value={query}
@@ -140,7 +145,10 @@ export function CommandsDirectory() {
             <button
               type="button"
               className="cmd-search-clear"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                searchInputRef.current?.focus();
+              }}
               aria-label={t.commands.searchClearAria}
             >
               <CloseIcon size={14} />

@@ -161,8 +161,16 @@ test("buildMaterialYouTokens maintains WCAG AA >= 4.5 contrast across light seed
       `Primary vs panel contrast too low for ${seed}: ${contrastRatio(light.primary, light.panel)}`,
     );
     assert.ok(
+      contrastRatio(light.primary, light.panelHi) >= 4.5,
+      `Primary vs panelHi contrast too low for ${seed}: ${contrastRatio(light.primary, light.panelHi)}`,
+    );
+    assert.ok(
       contrastRatio(light.primary, light.surfaceLow) >= 4.5,
       `Primary vs surfaceLow contrast too low for ${seed}: ${contrastRatio(light.primary, light.surfaceLow)}`,
+    );
+    assert.ok(
+      contrastRatio(light.err, light.panel) >= 4.5,
+      `Error vs panel contrast too low for ${seed}: ${contrastRatio(light.err, light.panel)}`,
     );
     assert.ok(
       contrastRatio(light.inkSoft, light.panel) >= 4.5,
