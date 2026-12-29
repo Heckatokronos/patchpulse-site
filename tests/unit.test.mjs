@@ -407,22 +407,49 @@ test("Dark-card copy/chip contrast, screen-reader faces, and Hero LCP stay prote
     "DiscordPreview must avoid animating initial mount from opacity 0",
   );
 
-  const globalsCss = readFileSync(join(REPO_ROOT, "src", "app", "globals.css"), "utf8");
-  const bodyRule = globalsCss.match(/\bbody\s*\{[^}]*\}/)?.[0] ?? "";
+  const stylesDir = join(REPO_ROOT, "src", "app", "styles");
+  const cssParts = [
+    "base.css",
+    "story.css",
+    "preview.css",
+    "sections.css",
+    "responsive-and-modes.css",
+  ].map((file) => readFileSync(join(stylesDir, file), "utf8"));
+  const allCss = cssParts.join("\n");
+
+  const bodyRule = allCss.match(/\bbody\s*\{[^}]*\}/)?.[0] ?? "";
   assert.ok(bodyRule.includes("overflow-x: clip;"), "body must use overflow-x: clip for sticky");
   const stickyHostRule =
-    globalsCss.match(/section\.band\.band-sticky-host\s*\{[^}]*\}/)?.[0] ?? "";
+    allCss.match(/section\.band\.band-sticky-host\s*\{[^}]*\}/)?.[0] ?? "";
   assert.ok(
     stickyHostRule.includes("content-visibility: visible;"),
     "band-sticky-host must disable content-visibility: auto",
   );
-  const storyShellRule = globalsCss.match(/\.story-shell\s*\{[^}]*\}/)?.[0] ?? "";
+  const storyShellRule = allCss.match(/\.story-shell\s*\{[^}]*\}/)?.[0] ?? "";
   assert.doesNotMatch(
     storyShellRule,
     /overflow\s*:\s*(hidden|auto|scroll)/,
     ".story-shell must not trap position: sticky",
   );
-  assert.ok(!globalsCss.includes("transition: all"), "globals.css must never use transition: all");
+  assert.ok(!allCss.includes("transition: all"), "CSS layers must never use transition: all");
+
+  // Strict copy/selection protection: .install-steps, .dc-card, .MuiDialog-paper must not allow selection
+  const allowCopyBlock = allCss.match(/\[data-allow-copy="true"\][^{]*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(allowCopyBlock.includes(".cmd-table"), "Command table stays selectable");
+  assert.doesNotMatch(
+    allowCopyBlock,
+    /\.install-steps|\.dc-card|\.MuiDialog-paper/,
+    "Install steps, Discord preview cards, and dialogs must block selection",
+  );
+  const themeRegistryTsx = readFileSync(
+    join(REPO_ROOT, "src", "app", "providers", "ThemeRegistry.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    themeRegistryTsx,
+    /\.install-steps|\.dc-card|\.MuiDialog-paper/,
+    "CopySelectionGuard must not whitelist .install-steps, .dc-card, or .MuiDialog-paper",
+  );
 });
 
 test("resolveActiveChapter and chapterToStageTarget map scroll positions predictably", () => {

@@ -1,52 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import { CheckIcon, CopyIcon, DISCORD_INVITE_URL } from "@/shared";
+import { CheckIcon, CopyIcon, DISCORD_INVITE_URL, useClipboardCopy } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
-
-const srOnlySx = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
 
 export function CopyInviteButton() {
   const { t } = useLocale();
-  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopy() {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    try {
-      await navigator.clipboard.writeText(DISCORD_INVITE_URL);
-      setStatus("copied");
-      timerRef.current = setTimeout(() => {
-        setStatus("idle");
-        timerRef.current = null;
-      }, 1800);
-    } catch {
-      setStatus("error");
-    }
-  }
+  const { status, copy } = useClipboardCopy(1800);
 
   const label =
     status === "copied"
@@ -60,7 +22,7 @@ export function CopyInviteButton() {
       <Button
         variant="outlined"
         className="pp-pressable"
-        onClick={handleCopy}
+        onClick={() => void copy(DISCORD_INVITE_URL)}
         sx={{
           borderColor:
             status === "copied"
@@ -95,9 +57,9 @@ export function CopyInviteButton() {
           </span>
         </span>
       </Button>
-      <Box component="span" role="status" aria-live="polite" sx={srOnlySx}>
+      <span role="status" aria-live="polite" className="sr-only">
         {status !== "idle" ? label : ""}
-      </Box>
+      </span>
       {status === "error" && (
         <Box sx={{ width: "100%", mt: 0.75 }} data-allow-copy="true">
           <input

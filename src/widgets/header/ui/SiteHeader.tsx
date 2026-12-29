@@ -85,7 +85,7 @@ export function SiteHeader() {
         <Toolbar
           disableGutters
           className="wrap-wide topbar-inner"
-          sx={{ minHeight: { xs: "56px !important", sm: "64px !important" } }}
+          sx={{ minHeight: "auto !important" }}
         >
           <a href="#top" className="brand" aria-label="PatchPulse">
             <span className="brand-logo">

@@ -11,7 +11,11 @@ import {
 } from "@/shared/lib/theme";
 import { readServerThemePrefs } from "@/shared/lib/theme/server";
 import { ThemeRegistry } from "./providers/ThemeRegistry";
-import "./globals.css";
+import "./styles/base.css";
+import "./styles/story.css";
+import "./styles/preview.css";
+import "./styles/sections.css";
+import "./styles/responsive-and-modes.css";
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],

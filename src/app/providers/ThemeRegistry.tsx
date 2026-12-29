@@ -16,8 +16,7 @@ interface ThemeRegistryProps {
   children: React.ReactNode;
 }
 
-const ALLOW_COPY_SELECTOR =
-  'a[href], [data-allow-copy="true"], .cmd-table, .install-steps, .dc-card, .MuiDialog-paper';
+const ALLOW_COPY_SELECTOR = 'a[href], [data-allow-copy="true"], .cmd-table';
 
 function nodeToElement(target: EventTarget | Node | null): Element | null {
   if (target instanceof Element) return target;

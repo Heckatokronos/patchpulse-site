@@ -1,64 +1,24 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { CheckIcon, CopyIcon, TerminalIcon } from "@/shared";
+import React from "react";
+import { CheckIcon, CopyIcon, TerminalIcon, useClipboardCopy } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 
 const SETUP_COMMAND = "/setup";
 
-const srOnlyStyle: React.CSSProperties = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-};
-
 export function SetupCopyChip() {
   const { t } = useLocale();
-  const [copied, setCopied] = useState(false);
-  const [copyFailed, setCopyFailed] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  async function handleCopy() {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    try {
-      await navigator.clipboard.writeText(SETUP_COMMAND);
-      setCopyFailed(false);
-      setCopied(true);
-      timerRef.current = setTimeout(() => {
-        setCopied(false);
-        timerRef.current = null;
-      }, 1800);
-    } catch {
-      setCopied(false);
-      setCopyFailed(true);
-    }
-  }
+  const { status, copy } = useClipboardCopy(1800);
+  const copied = status === "copied";
+  const copyFailed = status === "error";
 
   return (
-    <div className="setup-chip-wrap" data-allow-copy="true">
+    <div className="setup-chip-wrap">
       <button
         type="button"
         className="setup-chip pp-pressable"
-        data-allow-copy="true"
         data-copied={copied ? "true" : "false"}
-        onClick={handleCopy}
+        onClick={() => void copy(SETUP_COMMAND)}
         aria-label={t.opening.setupChipCopyAria}
         title={copied ? t.opening.setupChipCopied : t.opening.setupChipCopyAria}
       >
@@ -81,7 +41,7 @@ export function SetupCopyChip() {
         </span>
       </button>
 
-      <span role="status" aria-live="polite" style={srOnlyStyle}>
+      <span role="status" aria-live="polite" className="sr-only">
         {copied ? t.opening.setupChipCopied : ""}
       </span>
 

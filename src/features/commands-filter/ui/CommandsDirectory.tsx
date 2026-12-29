@@ -1,12 +1,19 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
-import { CheckIcon, CloseIcon, CopyIcon, SearchIcon, WordReveal } from "@/shared";
+import {
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  SearchIcon,
+  WordReveal,
+  useClipboardCopy,
+} from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
 import {
   BOT_COMMANDS,
@@ -15,40 +22,19 @@ import {
   type CommandCategory,
 } from "../model/commands";
 
-const srOnlySx = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: "hidden",
-  clip: "rect(0, 0, 0, 0)",
-  whiteSpace: "nowrap",
-  border: 0,
-} as const;
-
 export function CommandsDirectory() {
   const { t } = useLocale();
   const [cat, setCat] = useState<CommandCategory>("all");
   const [query, setQuery] = useState("");
   const [tabDir, setTabDir] = useState<1 | -1>(1);
   const [hasSwitched, setHasSwitched] = useState(false);
-  const [copiedName, setCopiedName] = useState<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { copiedKey: copiedName, copy } = useClipboardCopy(1600);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const visible = useMemo(
     () => filterCommands(BOT_COMMANDS, cat, query, t.commands.descriptions),
     [cat, query, t.commands.descriptions],
   );
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
 
   function handleCategoryChange(next: CommandCategory) {
     if (next === cat) return;
@@ -57,23 +43,6 @@ export function CommandsDirectory() {
     );
     setHasSwitched(true);
     setCat(next);
-  }
-
-  async function handleCopyCommand(cmd: string) {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    try {
-      await navigator.clipboard.writeText(cmd);
-      setCopiedName(cmd);
-      timerRef.current = setTimeout(() => {
-        setCopiedName(null);
-        timerRef.current = null;
-      }, 1600);
-    } catch {
-      // Clipboard API unavailable (non-HTTPS or blocked) — text remains selectable via .cmd-table
-    }
   }
 
   return (
@@ -162,9 +131,9 @@ export function CommandsDirectory() {
         </div>
       </div>
 
-      <Box component="span" role="status" aria-live="polite" sx={srOnlySx}>
+      <span role="status" aria-live="polite" className="sr-only">
         {copiedName ? `${copiedName}: ${t.commands.copiedCmd}` : ""}
-      </Box>
+      </span>
 
       <Box
         className="cmd-table"
@@ -193,7 +162,7 @@ export function CommandsDirectory() {
                       <IconButton
                         size="small"
                         className="pp-pressable"
-                        onClick={() => handleCopyCommand(c.name)}
+                        onClick={() => void copy(c.name, c.name)}
                         aria-label={`${t.commands.copyCmd} ${c.name}`}
                         title={isCopied ? t.commands.copiedCmd : `${t.commands.copyCmd} ${c.name}`}
                         sx={{

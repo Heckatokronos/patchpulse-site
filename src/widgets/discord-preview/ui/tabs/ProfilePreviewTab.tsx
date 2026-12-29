@@ -5,17 +5,14 @@ import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import {
-  formatRelativeSeconds,
-  useClockUnix,
-  useOverview,
-  type PublicLolProfile,
-  type PublicRankedEntry,
-  type PublicRecentForm,
-} from "@/entities/bot";
+import { useOverview, type PublicLolProfile } from "@/entities/bot";
 import { safeHttpUrl, safeImageUrl } from "@/shared";
-import { useLocale, type Locale } from "@/shared/lib/i18n";
+import { useLocale } from "@/shared/lib/i18n";
 import { dcBtnSx, dcCardSx, dcDividerSx } from "../styles";
+import { ProfileChampionsView } from "./profile/ProfileChampionsView";
+import { ProfileMatchesView } from "./profile/ProfileMatchesView";
+import { ProfileOverviewView } from "./profile/ProfileOverviewView";
+import { formatGroupedInt } from "./profile/profileFormat";
 
 interface ProfilePreviewTabProps {
   profile: PublicLolProfile | null;
@@ -31,91 +28,9 @@ const dcActiveBtnSx = {
   "&:hover": { bgcolor: "#4752c4" },
 };
 
-function formatMasteryPoints(points: number, locale: Locale): string {
-  if (points >= 1_000_000) {
-    const m = (points / 1_000_000).toFixed(1);
-    return locale === "ru" ? `${m.replace(".", ",")} млн` : `${m}M`;
-  }
-  if (points >= 1_000) {
-    const k = Math.round(points / 1_000);
-    return locale === "ru" ? `${k} тыс.` : `${k}K`;
-  }
-  return String(points);
-}
-
-function formatGroupedInt(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US").format(value);
-}
-
-function RankedLine({
-  label,
-  entry,
-  locale,
-  unrankedText,
-}: {
-  label: string;
-  entry: PublicRankedEntry | null;
-  locale: Locale;
-  unrankedText: string;
-}) {
-  if (!entry) {
-    return (
-      <div className="dc-profile-rank-row">
-        <strong>{label}:</strong> <span className="dc-profile-muted">{unrankedText}</span>
-      </div>
-    );
-  }
-  const wUnit = locale === "ru" ? "П" : "W";
-  const lUnit = locale === "ru" ? "Пор." : "L";
-  return (
-    <div className="dc-profile-rank-row">
-      <strong>{label}:</strong> {entry.emoji} <strong>{entry.label}</strong> · {entry.lp} LP ·{" "}
-      {entry.wins}
-      {wUnit} / {entry.losses}
-      {lUnit} ({entry.winrate_pct}%){entry.hot_streak ? " 🔥" : ""}
-    </div>
-  );
-}
-
-function RecentFormBlock({
-  form,
-  locale,
-  prefix,
-  suffix,
-  csUnit,
-}: {
-  form: PublicRecentForm;
-  locale: Locale;
-  prefix: string;
-  suffix: string;
-  csUnit: string;
-}) {
-  const wUnit = locale === "ru" ? "П" : "W";
-  const lUnit = locale === "ru" ? "Пор." : "L";
-  return (
-    <div className="dc-text">
-      <div className="dc-profile-section-title">
-        {prefix} {form.games} {suffix}
-      </div>
-      <div className="dc-profile-rank-row">
-        <strong>{form.winrate_pct}% WR</strong> ({form.wins}
-        {wUnit} / {form.losses}
-        {lUnit}) · <strong>{form.kda_ratio.toFixed(2)} KDA</strong> ({form.avg_kills.toFixed(1)} /{" "}
-        {form.avg_deaths.toFixed(1)} / {form.avg_assists.toFixed(1)})
-      </div>
-      <div className="dc-sub dc-profile-stats">
-        <strong>{form.avg_dpm} DPM</strong> · <strong>{form.avg_cs_per_min.toFixed(1)} {csUnit}</strong>{" "}
-        · <strong>{form.avg_kp_pct}% KP</strong>
-        {form.main_role_label ? ` · ${form.main_role_label}` : ""}
-      </div>
-    </div>
-  );
-}
-
 export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
   const { locale, t } = useLocale();
   const { overview } = useOverview();
-  const clockUnix = useClockUnix();
   const [subView, setSubView] = useState<ProfileSubView>("overview");
 
   const isDemo = overview.source === "fallback";
@@ -156,7 +71,6 @@ export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
 
   const hasLiveStats = !isDemo && profile !== null && profile.summoner_level > 0;
   const iconSrc = safeImageUrl(displayProfile.profile_icon_url);
-  const splashSrc = safeImageUrl(displayProfile.splash_url);
   const dpmHref = safeHttpUrl(displayProfile.dpm_url);
   const logHref = safeHttpUrl(displayProfile.log_url);
 
@@ -210,226 +124,14 @@ export function ProfilePreviewTab({ profile }: ProfilePreviewTabProps) {
       </div>
 
       {subView === "overview" && (
-        <>
-          {splashSrc && (
-            <div className="dc-cover dc-profile-splash">
-              <img
-                src={splashSrc}
-                alt={displayProfile.top_champions[0]?.name ?? displayProfile.game_name}
-                width={480}
-                height={86}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith("/assets/patch-cover.svg")) {
-                    e.currentTarget.src = "/assets/patch-cover.svg";
-                  }
-                }}
-              />
-            </div>
-          )}
-
-          <Divider sx={dcDividerSx} />
-
-          {hasLiveStats ? (
-            <>
-              <div className="dc-text">
-                <div className="dc-profile-section-title">{t.preview.profileRankedTitle}</div>
-                <RankedLine
-                  label={t.preview.profileSoloLabel}
-                  entry={displayProfile.solo_rank}
-                  locale={locale}
-                  unrankedText={t.preview.profileUnranked}
-                />
-                <RankedLine
-                  label={t.preview.profileFlexLabel}
-                  entry={displayProfile.flex_rank}
-                  locale={locale}
-                  unrankedText={t.preview.profileUnranked}
-                />
-              </div>
-
-              {displayProfile.recent_form && (
-                <>
-                  <Divider sx={dcDividerSx} />
-                  <RecentFormBlock
-                    form={displayProfile.recent_form}
-                    locale={locale}
-                    prefix={t.preview.profileFormPrefix}
-                    suffix={t.preview.profileFormSuffix}
-                    csUnit={t.preview.profileCsUnit}
-                  />
-                </>
-              )}
-
-              {displayProfile.top_champions.length > 0 && (
-                <>
-                  <Divider sx={dcDividerSx} />
-                  <div className="dc-text">
-                    <div className="dc-profile-section-title">
-                      {t.preview.profileTopChampsTitle}
-                    </div>
-                    <div className="dc-profile-champ-summary">
-                      {displayProfile.top_champions.map((champ, idx) => (
-                        <div key={champ.name} className="dc-profile-champ-line">
-                          <span>
-                            {idx + 1}. <strong>{champ.name}</strong>
-                          </span>
-                          <span className="dc-sub">
-                            {t.preview.profileLvShort} {champ.level} ·{" "}
-                            {formatMasteryPoints(champ.points, locale)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-            </>
-          ) : (
-            <div className="dc-text">
-              {isDemo ? t.preview.profileDemoHint : t.preview.profilePendingHint}
-            </div>
-          )}
-        </>
+        <ProfileOverviewView
+          profile={displayProfile}
+          hasLiveStats={hasLiveStats}
+          isDemo={isDemo}
+        />
       )}
-
-      {subView === "champions" && (
-        <>
-          <Divider sx={dcDividerSx} />
-          {displayProfile.top_champions.length > 0 ? (
-            <Stack spacing={0.85}>
-              {displayProfile.top_champions.map((champ, idx) => {
-                const champIcon = safeImageUrl(champ.icon_url);
-                return (
-                  <div key={champ.name} className="dc-champ-row">
-                    <div className="dc-champ-info">
-                      <div className="dc-champ-name">
-                        {idx + 1}. {champ.name}
-                      </div>
-                      <div className="dc-sub">
-                        {t.preview.profileLevel}: <strong>{champ.level}</strong> ·{" "}
-                        {t.preview.profilePointsLabel}:{" "}
-                        <strong>{formatMasteryPoints(champ.points, locale)}</strong>
-                      </div>
-                      {champ.last_play_unix && (
-                        <div className="dc-sub">
-                          {t.preview.profileLastPlayed}{" "}
-                          <span className="dc-ts">
-                            {formatRelativeSeconds(champ.last_play_unix, locale, clockUnix)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="dc-champ-thumb">
-                      <img
-                        src={champIcon ?? "/assets/logo.svg"}
-                        alt={champ.name}
-                        width={40}
-                        height={40}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          if (!e.currentTarget.src.endsWith("/assets/logo.svg")) {
-                            e.currentTarget.src = "/assets/logo.svg";
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </Stack>
-          ) : (
-            <div className="dc-text">{t.preview.profileNoChamps}</div>
-          )}
-        </>
-      )}
-
-      {subView === "matches" && (
-        <>
-          <Divider sx={dcDividerSx} />
-          {displayProfile.recent_form && (
-            <>
-              <RecentFormBlock
-                form={displayProfile.recent_form}
-                locale={locale}
-                prefix={t.preview.profileFormPrefix}
-                suffix={t.preview.profileFormSuffix}
-                csUnit={t.preview.profileCsUnit}
-              />
-              <Divider sx={dcDividerSx} />
-            </>
-          )}
-          {displayProfile.recent_matches.length > 0 ? (
-            <Stack spacing={0.75}>
-              {displayProfile.recent_matches.map((m, idx) => {
-                const champIcon = safeImageUrl(m.champion_icon_url);
-                const outcomeClass = m.remake ? "is-remake" : m.win ? "is-win" : "is-loss";
-                const outcomeLabel = m.remake
-                  ? `⚪ ${t.preview.profileRemake}`
-                  : m.win
-                    ? `🟢 ${t.preview.profileWin}`
-                    : `🔴 ${t.preview.profileLoss}`;
-                const mins = Math.max(1, Math.floor(m.duration_secs / 60));
-                const kdaText =
-                  m.deaths === 0 ? t.preview.profilePerfect : `${m.kda_ratio.toFixed(1)} KDA`;
-
-                return (
-                  <div
-                    key={`${m.champion_name}-${m.end_unix}-${idx}`}
-                    className={`dc-champ-row dc-match-row ${outcomeClass}`}
-                  >
-                    <div className="dc-champ-info">
-                      <div className="dc-sub">
-                        <strong>{outcomeLabel}</strong> · {m.queue_label}
-                        {m.end_unix > 0 && (
-                          <>
-                            {" "}
-                            ·{" "}
-                            <span className="dc-ts">
-                              {formatRelativeSeconds(m.end_unix, locale, clockUnix)}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      <div className="dc-champ-name">
-                        {m.champion_name} · {m.kills}/{m.deaths}/{m.assists}{" "}
-                        <span className="dc-sub">({kdaText})</span>
-                      </div>
-                      <div className="dc-sub">
-                        {m.dpm} DPM · {m.cs_per_min.toFixed(1)} {t.preview.profileCsUnit} ·{" "}
-                        {m.kp_pct}% KP · {mins}
-                        {t.preview.profileMinUnit}
-                      </div>
-                    </div>
-                    <div className="dc-champ-thumb">
-                      <img
-                        src={champIcon ?? "/assets/logo.svg"}
-                        alt={m.champion_name}
-                        width={40}
-                        height={40}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          if (!e.currentTarget.src.endsWith("/assets/logo.svg")) {
-                            e.currentTarget.src = "/assets/logo.svg";
-                          }
-                        }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </Stack>
-          ) : (
-            <div className="dc-text">{t.preview.profileNoMatches}</div>
-          )}
-        </>
-      )}
+      {subView === "champions" && <ProfileChampionsView profile={displayProfile} />}
+      {subView === "matches" && <ProfileMatchesView profile={displayProfile} />}
 
       <Divider sx={dcDividerSx} />
 

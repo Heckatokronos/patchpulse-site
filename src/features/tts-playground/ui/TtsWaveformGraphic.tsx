@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef } from "react";
+import { prefersReducedMotion } from "@/shared";
 import { computeSpectrumBars } from "../model/audioVisualizer";
 
 interface TtsWaveformGraphicProps {
@@ -55,10 +56,7 @@ export function TtsWaveformGraphic({
       return;
     }
 
-    const reducedMotion = Boolean(
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-    );
-    if (reducedMotion || !analyser) {
+    if (prefersReducedMotion() || !analyser) {
       host.dataset.reactive = "css";
       host.style.setProperty("--tts-energy", "0.4");
       return;

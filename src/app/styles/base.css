@@ -1,0 +1,289 @@
+:root {
+  --pp-canvas: #0e1416;
+  --pp-surface-low: #141b1e;
+  --pp-panel: #192226;
+  --pp-panel-hi: #212c31;
+  --pp-surface-highest: #2b383e;
+  --pp-chat-bg: #1e2128;
+  --pp-chat-card: #262a33;
+  --pp-line: rgba(182, 206, 212, 0.12);
+  --pp-line-hi: rgba(182, 206, 212, 0.24);
+  --pp-ink: #e4edef;
+  --pp-ink-soft: #b0c2c7;
+  --pp-ink-faint: #94a9b0;
+  --pp-teal: #6ee0d4;
+  --pp-on-teal: #003733;
+  --pp-primary-container: #0c4f49;
+  --pp-on-primary-container: #a7f6ed;
+  --pp-teal-soft: rgba(110, 224, 212, 0.14);
+  --pp-gold: #efc06e;
+  --pp-secondary-container: #4a3818;
+  --pp-on-secondary-container: #ffdfa8;
+  --pp-header-bg: rgba(14, 20, 22, 0.84);
+  --pp-cta-bg: #6ee0d4;
+  --pp-cta-fg: #003733;
+  --pp-cta-hover: #8cebe1;
+  --pp-glass-header: rgba(16, 23, 27, 0.62);
+  --pp-glass-panel: rgba(25, 34, 38, 0.56);
+  --pp-glass-panel-hi: rgba(33, 44, 49, 0.74);
+  --pp-glass-border: rgba(255, 255, 255, 0.14);
+  --pp-glass-highlight: rgba(255, 255, 255, 0.18);
+  --pp-glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.36);
+  --pp-ambient-1: rgba(110, 224, 212, 0.18);
+  --pp-ambient-2: rgba(88, 101, 242, 0.15);
+  --pp-lol: #c89b3c;
+  --pp-deadlock: #e05a2b;
+  --pp-cs2: #de9b35;
+  --pp-dota2: #c23c2a;
+  --pp-overwatch2: #f99e1a;
+  --pp-valorant: #ff4655;
+  --pp-ok: #5ee18a;
+  --pp-err: #ff7b7b;
+  --pp-discord: #5865f2;
+  --pp-corner: 24px;
+  --pp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pp-dur-press: 120ms;
+  --pp-dur-hover: 150ms;
+  --pp-dur-panel: 240ms;
+  --pp-dur-draw: 260ms;
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    --pp-canvas: #f8fbfb;
+    --pp-surface-low: #f0f6f6;
+    --pp-panel: #e8f1f1;
+    --pp-panel-hi: #dceae9;
+    --pp-surface-highest: #d1e2e1;
+    --pp-line: rgba(54, 80, 78, 0.16);
+    --pp-line-hi: rgba(54, 80, 78, 0.3);
+    --pp-ink: #182524;
+    --pp-ink-soft: #36504e;
+    --pp-ink-faint: #46615f;
+    --pp-teal: #0c6e66;
+    --pp-on-teal: #ffffff;
+    --pp-primary-container: #b5ece6;
+    --pp-on-primary-container: #003733;
+    --pp-teal-soft: rgba(12, 110, 102, 0.12);
+    --pp-gold: #1f5c8f;
+    --pp-secondary-container: #cce3f5;
+    --pp-on-secondary-container: #0b2d4a;
+    --pp-header-bg: rgba(248, 251, 251, 0.86);
+    --pp-cta-bg: #0c6e66;
+    --pp-cta-fg: #ffffff;
+    --pp-cta-hover: #08544e;
+    --pp-ok: #16803d;
+    --pp-err: #b91c1c;
+    --pp-glass-header: rgba(255, 255, 255, 0.66);
+    --pp-glass-panel: rgba(255, 255, 255, 0.62);
+    --pp-glass-panel-hi: rgba(255, 255, 255, 0.78);
+    --pp-glass-border: rgba(255, 255, 255, 0.78);
+    --pp-glass-highlight: rgba(255, 255, 255, 0.94);
+    --pp-glass-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+    --pp-ambient-1: rgba(16, 127, 118, 0.15);
+    --pp-ambient-2: rgba(31, 92, 143, 0.12);
+  }
+
+  html[data-theme="system"] .chat-window,
+  html[data-theme="system"] .invite-card {
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  html[data-theme="system"] .dc-inline-link {
+    color: var(--pp-teal);
+  }
+
+  html[data-theme="system"] .chat-window .dc-inline-link {
+    color: #7cc4fa;
+  }
+
+  html[data-theme="system"] .MuiDialog-paper .dc-text {
+    color: var(--pp-ink-soft);
+  }
+
+  html[data-theme="system"] .MuiDialog-paper .dc-section-heading,
+  html[data-theme="system"] .MuiDialog-paper .dc-group {
+    color: var(--pp-ink);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--pp-font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--pp-canvas);
+  color: var(--pp-ink);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select {
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+
+[data-allow-copy="true"],
+.cmd-table {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--pp-teal);
+  outline-offset: 2px;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wrap {
+  width: min(1440px, calc(100% - clamp(28px, 6vw, 96px)));
+  margin: 0 auto;
+}
+
+.wrap-wide {
+  width: min(1560px, calc(100% - clamp(24px, 5vw, 88px)));
+  margin: 0 auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header & Scroll Reading Progress */
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+}
+
+.scroll-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scroll-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--pp-teal), var(--pp-gold));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: -0.015em;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--pp-panel);
+  display: grid;
+  place-items: center;
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ver-label {
+  font-family: var(--pp-font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--pp-ink-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 0.875rem;
+  color: var(--pp-ink-soft);
+}
+
+.nav a {
+  transition: color 0.15s ease;
+}
+
+.nav a:hover {
+  color: var(--pp-ink);
+}
+
+.mobile-nav-btn {
+  display: none !important;
+}

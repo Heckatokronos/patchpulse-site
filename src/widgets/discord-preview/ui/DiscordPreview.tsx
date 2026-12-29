@@ -104,8 +104,6 @@ function PreviewTimestamp({
 export interface DiscordPreviewProps {
   activeTab?: PreviewTab;
   onTabChange?: (next: PreviewTab) => void;
-  activeGame?: GameKey;
-  onGameChange?: (next: GameKey) => void;
   containerRef?: React.Ref<HTMLDivElement>;
   omitAnchorId?: boolean;
 }
@@ -113,8 +111,6 @@ export interface DiscordPreviewProps {
 export function DiscordPreview({
   activeTab,
   onTabChange,
-  activeGame,
-  onGameChange,
   containerRef,
   omitAnchorId = false,
 }: DiscordPreviewProps = {}) {
@@ -126,31 +122,20 @@ export function DiscordPreview({
   const tab = activeTab ?? internalTab;
   const setTab = onTabChange ?? setInternalTab;
 
-  const [internalGame, setInternalGame] = useState<GameKey>(
+  const [game, setGame] = useState<GameKey>(
     () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
   );
-  const game = activeGame ?? internalGame;
-  const setGame = onGameChange ?? setInternalGame;
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
   const prevTabRef = useRef<PreviewTab>(tab);
-  const prevGameRef = useRef<GameKey>(game);
 
   useEffect(() => {
     const prevTab = prevTabRef.current;
-    const prevGame = prevGameRef.current;
     if (prevTab !== tab) {
       setTabDir(TAB_ORDER.indexOf(tab) >= TAB_ORDER.indexOf(prevTab) ? 1 : -1);
       setHasSwitched(true);
       prevTabRef.current = tab;
     }
-    if (prevGame !== game) {
-      if (prevTab === "news" && tab === "news") {
-        setTabDir(GAME_KEYS.indexOf(game) >= GAME_KEYS.indexOf(prevGame) ? 1 : -1);
-      }
-      setHasSwitched(true);
-      prevGameRef.current = game;
-    }
-  }, [tab, game]);
+  }, [tab]);
 
   function handleTabSelect(next: PreviewTab) {
     if (next === tab) return;

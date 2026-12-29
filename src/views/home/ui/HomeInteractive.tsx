@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useOverview } from "@/entities/bot";
 import { TtsVoiceLab } from "@/features/tts-playground";
-import { GAME_KEYS, type GameKey } from "@/shared";
+import {
+  getScrollBehavior,
+  isMobileStoryViewport,
+  isStickyStoryViewport,
+} from "@/shared";
 import { DiscordPreview, type PreviewTab } from "@/widgets/discord-preview";
 import { OpeningSection } from "@/widgets/opening";
 import {
@@ -33,22 +36,14 @@ const CHAPTER_ELEMENT_ID: Record<StoryInteractiveChapterId, string> = {
   profile: "profile",
 };
 
-function getScrollBehavior(): ScrollBehavior {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-}
-
 /**
  * Координирует резиновый 4-главный сторителлинг и липкую сцену-метаморфозу
  * (DiscordPreview <-> TtsVoiceLab) на уровне слоя views без перекрёстных импортов виджетов.
  */
 export function HomeInteractive() {
-  const { overview } = useOverview();
   const [activeChapter, setActiveChapter] = useState<StoryChapterId>("hero");
   const [stageMode, setStageMode] = useState<StageMode>("discord");
   const [previewTab, setPreviewTab] = useState<PreviewTab>("news");
-  const [selectedGame, setSelectedGame] = useState<GameKey>(
-    () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
-  );
   const [morphDir, setMorphDir] = useState<1 | -1>(1);
   const [hasMorphed, setHasMorphed] = useState(false);
   const [isTtsPlaying, setIsTtsPlaying] = useState(false);
@@ -104,7 +99,7 @@ export function HomeInteractive() {
       lockProgrammaticScroll(behavior);
       applyChapterTarget(chapter);
 
-      if (window.innerWidth > 960 && window.innerHeight > 680) {
+      if (isStickyStoryViewport()) {
         const el =
           chapterRefs.current[chapter] ?? document.getElementById(CHAPTER_ELEMENT_ID[chapter]);
         if (el) {
@@ -121,7 +116,7 @@ export function HomeInteractive() {
       lockProgrammaticScroll(behavior);
       applyChapterTarget(chapter, target);
 
-      if ((scrollToStage || window.innerWidth <= 960) && stageRef.current) {
+      if ((scrollToStage || isMobileStoryViewport()) && stageRef.current) {
         stageRef.current.scrollIntoView({ behavior, block: "start" });
       }
     },
@@ -132,13 +127,6 @@ export function HomeInteractive() {
     stageModeRef.current = "discord";
     setStageMode("discord");
     setPreviewTab(nextTab);
-  }, []);
-
-  const handleManualGameChange = useCallback((nextGame: GameKey) => {
-    setSelectedGame(nextGame);
-    stageModeRef.current = "discord";
-    setStageMode("discord");
-    setPreviewTab("news");
   }, []);
 
   const registerChapterRef = useCallback(
@@ -190,8 +178,8 @@ export function HomeInteractive() {
 
     const evaluateScroll = () => {
       rafId = 0;
-      // Скролл-синхронизация работает только на десктопе, где сцена закреплена рядом с главами
-      if (window.innerWidth <= 960 || window.innerHeight <= 680) return;
+      // Скролл-синхронизация работает только когда сцена закреплена (совпадает 1:1 с CSS медиазапросами)
+      if (!isStickyStoryViewport()) return;
 
       const shell = shellRef.current;
       if (shell && isTtsActiveRef.current) {
@@ -273,8 +261,6 @@ export function HomeInteractive() {
             <DiscordPreview
               activeTab={previewTab}
               onTabChange={handleManualTabChange}
-              activeGame={selectedGame}
-              onGameChange={handleManualGameChange}
               omitAnchorId
             />
           }

@@ -1,0 +1,438 @@
+/* Grid safety */
+.story-shell > *,
+.band-head > *,
+.install-panel > *,
+.changelog-layout > *,
+.cmd-grid > *,
+.cmd-row > * {
+  min-width: 0;
+}
+
+/* Short landscape laptop fallback for sticky stage */
+@media (max-height: 680px) {
+  .story-stage-col {
+    position: relative;
+    top: auto;
+    max-height: none;
+    padding-top: 0;
+  }
+
+  .chat-window {
+    height: auto;
+    min-height: 440px;
+    max-height: none;
+  }
+
+  .tts-lab-paper {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* Responsive (unified 960px collapse for storytelling stage, nav, and split layouts) */
+@media (max-width: 960px) {
+  .story-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "hero"
+      "stage"
+      "chapters";
+    gap: 28px;
+  }
+
+  .story-hero-text {
+    min-height: auto;
+    padding: 16px 0 4px;
+  }
+
+  .story-hero-text h1 {
+    max-width: none;
+  }
+
+  .hero-scroll-cue {
+    display: none;
+  }
+
+  .story-stage-col {
+    position: relative;
+    top: auto;
+    max-height: none;
+    padding-top: 0;
+  }
+
+  .story-chapter {
+    min-height: auto;
+    padding: 28px 0 28px 18px;
+  }
+
+  .story-chapter:last-child {
+    padding-bottom: 24px;
+  }
+
+  .story-mobile-jump {
+    display: inline-flex;
+  }
+
+  .tts-lab-paper {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .band-head,
+  .install-panel,
+  .changelog-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .changelog-intro {
+    position: static;
+  }
+
+  .band-head {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .band-head p {
+    justify-self: start;
+    max-width: 580px;
+  }
+
+  .changelog-layout {
+    gap: 24px;
+  }
+
+  .changelog-version-block {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .archive-summary {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  .archive-date {
+    grid-column: 1 / -1;
+  }
+
+  .archive-panel {
+    padding: 0 8px 16px;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .mobile-nav-btn {
+    display: inline-flex !important;
+  }
+
+  .chat-window {
+    height: auto;
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wrap,
+  .wrap-wide {
+    width: calc(100% - 28px);
+  }
+
+  .topbar-inner {
+    height: 56px;
+    gap: 10px;
+  }
+
+  .story-section {
+    padding: 16px 0 28px;
+  }
+
+  .story-tts-steps {
+    grid-template-columns: 1fr;
+  }
+
+  section.band {
+    padding: 48px 0;
+  }
+
+  .chat-window {
+    min-height: 0;
+  }
+
+  .chat-body {
+    padding: 12px;
+  }
+
+  .cmd-row {
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+
+  .cmd-desc {
+    grid-column: 1 / -1;
+  }
+
+  .cmd-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .voice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dc-row-split {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .latest-note,
+  .install-panel {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .ver-label {
+    display: none;
+  }
+
+  .brand {
+    font-size: 0.9rem;
+    gap: 7px;
+  }
+
+  .topbar-inner {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   iOS Liquid Glass Surface Mode (auto on iPhone/iPad/Safari, toggleable)
+   Backdrop blur is intentionally restricted to top-level cards & overlays
+   so iOS Safari maintains 60/120fps scrolling without jank.
+   ========================================================================== */
+html[data-surface="liquid"] body {
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-surface="liquid"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
+  background:
+    radial-gradient(64% 48% at 14% 8%, var(--pp-ambient-1), transparent 72%),
+    radial-gradient(58% 46% at 88% 18%, var(--pp-ambient-2), transparent 72%),
+    radial-gradient(52% 44% at 50% 88%, var(--pp-ambient-1), transparent 74%);
+}
+
+html[data-surface="liquid"] .MuiAppBar-root {
+  background-color: var(--pp-glass-header) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  border-bottom-color: var(--pp-glass-border) !important;
+  box-shadow: inset 0 -1px 0 var(--pp-glass-highlight);
+}
+
+html[data-surface="liquid"] .tts-lab-paper,
+html[data-surface="liquid"] .latest-note,
+html[data-surface="liquid"] .install-panel,
+html[data-surface="liquid"] .story-tts-steps li {
+  background-color: var(--pp-glass-panel) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--pp-glass-border) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    var(--pp-glass-shadow),
+    inset 0 1px 0 var(--pp-glass-highlight);
+}
+
+html[data-surface="liquid"] .story-tts-steps li {
+  border-radius: 16px !important;
+}
+
+html[data-surface="liquid"] .stage-rail,
+html[data-surface="liquid"] .story-cup-badge {
+  background-color: var(--pp-glass-panel);
+  border-color: var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .chat-window {
+  border-radius: 24px !important;
+  border-color: var(--pp-glass-border) !important;
+  box-shadow:
+    var(--pp-glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-surface="liquid"] .invite-card {
+  border-radius: 14px !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-surface="liquid"] .band-handbook {
+  background: transparent;
+}
+
+html[data-surface="liquid"] .band-handbook::before {
+  opacity: 0.16;
+}
+
+html[data-surface="liquid"] .cmd-tabs {
+  background-color: var(--pp-glass-panel) !important;
+  border: 1px solid var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .cmd-row:hover {
+  background-color: var(--pp-glass-panel);
+}
+
+html[data-surface="liquid"] .cmd-search-input {
+  background-color: var(--pp-glass-panel);
+  border-color: var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .cmd-search-input:focus {
+  background-color: var(--pp-glass-panel-hi);
+  border-color: var(--pp-teal);
+}
+
+html[data-surface="liquid"] .setup-chip,
+html[data-surface="liquid"] .game-pill {
+  background-color: var(--pp-glass-panel);
+  border-color: var(--pp-glass-border);
+}
+
+html[data-surface="liquid"] .setup-chip:hover {
+  background-color: var(--pp-glass-panel-hi);
+  border-color: var(--pp-teal);
+}
+
+html[data-surface="liquid"] .game-pill:hover {
+  background-color: var(--pp-glass-panel-hi);
+  border-color: var(--pp-line-hi);
+  color: var(--pp-ink);
+}
+
+html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
+  background-color: var(--pp-primary-container);
+  border-color: var(--pp-teal);
+}
+
+/* Respect iOS/macOS Reduce Transparency accessibility setting */
+@media (prefers-reduced-transparency: reduce) {
+  section.band.band-handbook::before {
+    content: none;
+  }
+
+  .morph-halo {
+    display: none;
+  }
+
+  html[data-surface="liquid"] body::before {
+    opacity: 0.35;
+  }
+
+  html[data-surface="liquid"] .cmd-row:hover {
+    background-color: var(--pp-panel) !important;
+  }
+
+  html[data-surface="liquid"] .MuiAppBar-root,
+  html[data-surface="liquid"] .tts-lab-paper,
+  html[data-surface="liquid"] .latest-note,
+  html[data-surface="liquid"] .install-panel,
+  html[data-surface="liquid"] .story-tts-steps li,
+  html[data-surface="liquid"] .stage-rail,
+    html[data-surface="liquid"] .story-cup-badge,
+  html[data-surface="liquid"] .setup-chip,
+  html[data-surface="liquid"] .game-pill,
+  html[data-surface="liquid"] .cmd-tabs,
+  html[data-surface="liquid"] .cmd-search-input,
+  html[data-surface="liquid"] .MuiDialog-paper,
+  html[data-surface="liquid"] .MuiPopover-paper {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--pp-panel) !important;
+    border-color: var(--pp-line-hi) !important;
+  }
+}
+
+/* Respect OS Reduce Motion accessibility setting */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .word-reveal-unit {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .pp-pressable,
+  .pp-pressable:active:not(:disabled),
+  .setup-chip,
+  .game-pill,
+  .stage-rail-btn,
+  .pp-copy-stack > *,
+  .pp-check-path,
+  .tts-wave-bar,
+  .tts-wave-halo,
+  .tts-wave-guides,
+  .tts-wave-bars-group,
+  .tts-wave-idle-sig,
+  .archive-plus,
+  .legal-details-plus {
+    transition-duration: 0ms !important;
+    transform: none !important;
+  }
+
+  .archive-accordion[open] .archive-plus,
+  .legal-details[open] .legal-details-plus {
+    transform: rotate(45deg) !important;
+  }
+
+  .tts-wave-progress {
+    transition-duration: 0ms !important;
+  }
+
+  .pp-tab-stage,
+  .pp-spinner,
+  .morph-surface.is-animating,
+  .morph-frame[data-tts-playing="true"] .morph-halo,
+  .tts-wave[data-state="playing"][data-reactive="css"] .tts-wave-bar,
+  .tts-wave[data-state="loading"] .tts-wave-bar,
+  .tts-mini-eq span {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .word-reveal-unit,
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
