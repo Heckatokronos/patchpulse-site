@@ -22,6 +22,8 @@ export {
   DocumentIcon,
   MenuIcon,
   PlayIcon,
+  PlusIcon,
+  SearchIcon,
   ShieldCheckIcon,
   SpinnerIcon,
   StopIcon,

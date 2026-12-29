@@ -225,3 +225,30 @@ export function TerminalIcon({ size = 14, className }: IconProps) {
     </svg>
   );
 }
+
+export function SearchIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="m13.2 13.2 3.3 3.3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function PlusIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg {...baseProps(size, className)}>
+      <path
+        d="M10 4.5v11M4.5 10h11"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

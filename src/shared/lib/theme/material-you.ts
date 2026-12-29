@@ -345,8 +345,8 @@ export function buildMaterialYouTokens(
 
   const onPrimary = "#ffffff";
   const primarySat = clamp(chroma, 0.48, 0.78);
-  const primary = ensureContrastHsl(hue, primarySat, 0.3, onPrimary, 4.8, "darker");
-  const ctaHover = ensureContrastHsl(hue, primarySat, 0.24, onPrimary, 6.0, "darker");
+  const primary = ensureContrastHsl(hue, primarySat, 0.28, panel, 4.7, "darker");
+  const ctaHover = ensureContrastHsl(hue, primarySat, 0.22, panel, 5.8, "darker");
   const primaryContainer = hslToHex(hue, clamp(chroma * 0.76, 0.38, 0.68), 0.86);
   const onPrimaryContainer = ensureContrastHsl(
     hue,
