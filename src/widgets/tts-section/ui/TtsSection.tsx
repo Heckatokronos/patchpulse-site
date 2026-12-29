@@ -12,9 +12,10 @@ export function TtsSection() {
       <div className="wrap">
         <div className="band-head">
           <div>
+            <div className="section-kicker">{t.tts.kicker}</div>
             <h2>{t.tts.heading}</h2>
-            <p>{t.tts.sub}</p>
           </div>
+          <p>{t.tts.sub}</p>
         </div>
 
         <div className="tts-layout">

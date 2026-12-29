@@ -31,3 +31,26 @@ export const BOT_COMMANDS: readonly BotCommand[] = [
   { name: "/stop", cat: "tts", roleKey: "all" },
   { name: "/leave", cat: "tts", roleKey: "server" },
 ];
+
+export function filterCommands(
+  commands: readonly BotCommand[],
+  category: CommandCategory,
+  query: string,
+  descriptions: Record<string, string>,
+): BotCommand[] {
+  const needle = query.trim().toLowerCase();
+  return commands.filter((cmd) => {
+    if (category !== "all" && cmd.cat !== category) {
+      return false;
+    }
+    if (!needle) {
+      return true;
+    }
+    const nameMatch = cmd.name.toLowerCase().includes(needle);
+    if (nameMatch) {
+      return true;
+    }
+    const desc = descriptions[cmd.name] ?? "";
+    return desc.toLowerCase().includes(needle);
+  });
+}
