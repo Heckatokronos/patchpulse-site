@@ -1536,6 +1536,26 @@ section.band.band-handbook::before {
   display: block;
 }
 
+.tts-wave-guides,
+.tts-wave-bars-group {
+  transition: opacity 220ms var(--pp-ease-out);
+}
+
+.tts-wave-idle-sig {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.92;
+  transform: scaleY(1);
+  transition:
+    opacity 200ms var(--pp-ease-out),
+    transform 240ms var(--pp-ease-out);
+}
+
+.tts-wave-idle-sig[data-hidden="true"] {
+  opacity: 0;
+  transform: scaleY(0.35);
+}
+
 .tts-wave-bar {
   transform-box: fill-box;
   transform-origin: center;
@@ -2605,6 +2625,9 @@ html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
   .pp-check-path,
   .tts-wave-bar,
   .tts-wave-halo,
+  .tts-wave-guides,
+  .tts-wave-bars-group,
+  .tts-wave-idle-sig,
   .archive-plus,
   .legal-details-plus {
     transition-duration: 0ms !important;

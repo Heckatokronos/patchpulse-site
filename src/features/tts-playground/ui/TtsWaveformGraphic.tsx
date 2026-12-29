@@ -98,7 +98,8 @@ export function TtsWaveformGraphic({
     };
   }, [playState, analyser]);
 
-  const barOpacity = playState === "playing" ? 0.88 : playState === "loading" ? 0.45 : 0.34;
+  const isActive = playState === "playing" || playState === "loading";
+  const barOpacity = playState === "playing" ? 0.94 : playState === "loading" ? 0.52 : 0;
   const showProgress = playState === "playing" && clampedProgress > 0;
 
   return (
@@ -128,19 +129,21 @@ export function TtsWaveformGraphic({
           </linearGradient>
         </defs>
 
-        <line x1="0" y1="30" x2="600" y2="30" stroke="var(--pp-line)" strokeWidth="1" />
-        <line
-          x1="0"
-          y1="56"
-          x2="600"
-          y2="56"
-          stroke="var(--pp-line-hi)"
-          strokeWidth="1"
-          opacity="0.55"
-        />
-        <line x1="0" y1="82" x2="600" y2="82" stroke="var(--pp-line)" strokeWidth="1" />
+        <g className="tts-wave-guides" opacity={isActive ? 0.35 : 0.8}>
+          <line x1="0" y1="30" x2="600" y2="30" stroke="var(--pp-line)" strokeWidth="1" />
+          <line
+            x1="0"
+            y1="56"
+            x2="600"
+            y2="56"
+            stroke="var(--pp-line-hi)"
+            strokeWidth="1"
+            opacity="0.55"
+          />
+          <line x1="0" y1="82" x2="600" y2="82" stroke="var(--pp-line)" strokeWidth="1" />
+        </g>
 
-        <g fill={`url(#${gradId})`} opacity={barOpacity}>
+        <g className="tts-wave-bars-group" fill={`url(#${gradId})`} opacity={barOpacity}>
           {REST_BARS.map((bar, idx) => (
             <rect
               key={bar.x}
@@ -161,18 +164,18 @@ export function TtsWaveformGraphic({
           ))}
         </g>
 
-        <path
-          d="M 18 56 L 208 56 L 226 56 L 240 36 L 256 76 L 274 22 L 292 84 L 308 38 L 322 56 L 346 56 L 360 40 L 376 70 L 390 28 L 404 68 L 418 56 L 582 56"
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity={playState === "playing" ? 0.95 : 0.72}
-        />
-
-        <circle cx="274" cy="22" r="3.5" fill="var(--pp-teal)" />
-        <circle cx="390" cy="28" r="3.5" fill="var(--pp-gold)" />
+        <g className="tts-wave-idle-sig" data-hidden={isActive ? "true" : "false"}>
+          <path
+            d="M 18 56 L 208 56 L 226 56 L 240 36 L 256 76 L 274 22 L 292 84 L 308 38 L 322 56 L 346 56 L 360 40 L 376 70 L 390 28 L 404 68 L 418 56 L 582 56"
+            fill="none"
+            stroke={`url(#${gradId})`}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="274" cy="22" r="3.5" fill="var(--pp-teal)" />
+          <circle cx="390" cy="28" r="3.5" fill="var(--pp-gold)" />
+        </g>
       </svg>
 
       <div

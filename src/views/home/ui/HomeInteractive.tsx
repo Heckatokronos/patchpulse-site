@@ -128,14 +128,6 @@ export function HomeInteractive() {
     [applyChapterTarget, lockProgrammaticScroll],
   );
 
-  const handleSelectGame = useCallback(
-    (game: GameKey, scrollToStage = false) => {
-      setSelectedGame(game);
-      handleSelectStageTarget("patches", { mode: "discord", tab: "news" }, scrollToStage);
-    },
-    [handleSelectStageTarget],
-  );
-
   const handleManualTabChange = useCallback((nextTab: PreviewTab) => {
     stageModeRef.current = "discord";
     setStageMode("discord");
@@ -291,10 +283,6 @@ export function HomeInteractive() {
 
         <StoryChapters
           activeChapter={activeChapter}
-          stageMode={stageMode}
-          previewTab={previewTab}
-          selectedGame={selectedGame}
-          onSelectGame={handleSelectGame}
           onSelectStageTarget={handleSelectStageTarget}
           registerChapterRef={registerChapterRef}
         />

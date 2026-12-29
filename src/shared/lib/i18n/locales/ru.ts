@@ -176,8 +176,6 @@ export const ruDictionary: Dictionary = {
         kicker: "02 / Сбор на Clash",
         heading: "Пятёрка без «кто в лес?» на полчата",
         copy: "Бот сам создаёт события Clash в расписании Discord и напоминает до старта. Вызываешь /clash_lfg, и каждый занимает свою линию в один клик, а состав переживает перезапуск бота.",
-        lfgBtn: "/clash_lfg",
-        scheduleBtn: "/clash",
         defaultCup: "Bandle City Cup · День 1",
       },
       tts: {
@@ -189,9 +187,6 @@ export const ruDictionary: Dictionary = {
         kicker: "04 / Профиль LoL и статус",
         heading: "Ранг, форма матчей и ноль логов",
         copy: "Команда /profile lol вытаскивает Solo/Flex ранг, недавнюю форму (DPM, KDA, винрейт) и топ чемпионов со ссылками на DPM.lol. Плюс /status покажет сбои Riot, а /rotation выдаст бесплатных чемпионов недели. Тексты озвучки нигде не сохраняются.",
-        profileBtn: "/profile lol",
-        statusBtn: "/status",
-        rotationBtn: "/rotation",
       },
     },
   },

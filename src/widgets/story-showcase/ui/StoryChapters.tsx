@@ -2,23 +2,12 @@
 
 import React from "react";
 import { useOverview } from "@/entities/bot";
-import { GAME_META } from "@/entities/news";
-import { GAME_KEYS, WordReveal, type GameKey } from "@/shared";
+import { WordReveal } from "@/shared";
 import { useLocale } from "@/shared/lib/i18n";
-import type {
-  StageMode,
-  StageTarget,
-  StoryChapterId,
-  StoryInteractiveChapterId,
-  StoryPreviewTab,
-} from "../model/story";
+import type { StageTarget, StoryChapterId, StoryInteractiveChapterId } from "../model/story";
 
 interface StoryChaptersProps {
   activeChapter: StoryChapterId;
-  stageMode: StageMode;
-  previewTab: StoryPreviewTab;
-  selectedGame: GameKey;
-  onSelectGame: (game: GameKey, scrollToStage?: boolean) => void;
   onSelectStageTarget: (
     chapter: StoryInteractiveChapterId,
     target: StageTarget,
@@ -29,10 +18,6 @@ interface StoryChaptersProps {
 
 export function StoryChapters({
   activeChapter,
-  stageMode,
-  previewTab,
-  selectedGame,
-  onSelectGame,
   onSelectStageTarget,
   registerChapterRef,
 }: StoryChaptersProps) {
@@ -51,29 +36,6 @@ export function StoryChapters({
         <div className="section-kicker">{t.story.chapters.patches.kicker}</div>
         <WordReveal as="h2" text={t.story.chapters.patches.heading} />
         <p className="story-chapter-copy">{t.story.chapters.patches.copy}</p>
-
-        <div className="story-chapter-actions" role="group" aria-label={t.preview.gamesRailAria}>
-          {GAME_KEYS.map((g) => {
-            const pressed = stageMode === "discord" && previewTab === "news" && selectedGame === g;
-            return (
-              <button
-                key={g}
-                type="button"
-                className="story-chapter-pill pp-pressable"
-                aria-pressed={pressed}
-                onClick={() => onSelectGame(g, false)}
-              >
-                <span
-                  className="game-pill-dot"
-                  style={{ background: GAME_META[g].borderVar }}
-                  aria-hidden="true"
-                />
-                <span>{GAME_META[g].label}</span>
-              </button>
-            );
-          })}
-        </div>
-
         <p className="muted-line">{t.story.chapters.patches.muted}</p>
 
         <button
@@ -98,25 +60,6 @@ export function StoryChapters({
         <div className="story-cup-badge">
           <span className="story-cup-dot" aria-hidden="true" />
           <span>{nextCupTitle}</span>
-        </div>
-
-        <div className="story-chapter-actions">
-          <button
-            type="button"
-            className="story-chapter-pill pp-pressable"
-            aria-pressed={stageMode === "discord" && previewTab === "lfg"}
-            onClick={() => onSelectStageTarget("clash", { mode: "discord", tab: "lfg" }, false)}
-          >
-            {t.story.chapters.clash.lfgBtn}
-          </button>
-          <button
-            type="button"
-            className="story-chapter-pill pp-pressable"
-            aria-pressed={stageMode === "discord" && previewTab === "clash"}
-            onClick={() => onSelectStageTarget("clash", { mode: "discord", tab: "clash" }, false)}
-          >
-            {t.story.chapters.clash.scheduleBtn}
-          </button>
         </div>
 
         <button
@@ -165,39 +108,6 @@ export function StoryChapters({
         <div className="section-kicker">{t.story.chapters.profile.kicker}</div>
         <WordReveal as="h2" text={t.story.chapters.profile.heading} />
         <p className="story-chapter-copy">{t.story.chapters.profile.copy}</p>
-
-        <div className="story-chapter-actions">
-          <button
-            type="button"
-            className="story-chapter-pill pp-pressable"
-            aria-pressed={stageMode === "discord" && previewTab === "profile"}
-            onClick={() =>
-              onSelectStageTarget("profile", { mode: "discord", tab: "profile" }, false)
-            }
-          >
-            {t.story.chapters.profile.profileBtn}
-          </button>
-          <button
-            type="button"
-            className="story-chapter-pill pp-pressable"
-            aria-pressed={stageMode === "discord" && previewTab === "status"}
-            onClick={() =>
-              onSelectStageTarget("profile", { mode: "discord", tab: "status" }, false)
-            }
-          >
-            {t.story.chapters.profile.statusBtn}
-          </button>
-          <button
-            type="button"
-            className="story-chapter-pill pp-pressable"
-            aria-pressed={stageMode === "discord" && previewTab === "rotation"}
-            onClick={() =>
-              onSelectStageTarget("profile", { mode: "discord", tab: "rotation" }, false)
-            }
-          >
-            {t.story.chapters.profile.rotationBtn}
-          </button>
-        </div>
 
         <button
           type="button"

@@ -181,8 +181,6 @@ export interface Dictionary {
         kicker: string;
         heading: string;
         copy: string;
-        lfgBtn: string;
-        scheduleBtn: string;
         defaultCup: string;
       };
       tts: {
@@ -194,9 +192,6 @@ export interface Dictionary {
         kicker: string;
         heading: string;
         copy: string;
-        profileBtn: string;
-        statusBtn: string;
-        rotationBtn: string;
       };
     };
   };

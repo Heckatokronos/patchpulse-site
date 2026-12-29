@@ -175,8 +175,6 @@ export const enDictionary: Dictionary = {
         kicker: "02 / Clash squad",
         heading: "Fill a 5-stack without chat chaos",
         copy: "Creates Discord Clash events automatically and reminds everyone before lock-in. Run /clash_lfg so teammates claim Top through Support in one click, with rosters surviving bot restarts.",
-        lfgBtn: "/clash_lfg",
-        scheduleBtn: "/clash",
         defaultCup: "Bandle City Cup · Day 1",
       },
       tts: {
@@ -188,9 +186,6 @@ export const enDictionary: Dictionary = {
         kicker: "04 / Profile & status",
         heading: "LoL rank, recent form, and zero logs",
         copy: "Run /profile lol for Solo/Flex rank, recent DPM and KDA form, and top champions with DPM.lol links. Check Riot outages with /status and weekly free champions with /rotation. Voice texts are never stored.",
-        profileBtn: "/profile lol",
-        statusBtn: "/status",
-        rotationBtn: "/rotation",
       },
     },
   },
