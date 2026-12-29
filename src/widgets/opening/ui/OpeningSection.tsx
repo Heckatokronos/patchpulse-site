@@ -10,10 +10,10 @@ import { useLocale } from "@/shared/lib/i18n";
 import { SetupCopyChip } from "./SetupCopyChip";
 
 interface OpeningSectionProps {
-  previewSlot: React.ReactNode;
+  heroRef?: React.Ref<HTMLDivElement>;
 }
 
-export function OpeningSection({ previewSlot }: OpeningSectionProps) {
+export function OpeningSection({ heroRef }: OpeningSectionProps = {}) {
   const { locale, t } = useLocale();
   const { overview } = useOverview();
   const isStale = overview.source === "live" && Boolean(overview.stale);
@@ -44,62 +44,59 @@ export function OpeningSection({ previewSlot }: OpeningSectionProps) {
       : t.opening.setupHint;
 
   return (
-    <section className="opening">
-      <div className="wrap opening-grid">
-        <div>
-          <Box className="opening-pill">
-            <span
-              className={`opening-pill-dot${isLive ? " is-live" : isStale ? " is-stale" : ""}`}
-              aria-hidden="true"
-            />
-            <span>{pillLabel}</span>
-          </Box>
-          <h1>{t.opening.h1}</h1>
-          <p className="opening-copy">{t.opening.copy}</p>
-          <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 2, flexWrap: "wrap" }}>
-            <Button
-              variant="contained"
-              className="pp-pressable"
-              href={DISCORD_INVITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              startIcon={<DiscordIcon size={16} />}
-              sx={{
-                bgcolor: "var(--pp-cta-bg)",
-                color: "var(--pp-cta-fg)",
-                px: 2.75,
-                py: 1.25,
-                fontSize: "0.9rem",
-                "&:hover": { bgcolor: "var(--pp-cta-hover)" },
-              }}
-            >
-              {t.opening.addDiscord}
-            </Button>
-            <Button
-              variant="contained"
-              className="pp-pressable"
-              href="#commands"
-              sx={{
-                bgcolor: "var(--pp-panel-hi)",
-                color: "text.primary",
-                px: 2.5,
-                py: 1.25,
-                fontSize: "0.9rem",
-                "&:hover": {
-                  bgcolor: "var(--pp-primary-container)",
-                  color: "var(--pp-on-primary-container)",
-                },
-              }}
-            >
-              {t.opening.commandsBtn}
-            </Button>
-          </Stack>
-          <SetupCopyChip />
-          <p className="opening-note">{liveSummary}</p>
-        </div>
-
-        {previewSlot}
-      </div>
-    </section>
+    <div ref={heroRef} className="story-hero-text">
+      <Box className="opening-pill">
+        <span
+          className={`opening-pill-dot${isLive ? " is-live" : isStale ? " is-stale" : ""}`}
+          aria-hidden="true"
+        />
+        <span>{pillLabel}</span>
+      </Box>
+      <h1>{t.opening.h1}</h1>
+      <p className="opening-copy">{t.opening.copy}</p>
+      <Stack direction="row" spacing={1.25} useFlexGap sx={{ mb: 2, flexWrap: "wrap" }}>
+        <Button
+          variant="contained"
+          className="pp-pressable"
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          startIcon={<DiscordIcon size={16} />}
+          sx={{
+            bgcolor: "var(--pp-cta-bg)",
+            color: "var(--pp-cta-fg)",
+            px: 2.75,
+            py: 1.25,
+            fontSize: "0.9rem",
+            "&:hover": { bgcolor: "var(--pp-cta-hover)" },
+          }}
+        >
+          {t.opening.addDiscord}
+        </Button>
+        <Button
+          variant="contained"
+          className="pp-pressable"
+          href="#commands"
+          sx={{
+            bgcolor: "var(--pp-panel-hi)",
+            color: "text.primary",
+            px: 2.5,
+            py: 1.25,
+            fontSize: "0.9rem",
+            "&:hover": {
+              bgcolor: "var(--pp-primary-container)",
+              color: "var(--pp-on-primary-container)",
+            },
+          }}
+        >
+          {t.opening.commandsBtn}
+        </Button>
+      </Stack>
+      <SetupCopyChip />
+      <p className="opening-note">{liveSummary}</p>
+      <a href="#features" className="hero-scroll-cue">
+        {t.opening.scrollCue}
+      </a>
+    </div>
   );
 }

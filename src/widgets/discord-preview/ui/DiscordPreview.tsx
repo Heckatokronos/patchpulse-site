@@ -104,13 +104,19 @@ function PreviewTimestamp({
 export interface DiscordPreviewProps {
   activeTab?: PreviewTab;
   onTabChange?: (next: PreviewTab) => void;
+  activeGame?: GameKey;
+  onGameChange?: (next: GameKey) => void;
   containerRef?: React.Ref<HTMLDivElement>;
+  omitAnchorId?: boolean;
 }
 
 export function DiscordPreview({
   activeTab,
   onTabChange,
+  activeGame,
+  onGameChange,
   containerRef,
+  omitAnchorId = false,
 }: DiscordPreviewProps = {}) {
   const { t } = useLocale();
   const { overview, localeSyncError, retryLocaleSync } = useOverview();
@@ -120,9 +126,11 @@ export function DiscordPreview({
   const tab = activeTab ?? internalTab;
   const setTab = onTabChange ?? setInternalTab;
 
-  const [game, setGame] = useState<GameKey>(
+  const [internalGame, setInternalGame] = useState<GameKey>(
     () => GAME_KEYS.find((g) => overview.news[g].length > 0) ?? GAME_KEYS[0],
   );
+  const game = activeGame ?? internalGame;
+  const setGame = onGameChange ?? setInternalGame;
   const [modalArticle, setModalArticle] = useState<PublicArticle | null>(null);
 
   function handleTabSelect(next: PreviewTab) {
@@ -164,7 +172,7 @@ export function DiscordPreview({
 
   return (
     <>
-      <div ref={containerRef} id="live-preview" className="preview-stage">
+      <div ref={containerRef} id={omitAnchorId ? undefined : "live-preview"} className="preview-stage">
         <div className="game-rail">
           <span className="game-rail-label">{t.preview.gamesRailLabel}</span>
           <div className="game-rail-list" role="group" aria-label={t.preview.gamesRailAria}>

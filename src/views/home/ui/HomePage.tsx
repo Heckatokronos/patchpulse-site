@@ -6,7 +6,6 @@ import { CommandsSection } from "@/widgets/commands-section";
 import { SiteFooter } from "@/widgets/footer";
 import { SiteHeader } from "@/widgets/header";
 import { InstallSection } from "@/widgets/install-section";
-import { TtsSection } from "@/widgets/tts-section";
 import { HomeInteractive } from "./HomeInteractive";
 
 interface HomePageProps {
@@ -20,7 +19,6 @@ export function HomePage({ overview }: HomePageProps) {
         <SiteHeader />
         <main id="top">
           <HomeInteractive />
-          <TtsSection />
           <CommandsSection />
           <ChangelogSection />
           <InstallSection />
