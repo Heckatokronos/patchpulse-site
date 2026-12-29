@@ -58,6 +58,7 @@ export const ruDictionary: Dictionary = {
     setupChipCopyAria: "Скопировать команду /setup",
     setupChipCopied: "Команда /setup скопирована",
     setupHint: "Настраивается за минуту командой /setup, без логинов и веб-панелей.",
+    scrollCue: "Прокрути историю вниз ↓",
     serversLabel: "Серверов:",
     factSourcesOk: "Riot & Steam: OK",
     factSourcesPending: "Первая проверка источников…",
@@ -154,42 +155,47 @@ export const ruDictionary: Dictionary = {
     loadingTab: "Загрузка превью…",
     composerPlaceholder: "Написать в #patchpulse",
   },
-  features: {
-    kicker: "01 / Что делает бот",
-    heading: "Меньше вкладок, больше игры",
-    sub: "Один бесплатный бот закрывает четыре бытовые задачи сервера, ради которых обычно держат трёх ботов и пять открытых сайтов.",
-    spotlightTitle: "Патчноут за 10 секунд, а не простыня на три экрана",
-    spotlightCopy:
-      "League of Legends, VALORANT, Overwatch 2, Deadlock, CS2 и Dota 2. Бот сам забирает обновления, группирует правки по героям и прячет длинные списки под кнопку «Подробнее», чтобы чат не тонул в тексте.",
-    spotlightMuted:
-      "Привязываешь нужные каналы через /game: можно включить авто-ветки под обсуждение и пинг роли.",
-    anatomyAria: "Схема карточки обновления PatchPulse",
-    anatomyPatchPill: "Патч 26.24",
-    anatomySectionOne: "Баланс чемпионов",
-    anatomySectionTwo: "Системные правки",
-    anatomyReadMore: "Подробнее",
-    anatomyThreadBadge: "Авто-ветка",
-    clashTitle: "Собрать пятёрку без «кто в лес?» на полчата",
-    clashCopy:
-      "Бот сам создаёт события Clash в расписании Discord и напоминает до старта. Вызываешь /clash_lfg, и каждый занимает свою линию в один клик, а состав переживает перезапуск бота.",
-    miniClashAria: "Мини-превью карточки сбора команды в Discord",
-    miniClashChip: "Clash-Voice · Автособытие",
-    miniClashCountPrefix: "Собрано",
-    miniClashCountSuffix: "/5 · Напоминание перед стартом",
-    miniClashOpenFull: "Открыть полную карточку ↑",
-    defaultMiniCup: "Bandle City Cup · День 1",
-    voiceTitle: "Нет микрофона или все спят? Пиши в личку",
-    voiceCopy:
-      "Кидаешь фразу боту в ЛС, и через секунду он зачитывает её в твоём войсе. Ссылки сокращает до слова «ссылка», упоминания чистит, а английские коллы вроде «push mid» сам озвучивает английским голосом.",
-    privacyTitle: "Профиль LoL, статус серверов и никаких логов",
-    privacyCopy:
-      "Команда /profile lol вытаскивает ранг, недавнюю форму (DPM, KDA, винрейт) и топ чемпионов прямо в чат со ссылками на DPM.lol. Плюс /status покажет сбои Riot, а /rotation выдаст бесплатных чемпионов недели. Тексты озвучки нигде не сохраняются.",
-    openProfilePreview: "Посмотреть /profile ↑",
+  story: {
+    stageAria: "Интерактивная сцена PatchPulse",
+    railAria: "Переключение глав истории PatchPulse",
+    railLabels: {
+      patches: "01 Патчи",
+      clash: "02 Clash",
+      tts: "03 Голос",
+      profile: "04 Профиль",
+    },
+    jumpToStage: "Показать на сцене ↑",
+    chapters: {
+      patches: {
+        kicker: "01 / Патчи за 10 секунд",
+        heading: "Сводка вместо простыни на три экрана",
+        copy: "League of Legends, VALORANT, Overwatch 2, Deadlock, CS2 и Dota 2. Бот сам забирает обновления, группирует правки по героям и прячет длинные списки под кнопку «Подробнее», чтобы чат не тонул в тексте.",
+        muted: "Привязываешь нужные каналы через /game: можно включить авто-ветки под обсуждение и пинг роли.",
+      },
+      clash: {
+        kicker: "02 / Сбор на Clash",
+        heading: "Пятёрка без «кто в лес?» на полчата",
+        copy: "Бот сам создаёт события Clash в расписании Discord и напоминает до старта. Вызываешь /clash_lfg, и каждый занимает свою линию в один клик, а состав переживает перезапуск бота.",
+        lfgBtn: "/clash_lfg",
+        scheduleBtn: "/clash",
+        defaultCup: "Bandle City Cup · День 1",
+      },
+      tts: {
+        kicker: "03 / Голос в войсе",
+        heading: "Говори в войсе, не засоряя чат",
+        copy: "Нет микрофона или все спят? Пишешь боту в личные сообщения, и через секунду он зачитывает реплику в твоём голосовом канале. Послушай живые голоса прямо на сцене справа.",
+      },
+      profile: {
+        kicker: "04 / Профиль LoL и статус",
+        heading: "Ранг, форма матчей и ноль логов",
+        copy: "Команда /profile lol вытаскивает Solo/Flex ранг, недавнюю форму (DPM, KDA, винрейт) и топ чемпионов со ссылками на DPM.lol. Плюс /status покажет сбои Riot, а /rotation выдаст бесплатных чемпионов недели. Тексты озвучки нигде не сохраняются.",
+        profileBtn: "/profile lol",
+        statusBtn: "/status",
+        rotationBtn: "/rotation",
+      },
+    },
   },
   tts: {
-    kicker: "02 / Голосовая озвучка",
-    heading: "Говори в войсе, не засоряя текстовый чат",
-    sub: "Пишешь боту в личные сообщения, и никто не видит твоих реплик в каналах сервера. Послушай реальные голоса ниже.",
     steps: [
       {
         title: "1. Зайди в войс и напиши в ЛС",
@@ -213,10 +219,11 @@ export const ruDictionary: Dictionary = {
     playSample: "Послушать голос",
     stopSample: "Остановить",
     loadingSample: "Загрузка…",
+    speakingStatus: "Озвучивает",
     sampleUnavailable: "Демо-звук временно недоступен",
   },
   commands: {
-    kicker: "03 / Справочник команд",
+    kicker: "05 / Справочник команд",
     heading: "Все 14 команд",
     sub: "Вся настройка живёт внутри Discord. Выбирай категорию, ищи по слову и копируй команду в один клик.",
     filterAria: "Фильтр команд по категориям",
@@ -260,7 +267,7 @@ export const ruDictionary: Dictionary = {
     },
   },
   changelog: {
-    kicker: "04 / Журнал обновлений",
+    kicker: "06 / Журнал обновлений",
     heading: "Что нового в боте",
     sub: "Свежие релизы подтягиваются напрямую из API бота.",
     versionCaption: "текущая версия",
@@ -329,7 +336,7 @@ export const ruDictionary: Dictionary = {
     ],
   },
   install: {
-    kicker: "05 / Подключение",
+    kicker: "07 / Подключение",
     heading: "Подключается за минуту",
     sub: "Добавил бота, привязал каналы, и он уже работает. Без регистрации на сайте.",
     step1: "Открой ссылку справа и выбери свой сервер Discord.",

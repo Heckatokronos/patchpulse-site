@@ -58,6 +58,7 @@ export const enDictionary: Dictionary = {
     setupChipCopyAria: "Copy /setup command",
     setupChipCopied: "/setup copied",
     setupHint: "Set up in a minute with /setup, no logins or web dashboards.",
+    scrollCue: "Scroll through the story ↓",
     serversLabel: "Servers:",
     factSourcesOk: "Riot & Steam: OK",
     factSourcesPending: "Checking game feeds…",
@@ -153,42 +154,47 @@ export const enDictionary: Dictionary = {
     loadingTab: "Loading preview…",
     composerPlaceholder: "Message #patchpulse",
   },
-  features: {
-    kicker: "01 / What it handles",
-    heading: "Fewer tabs, more games",
-    sub: "One free bot handles four everyday server chores that usually take three bots and five open browser tabs.",
-    spotlightTitle: "Read a patch in 10 seconds, not a three-screen scroll",
-    spotlightCopy:
-      "League of Legends, VALORANT, Overwatch 2, Deadlock, CS2, and Dota 2. The bot pulls updates automatically, groups hero tweaks, and folds long notes under «Read more» so your chat stays readable.",
-    spotlightMuted:
-      "Bind channels per game with /game: toggle discussion auto-threads and optional role pings.",
-    anatomyAria: "PatchPulse update card anatomy",
-    anatomyPatchPill: "Patch 26.24",
-    anatomySectionOne: "Champion balance",
-    anatomySectionTwo: "System changes",
-    anatomyReadMore: "Read more",
-    anatomyThreadBadge: "Auto-thread",
-    clashTitle: "Fill a 5-stack without ten minutes of chat chaos",
-    clashCopy:
-      "Creates Discord Clash events automatically and reminds everyone before lock-in. Run /clash_lfg so teammates claim Top through Support in one click, with rosters surviving bot restarts.",
-    miniClashAria: "Mini preview of Clash squad signup card",
-    miniClashChip: "Clash-Voice · Auto-event",
-    miniClashCountPrefix: "Filled",
-    miniClashCountSuffix: "/5 · Lock-in reminder enabled",
-    miniClashOpenFull: "Open full card ↑",
-    defaultMiniCup: "Bandle City Cup · Day 1",
-    voiceTitle: "Dead mic or late-night game? Just send a DM",
-    voiceCopy:
-      "DM a line to the bot and it speaks in your voice channel in about a second. Links shorten cleanly, raw mentions vanish, and mixed English/Russian callouts switch voices automatically.",
-    privacyTitle: "LoL profiles, server status, and zero logs",
-    privacyCopy:
-      "Run /profile lol for Solo/Flex rank, recent DPM and KDA form, and top champions with DPM.lol links. Check Riot outages with /status and weekly free champions with /rotation. Voice texts are never stored.",
-    openProfilePreview: "Preview /profile ↑",
+  story: {
+    stageAria: "Interactive PatchPulse stage",
+    railAria: "Switch PatchPulse story chapters",
+    railLabels: {
+      patches: "01 Patches",
+      clash: "02 Clash",
+      tts: "03 Voice",
+      profile: "04 Profile",
+    },
+    jumpToStage: "Show on stage ↑",
+    chapters: {
+      patches: {
+        kicker: "01 / 10-second patch notes",
+        heading: "Read a patch fast, not a three-screen scroll",
+        copy: "League of Legends, VALORANT, Overwatch 2, Deadlock, CS2, and Dota 2. The bot pulls updates automatically, groups hero tweaks, and folds long lists under «Read more» so your chat stays readable.",
+        muted: "Bind channels per game with /game: toggle discussion auto-threads and optional role pings.",
+      },
+      clash: {
+        kicker: "02 / Clash squad",
+        heading: "Fill a 5-stack without chat chaos",
+        copy: "Creates Discord Clash events automatically and reminds everyone before lock-in. Run /clash_lfg so teammates claim Top through Support in one click, with rosters surviving bot restarts.",
+        lfgBtn: "/clash_lfg",
+        scheduleBtn: "/clash",
+        defaultCup: "Bandle City Cup · Day 1",
+      },
+      tts: {
+        kicker: "03 / Voice TTS",
+        heading: "Speak in voice without spamming chat",
+        copy: "Dead mic or late-night game? DM the bot privately and it speaks in your voice channel in about a second. Play the live voices right on the stage.",
+      },
+      profile: {
+        kicker: "04 / Profile & status",
+        heading: "LoL rank, recent form, and zero logs",
+        copy: "Run /profile lol for Solo/Flex rank, recent DPM and KDA form, and top champions with DPM.lol links. Check Riot outages with /status and weekly free champions with /rotation. Voice texts are never stored.",
+        profileBtn: "/profile lol",
+        statusBtn: "/status",
+        rotationBtn: "/rotation",
+      },
+    },
   },
   tts: {
-    kicker: "02 / Voice TTS",
-    heading: "Speak in voice without spamming text chat",
-    sub: "Message the bot privately in DMs so text channels stay clean. Listen to the real bot voices below.",
     steps: [
       {
         title: "1. Join voice and DM the bot",
@@ -212,10 +218,11 @@ export const enDictionary: Dictionary = {
     playSample: "Listen to voice",
     stopSample: "Stop",
     loadingSample: "Loading…",
+    speakingStatus: "Speaking",
     sampleUnavailable: "Voice sample temporarily unavailable",
   },
   commands: {
-    kicker: "03 / Command directory",
+    kicker: "05 / Command directory",
     heading: "All 14 commands",
     sub: "Everything lives inside Discord. Filter by category, search by keyword, and copy any command in one click.",
     filterAria: "Filter commands by category",
@@ -259,7 +266,7 @@ export const enDictionary: Dictionary = {
     },
   },
   changelog: {
-    kicker: "04 / Changelog",
+    kicker: "06 / Changelog",
     heading: "What shipped lately",
     sub: "Release notes sync straight from the running bot API.",
     versionCaption: "current release",
@@ -328,7 +335,7 @@ export const enDictionary: Dictionary = {
     ],
   },
   install: {
-    kicker: "05 / Setup",
+    kicker: "07 / Setup",
     heading: "Live on your server in a minute",
     sub: "Invite the bot, bind your game channels, and you are done. No account required.",
     step1: "Open the invite link on the right and choose your Discord server.",
