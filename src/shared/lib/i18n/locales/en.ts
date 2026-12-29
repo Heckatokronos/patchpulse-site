@@ -265,14 +265,23 @@ export const enDictionary: Dictionary = {
     heading: "What shipped lately",
     sub: "Release notes sync straight from the running bot API.",
     versionCaption: "current release",
-    latestDate: "Dec 17, 2026",
-    latestTag: "Release 0.8.0 · Rust 2024 & stability",
-    latestTitle: "Rust 2024 upgrade, cleaner feeds & resilient status",
+    latestDate: "Dec 29, 2026",
+    latestTag: "Release 0.9.0 · LoL profiles, highlights & voice",
+    latestTitle: "/profile lol cards, dedicated Clash channel, patch highlights & resilient TTS",
     latestP1:
-      "Upgraded the bot to Rust Edition 2024 and switched TLS to the aws-lc-rs provider with post-quantum cipher support. Removed the broken Deadlock forum RSS feed, filtered archived Riot status alerts, and cleaned up VALORANT promo blocks.",
+      "Added interactive League of Legends profile cards (/profile lol, /profile link, /profile unlink) with Overview, Champions, and Matches tabs: Solo/Flex rank, match-v5 recent form analytics (DPM, KDA, KP%, CS/min), top-4 champion mastery, and direct DPM.lol and League of Graphs links. Long Riot patch notes and /dev blogs now generate automatic 3-4 bullet highlights, and Clash announcements moved to a dedicated channel via /game lol clash.",
     latestP2:
-      "Fixed rotating Discord presence after WebSocket reconnects, and upgraded the companion site to Node.js 26 LTS and Next.js 16.5 with automated regression tests, strict API validation, and faster loading.",
+      "Hardened voice reliability and core resilience: edge-tts-daemon now uses a fast 4-second failover with a 5-minute circuit breaker to US Multilingual Neural voices whenever ru-RU stalls, alongside stricter permission checks, TTS concurrency limits, and atomic state durability. The companion site also launched a fluid widescreen redesign with 4-chapter storytelling, a live Web Audio TTS equalizer, and command search.",
     archive: [
+      {
+        date: "Dec 17, 2026",
+        cat: "Release 0.8.0",
+        title: "Rust 2024 upgrade, cleaner feeds & resilient status",
+        summary:
+          "Upgraded the bot to Rust Edition 2024 and switched TLS to the aws-lc-rs provider with post-quantum cipher support. Removed the broken Deadlock forum RSS feed, filtered archived Riot status alerts, and cleaned up VALORANT promo blocks.",
+        details:
+          "Fixed rotating Discord presence after WebSocket reconnects, and upgraded the companion site to Node.js 26 LTS and Next.js 16.5 with automated regression tests, strict API validation, and faster loading.",
+      },
       {
         date: "Dec 15, 2026",
         cat: "Release 0.7.0",

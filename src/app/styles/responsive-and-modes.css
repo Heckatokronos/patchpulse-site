@@ -288,10 +288,6 @@ html[data-surface="liquid"] .band-handbook {
   background: transparent;
 }
 
-html[data-surface="liquid"] .band-handbook::before {
-  opacity: 0.16;
-}
-
 html[data-surface="liquid"] .cmd-tabs {
   background-color: var(--pp-glass-panel) !important;
   border: 1px solid var(--pp-glass-border);
@@ -335,10 +331,6 @@ html[data-surface="liquid"] .game-pill[aria-pressed="true"] {
 
 /* Respect iOS/macOS Reduce Transparency accessibility setting */
 @media (prefers-reduced-transparency: reduce) {
-  section.band.band-handbook::before {
-    content: none;
-  }
-
   .morph-halo {
     display: none;
   }

@@ -14,23 +14,7 @@ section.band.band-sticky-host {
 }
 
 section.band.band-handbook {
-  position: relative;
-  isolation: isolate;
   background: var(--pp-surface-low);
-}
-
-section.band.band-handbook::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.28;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 58px,
-    var(--pp-line) 58px 59px
-  );
 }
 
 .section-kicker {

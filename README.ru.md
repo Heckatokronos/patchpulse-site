@@ -1,4 +1,4 @@
-# PatchPulse Site `v0.8.0` (Next.js 16.5 SSR · Material UI v9 · Node.js 26 LTS · FSD · Docker)
+# PatchPulse Site `v0.9.0` (Next.js 16.5 SSR · Material UI v9 · Node.js 26 LTS · FSD · Docker)
 
 [English](README.md) | **Русский**
 
@@ -11,9 +11,10 @@
 ---
 
 ## Возможности
-- **Живое read-only превью бота (6 игр), `/profile` и динамический changelog:** отображает реальные патчи **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2** и **Dota 2**, живую карточку профиля LoL (`/profile lol`), статус серверов League of Legends, бесплатную ротацию чемпионов, расписание Clash, актуальную версию, аптайм и авто-архивируемый журнал изменений из локального API Rust-бота (`/api/v1/public/overview?locale=en|ru`) с отслеживанием `stale` и безопасным демо-фолбэком.
-- **Интерактивные песочницы и гибридная озвучка:** общий локальный тест `/clash_lfg` по ролям, каталог всех 14 slash-команд (с кнопками копирования в один клик и свободным выделением команд), а также прослушивание реальных нейросетевых голосов бота (`Дмитрий`, `Светлана`, `Christopher`, `Jenny`) через `/api/tts-sample` (отдаёт статические `public/audio/{voice}.mp3` напрямую при наличии, иначе проксирует `edge-tts-daemon` с полным RFC 9110 `Range`, проверкой MP3-заголовка, cooldown ошибок и отдачей stale-кэша при сбоях демона).
-- **Локализация RU / EN:** SSR-автоопределение по cookie `pp-locale` и заголовку `Accept-Language`, мгновенный переключатель в шапке (`RU` / `EN`) с динамической подгрузкой словаря, мобильное выдвижное меню навигации (`< 900px`), локализованный интерфейс и локализованные ленты Riot / Blizzard.
+- **Резиновая широкоэкранная вёрстка и сторителлинг в 4 главах:** просторный контейнер `1440–1560px` (`Onest` + `IBM Plex Mono`), 2px индикатор прогресса прокрутки в шапке, анимации `WordReveal` / `ScrollReveal` и единая sticky-сцена, которая плавно трансформируется между живым **DiscordPreview** (`01 Патчи`, `02 Clash`, `04 Профиль`) и студией озвучки **TTS Studio** (`03 Голос`) по мере скролла (с чистой перестройкой на мобильных `< 960px`).
+- **Живое read-only превью бота (6 игр), `/profile` и динамический changelog:** отображает реальные патчи **League of Legends**, **VALORANT**, **Overwatch 2**, **Deadlock**, **Counter-Strike 2** и **Dota 2**, интерактивную карточку профиля LoL (`/profile lol` с вкладками «Обзор», «Чемпионы», «Матчи» и ссылками на DPM.lol / League of Graphs), статус серверов League of Legends, бесплатную ротацию чемпионов, расписание Clash, актуальную версию, аптайм и двухколоночный журнал изменений с нативным `<details>`-архивом из локального API Rust-бота (`/api/v1/public/overview?locale=en|ru`) с отслеживанием `stale` и безопасным демо-фолбэком.
+- **Интерактивные песочницы, живой Web Audio эквалайзер и поиск команд:** общий локальный тест `/clash_lfg` по ролям, 2-колоночный каталог всех 14 slash-команд с живым поиском по ключевым словам, фильтрами и копированием в один клик, а также прослушивание реальных нейросетевых голосов бота (`Дмитрий`, `Светлана`, `Christopher`, `Jenny`) с 32-полосным Web Audio `AnalyserNode` эквалайзером, живым таймером и аурой через `/api/tts-sample` (отдаёт статические `public/audio/{voice}.mp3` напрямую при наличии, иначе проксирует `edge-tts-daemon` с полным RFC 9110 `Range`, проверкой MP3-заголовка, cooldown ошибок и отдачей stale-кэша при сбоях демона).
+- **Локализация RU / EN:** SSR-автоопределение по cookie `pp-locale` и заголовку `Accept-Language`, мгновенный переключатель в шапке (`RU` / `EN`) с динамической подгрузкой словаря, мобильное выдвижное меню навигации (`< 960px`), локализованный интерфейс и локализованные ленты Riot / Blizzard.
 - **Android Material You и iOS Liquid Glass:** автоматически включает **Liquid Glass** на iPhone / iPad / Apple Safari (стекло с `backdrop-filter` только на верхнеуровневых контейнерах без просадок FPS, спекулярные блики и поддержка «Уменьшения прозрачности») и **Material You** на Android / desktop (zero-FOUC `@media (prefers-color-scheme: light)` на SSR + `AccentColor` с гарантированным контрастом WCAG AA >= 4.5:1), плюс ручной переключатель `Авто / Material / Liquid`, `Авто / Тёмная / Светлая`, пресеты и свой цвет в шапке.
 - **Быстрый SSR, изолированный таймер и микрокэш:** единый `globalThis` SWR-кэш (60 сек) со строгой проверкой схемы и потоковым лимитом 256 КиБ UTF-8, отдельный `ClockContext` (15-секундные тики обновляют только метки времени, не перерисовывая всю страницу), `next/dynamic` со скелетонами, LRU in-memory кэш тем MUI, `React.cache()`, `optimizePackageImports` для MUI и готовый 30-секундный микрокэш Nginx (`$uri|$pp_lang_bucket|$pp_apple_bucket` с обходом по cookie и prefetch).
 
@@ -23,12 +24,12 @@
 ```text
 src/
 ├── proxy.ts                 # Next.js 16 proxy: per-request nonce CSP и HSTS
-├── app/                     # Next.js App Router (layout, page, globals.css, providers, /api/health, /api/live, /api/tts-sample)
-├── views/home/              # Композиция главной страницы и координация вкладок превью
-├── widgets/                 # Самостоятельные секции (header, opening, discord-preview, features-showcase, tts-section, commands-section, changelog, install-section, footer)
-├── features/                # Интеракции (clash-lfg, tts-playground, commands-filter, invite-copy, legal-modal, locale-switcher, theme-switcher)
+├── app/                     # Next.js App Router (layout, page, providers, styles/{base,story,preview,sections,responsive-and-modes}.css, /api/health, /api/live, /api/tts-sample)
+├── views/home/              # Композиция главной страницы и синхронизация скролла со сценой
+├── widgets/                 # Самостоятельные секции (header, opening, story-showcase, discord-preview + tabs/profile/*, commands-section, changelog, install-section, footer)
+├── features/                # Интеракции (clash-lfg, tts-playground + audioVisualizer, commands-filter, invite-copy, legal-modal, locale-switcher, theme-switcher)
 ├── entities/                # Доменные сущности (bot: types/format/ClockContext/server API; news: SafeMarkdown/meta)
-└── shared/                  # Общие примитивы (config, sanitize, rate-limit, i18n, theme, Modal, DiscordIcon)
+└── shared/                  # Общие примитивы (config, sanitize, rate-limit, motion, useClipboardCopy, i18n, theme, Modal, WordReveal, ScrollReveal, Icons)
 ```
 
 ---
@@ -43,7 +44,7 @@ src/
   - жёсткие лимиты: `mem_limit: 512m`, `memswap_limit: 512m`, `NODE_OPTIONS=--max-old-space-size=384`, `cpus: "1.00"`, `pids_limit: 128`;
   - non-root (`nextjs:1001`), `read_only: true`, `tmpfs` с `noexec,nosuid,nodev` (`uid=1001,gid=1001,mode=0700` на `/app/.next/cache`), `cap_drop: [ALL]`, `no-new-privileges:true`, ротация логов (`10m × 3`).
 - **Ноль XSS / инъекций:** `SafeMarkdown` рендерит текст патчноутов строго через React-узлы без `dangerouslySetInnerHTML`, URL проверяются на отсутствие учётных данных, небезопасных схем и нестандартных портов, обложки ограничены белым списком CDN Riot, Steam и Blizzard (`clan.fastly.steamstatic.com`, `cmsassets.rgpub.io`, `images.contentstack.io`, `blz-contentstack-images.akamaized.net`, `ddragon.leagueoflegends.com`).
-- **Защита от спама:** раздельный 60с SWR-кэш на каждую локаль + дедупликация запросов + rate-limit по доверенному `X-Real-IP` на `/api/live` и `/api/tts-sample` + защита маркетингового текста от копирования (при свободном копировании команд, инструкций и карточек превью).
+- **Защита от спама:** раздельный 60с SWR-кэш на каждую локаль + дедупликация запросов + rate-limit по доверенному `X-Real-IP` на `/api/live` и `/api/tts-sample` + строгая защита от копирования и выделения текста в маркетинговых блоках, инструкциях и превью-карточках (выделение открыто только для строк каталога команд и полей поиска, а команды и ссылка приглашения копируются по кнопкам).
 
 ---
 
