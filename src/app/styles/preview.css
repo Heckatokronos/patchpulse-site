@@ -212,6 +212,7 @@
 }
 
 html[data-theme="light"] .chat-window,
+html[data-theme="light"] .tts-lab-paper,
 html[data-theme="light"] .invite-card {
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
 }

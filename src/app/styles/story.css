@@ -226,50 +226,35 @@
 
 .morph-halo {
   position: absolute;
-  inset: -18px;
+  inset: -36px;
   z-index: -1;
-  border-radius: 36px;
+  border-radius: 48px;
   pointer-events: none;
-  opacity: 0.65;
+  opacity: 0;
+  filter: blur(32px);
   background: radial-gradient(
-    75% 65% at 50% 42%,
+    65% 60% at 50% 50%,
     var(--pp-ambient-1),
-    transparent 74%
+    var(--pp-ambient-2) 52%,
+    transparent 76%
   );
-  transition: opacity 420ms ease, transform 420ms var(--pp-ease-out);
-}
-
-.morph-frame[data-chapter="clash"] .morph-halo {
-  background: radial-gradient(
-    75% 65% at 55% 40%,
-    var(--pp-ambient-2),
-    transparent 74%
-  );
-}
-
-.morph-frame[data-chapter="tts"] .morph-halo {
-  background: radial-gradient(
-    80% 70% at 50% 45%,
-    var(--pp-ambient-1),
-    var(--pp-ambient-2) 55%,
-    transparent 78%
-  );
-  opacity: 0.85;
+  transition: opacity 380ms ease, transform 380ms var(--pp-ease-out);
 }
 
 .morph-frame[data-tts-playing="true"] .morph-halo {
+  opacity: 0.72;
   animation: ppHaloBreath 1.8s ease-in-out infinite;
 }
 
 @keyframes ppHaloBreath {
   0%,
   100% {
-    transform: scale(0.985);
-    opacity: 0.72;
+    transform: scale(0.97);
+    opacity: 0.55;
   }
   50% {
-    transform: scale(1.03);
-    opacity: 1;
+    transform: scale(1.02);
+    opacity: 0.85;
   }
 }
 

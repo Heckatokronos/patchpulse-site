@@ -85,6 +85,7 @@
   }
 
   html[data-theme="system"] .chat-window,
+  html[data-theme="system"] .tts-lab-paper,
   html[data-theme="system"] .invite-card {
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
   }
